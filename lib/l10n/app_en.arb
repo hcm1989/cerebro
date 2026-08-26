@@ -1,0 +1,216 @@
+{
+  "@@locale": "en",
+  "appTitle": "Cerebro",
+  "themeTooltip": "Theme: {mode}",
+  "@themeTooltip": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "themeModeSystem": "system",
+  "themeModeLight": "light",
+  "themeModeDark": "dark",
+  "nightModeTooltip": "Night mode",
+  "languageTooltip": "Language",
+  "languageTitle": "Language",
+  "languageEnglish": "English",
+  "languagePortuguesePortugal": "Português (Portugal)",
+  "feeding": "Feeding",
+  "sleep": "Sleep",
+  "diaper": "Diaper",
+  "weight": "Weight",
+  "water": "Water",
+  "todaysHistory": "Today's history",
+  "statistics": "Statistics",
+  "today": "Today",
+  "nothingLoggedYet": "Nothing logged yet today",
+  "feedings": "Feedings",
+  "diapers": "Diapers",
+  "baby": "Baby",
+  "milliliters": "{ml} ml",
+  "@milliliters": {
+    "placeholders": {
+      "ml": {
+        "type": "int"
+      }
+    }
+  },
+  "kilograms": "{kg} kg",
+  "@kilograms": {
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "kind": "Kind",
+  "breast": "Breast",
+  "bottle": "Bottle",
+  "side": "Side",
+  "left": "Left",
+  "right": "Right",
+  "both": "Both",
+  "duration": "Duration",
+  "minutesValue": "{minutes} min",
+  "@minutesValue": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "minusFiveMin": "−5 min",
+  "plusFiveMin": "+5 min",
+  "amountMl": "Amount (ml)",
+  "amountMlOptional": "Amount (ml, optional)",
+  "hintMl": "ml",
+  "notes": "Notes",
+  "optional": "Optional",
+  "save": "Save",
+  "errorAmountMl": "Enter an amount greater than 0 ml",
+  "inProgressSince": "In progress since {time}",
+  "@inProgressSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "endNow": "End now",
+  "startNow": "Start now",
+  "logCompletedSleep": "Log a completed sleep",
+  "start": "Start",
+  "end": "End",
+  "now": "Now",
+  "minusFifteenMin": "−15 min",
+  "minusThirtyMin": "−30 min",
+  "minusOneHour": "−1 h",
+  "qualityOptional": "Quality (optional)",
+  "errorEndAfterStart": "End must be after start",
+  "tapToSaveNow": "Tap to save now",
+  "wet": "Wet",
+  "dirty": "Dirty",
+  "wetAndDirty": "Wet and dirty",
+  "subject": "Subject",
+  "mother": "Mother",
+  "weightKg": "Weight (kg)",
+  "hintKg": "kg",
+  "date": "Date",
+  "yesterday": "Yesterday",
+  "errorWeightKg": "Enter a weight in kg",
+  "quickAdd": "Quick add",
+  "customAmountMl": "Custom amount (ml)",
+  "history": "History",
+  "noEntriesToday": "No entries yet today.",
+  "inProgressDuration": "In progress · {duration}",
+  "@inProgressDuration": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "weightSubjectValue": "{subject} {kg} kg",
+  "@weightSubjectValue": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      },
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "stats": "Stats",
+  "dailyTotals": "Daily totals",
+  "averagesSevenDays": "Averages (7 days)",
+  "averageSleepDuration": "Average sleep duration",
+  "averageFeedingInterval": "Average interval between feedings",
+  "needTwoBabyWeights": "Need at least two baby weight entries.",
+  "overallGain": "Overall gain",
+  "weeklyGain": "Weekly gain",
+  "lastIntervalGain": "Last interval gain",
+  "gramsPerDay": "{grams} g/day",
+  "@gramsPerDay": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "noBabyWeightChart": "No baby weight data to chart.",
+  "emDash": "—",
+  "tabHome": "Home",
+  "tabHistory": "History",
+  "tabStats": "Stats",
+  "tabNotes": "Notes",
+  "addNote": "Add note",
+  "noNotesToday": "No notes today",
+  "noteHint": "Write a note",
+  "linkTo": "Link to",
+  "lastFeeding": "Last feeding",
+  "lastSleep": "Last sleep",
+  "noneLink": "None",
+  "saveNote": "Save note",
+  "daily": "Daily",
+  "weekly": "Weekly",
+  "monthly": "Monthly",
+  "periodTotals": "Period totals",
+  "periodAverages": "Period averages",
+  "medianFeedingInterval": "Median interval between feedings",
+  "gramsPerWeek": "{grams} g/week",
+  "@gramsPerWeek": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "trendLabel": "Trend",
+  "trendRising": "Rising",
+  "trendFalling": "Falling",
+  "trendStable": "Stable",
+  "trendUnknown": "Unknown",
+  "motherWeight": "Mother weight",
+  "motherDelta": "{kg} kg",
+  "@motherDelta": {
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "sleepHoursChart": "Sleep hours",
+  "feedingCountChart": "Feeding count",
+  "babyWeightChart": "Baby weight",
+  "motherWeightChart": "Mother weight",
+  "nextFeeding": "Next feeding",
+  "nextSleep": "Next sleep",
+  "usuallyIn": "Usually in ~{duration}",
+  "@usuallyIn": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "roughlyIn": "Roughly in ~{duration}",
+  "@roughlyIn": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "notEnoughData": "Not enough data",
+  "emptyHistoryHint": "Nothing logged today. Use the Home buttons to add an entry.",
+  "emptyStatsHint": "Not enough data for this period.",
+  "emptyNotesHint": "No notes for this day.",
+  "emptyChartHint": "No data to chart.",
+  "notesTitle": "Notes",
+  "noteDate": "Date",
+  "overdueNow": "Overdue now",
+  "errorNoteEmpty": "Enter a note"
+}

@@ -1,0 +1,81 @@
+import 'package:hive_flutter/hive_flutter.dart';
+
+import '../models/diaper.dart';
+import '../models/feeding.dart';
+import '../models/note.dart';
+import '../models/sleep_session.dart';
+import '../models/water_entry.dart';
+import '../models/weight_entry.dart';
+
+class HiveService {
+  static const feedingsBox = 'feedings';
+  static const sleepsBox = 'sleeps';
+  static const diapersBox = 'diapers';
+  static const weightsBox = 'weights';
+  static const watersBox = 'waters';
+  static const notesBox = 'notes';
+  static const settingsBox = 'settings';
+
+  static const themeModeKey = 'themeMode';
+  static const nightModeKey = 'nightMode';
+  static const localeKey = 'locale';
+
+  static const boxNames = [
+    feedingsBox,
+    sleepsBox,
+    diapersBox,
+    weightsBox,
+    watersBox,
+    notesBox,
+    settingsBox,
+  ];
+
+  static Future<void> init() async {
+    await Hive.initFlutter();
+    _registerAdapters();
+    await _openBoxes();
+  }
+
+  static Future<void> initForTest(String path) async {
+    await Hive.close();
+    Hive.init(path);
+    _registerAdapters();
+    for (final name in boxNames) {
+      await Hive.deleteBoxFromDisk(name);
+    }
+    await _openBoxes();
+  }
+
+  static void _registerAdapters() {
+    if (!Hive.isAdapterRegistered(0)) {
+      Hive.registerAdapter(FeedingAdapter());
+    }
+    if (!Hive.isAdapterRegistered(1)) {
+      Hive.registerAdapter(SleepSessionAdapter());
+    }
+    if (!Hive.isAdapterRegistered(2)) {
+      Hive.registerAdapter(DiaperAdapter());
+    }
+    if (!Hive.isAdapterRegistered(3)) {
+      Hive.registerAdapter(WeightEntryAdapter());
+    }
+    if (!Hive.isAdapterRegistered(4)) {
+      Hive.registerAdapter(WaterEntryAdapter());
+    }
+    if (!Hive.isAdapterRegistered(5)) {
+      Hive.registerAdapter(NoteAdapter());
+    }
+  }
+
+  static Future<void> _openBoxes() async {
+    await Future.wait([
+      Hive.openBox<Feeding>(feedingsBox),
+      Hive.openBox<SleepSession>(sleepsBox),
+      Hive.openBox<Diaper>(diapersBox),
+      Hive.openBox<WeightEntry>(weightsBox),
+      Hive.openBox<WaterEntry>(watersBox),
+      Hive.openBox<Note>(notesBox),
+      Hive.openBox(settingsBox),
+    ]);
+  }
+}

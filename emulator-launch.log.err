@@ -1,0 +1,25 @@
+WARNING | Emualtor does not support more than 6 cores. Number of cores set to 6
+added library vulkan-1.dll
+initialize: Supports id properties, got a vulkan device UUID
+netsimd I 08-22 00:49:06.783 rust_main.rs:96 - netsim artifacts path: "C:\\Users\\HELDER~1\\AppData\\Local\\Temp\\netsimd"
+netsimd I 08-22 00:49:06.787 rust_main.rs:99 - NetsimdArgs {
+    fd_startup_str: None,
+    no_cli_ui: true,
+    no_web_ui: true,
+    pcap: false,
+    disable_address_reuse: false,
+    hci_port: None,
+    connector_instance: None,
+    instance: None,
+    logtostderr: false,
+    dev: false,
+    vsock: None,
+    config: None,
+    test_beacons: false,
+    no_test_beacons: false,
+    no_shutdown: false,
+    version: false,
+}
+pc_memory_init: above 4g size: 20b400000
+WARNING | The emulator now requires a signed jwt token for gRPC access! Use the -grpc flag if you really want an open unprotected grpc port
+WARNING | *** Basic token auth should only be used by android-studio ***
