@@ -212,5 +212,82 @@
   "notesTitle": "Notes",
   "noteDate": "Date",
   "overdueNow": "Overdue now",
-  "errorNoteEmpty": "Enter a note"
+  "errorNoteEmpty": "Enter a note",
+  "edit": "Edit",
+  "cancel": "Cancel",
+  "time": "Time",
+  "editEntry": "Edit entry",
+  "dateAndTime": "Date and time",
+  "health": "Health",
+  "symptom": "Symptom",
+  "medication": "Medication",
+  "symptoms": "Symptoms",
+  "medications": "Medications",
+  "fever": "Fever",
+  "colic": "Colic",
+  "otherSymptom": "Other",
+  "temperatureC": "Temperature (°C)",
+  "dose": "Dose",
+  "unitMl": "ml",
+  "unitMg": "mg",
+  "unitDrops": "drops",
+  "reason": "Reason",
+  "nextDoseOptional": "Next dose (optional)",
+  "addSymptom": "Add symptom",
+  "addMedication": "Add medication",
+  "hoursSinceLastFeeding": "It has been {hours} since the last feeding",
+  "@hoursSinceLastFeeding": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "timeToWeighBaby": "Time to weigh the baby",
+  "medicationDue": "Medication due",
+  "dismiss": "Dismiss",
+  "snooze": "Snooze",
+  "snoozeThirtyMin": "Snooze 30 min",
+  "reminders": "Reminders",
+  "reminderSettings": "Reminder settings",
+  "feedingReminder": "Feeding reminder",
+  "feedingReminderHours": "Feeding reminder after (hours)",
+  "weighReminder": "Weigh reminder",
+  "weighReminderDays": "Weigh reminder after (days)",
+  "enableNotifications": "Local notifications",
+  "quietHours": "Quiet hours (22:00–07:00)",
+  "aroundTime": "Around {time}",
+  "@aroundTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "emptyHealthHint": "No symptoms or medications this day.",
+  "delete": "Delete",
+  "confirmDelete": "Delete this entry?",
+  "errorMedicationName": "Enter a medication name",
+  "errorDose": "Enter a dose greater than 0",
+  "errorTemperature": "Enter a temperature",
+  "hoursValue": "{hours} h",
+  "@hoursValue": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "daysValue": "{days} days",
+  "@daysValue": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "medicationName": "Name",
+  "unit": "Unit",
+  "setNextDose": "Set next dose",
+  "clearNextDose": "Clear next dose"
 }

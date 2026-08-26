@@ -6,10 +6,13 @@ import 'package:go_router/go_router.dart';
 import '../l10n/app_localizations.dart';
 import '../models/feeding.dart';
 import '../providers/feeding_provider.dart';
+import '../widgets/date_time_picker_field.dart';
 import '../widgets/large_action_button.dart';
 
 class FeedingFormScreen extends ConsumerStatefulWidget {
-  const FeedingFormScreen({super.key});
+  const FeedingFormScreen({super.key, this.entryId});
+
+  final String? entryId;
 
   @override
   ConsumerState<FeedingFormScreen> createState() => _FeedingFormScreenState();
@@ -24,6 +27,42 @@ class _FeedingFormScreenState extends ConsumerState<FeedingFormScreen> {
   FeedingKind _kind = FeedingKind.breast;
   BreastSide _side = BreastSide.left;
   int _minutes = 10;
+  DateTime _at = DateTime.now();
+  bool _missingEntry = false;
+
+  bool get _isEditing {
+    final id = widget.entryId;
+    return id != null && id.isNotEmpty;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (!_isEditing) return;
+    final id = widget.entryId!;
+    Feeding? found;
+    for (final item in ref.read(feedingListProvider)) {
+      if (item.id == id) {
+        found = item;
+        break;
+      }
+    }
+    if (found == null) {
+      _missingEntry = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _leave();
+      });
+      return;
+    }
+    _kind = found.kind;
+    _side = found.side == BreastSide.none ? BreastSide.left : found.side;
+    _minutes = found.durationSeconds ~/ 60;
+    _at = found.at;
+    if (found.quantityMl != null) {
+      _mlController.text = '${found.quantityMl}';
+    }
+    _notesController.text = found.notes;
+  }
 
   @override
   void dispose() {
@@ -58,19 +97,21 @@ class _FeedingFormScreenState extends ConsumerState<FeedingFormScreen> {
       quantityMl = parsed;
     }
 
-    ref
-        .read(feedingListProvider.notifier)
-        .add(
-          Feeding(
-            id: '',
-            kind: _kind,
-            side: _kind == FeedingKind.breast ? _side : BreastSide.none,
-            durationSeconds: _minutes * 60,
-            quantityMl: quantityMl,
-            at: DateTime.now(),
-            notes: _notesController.text.trim(),
-          ),
-        );
+    final feeding = Feeding(
+      id: _isEditing ? widget.entryId! : '',
+      kind: _kind,
+      side: _kind == FeedingKind.breast ? _side : BreastSide.none,
+      durationSeconds: _minutes * 60,
+      quantityMl: quantityMl,
+      at: _at,
+      notes: _notesController.text.trim(),
+    );
+    final notifier = ref.read(feedingListProvider.notifier);
+    if (_isEditing) {
+      notifier.update(feeding);
+    } else {
+      notifier.add(feeding);
+    }
     _leave();
   }
 
@@ -81,8 +122,19 @@ class _FeedingFormScreenState extends ConsumerState<FeedingFormScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    if (_missingEntry) {
+      return const Scaffold(body: SizedBox.shrink());
+    }
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.feeding)),
+      appBar: AppBar(
+        title: Text(_isEditing ? l10n.editEntry : l10n.feeding),
+        actions: [
+          TextButton(
+            onPressed: _leave,
+            child: Text(l10n.cancel),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
@@ -218,6 +270,12 @@ class _FeedingFormScreenState extends ConsumerState<FeedingFormScreen> {
                 ),
                 border: const OutlineInputBorder(),
               ),
+            ),
+            const SizedBox(height: 24),
+            DateTimePickerField(
+              label: l10n.dateAndTime,
+              value: _at,
+              onChanged: (value) => setState(() => _at = value),
             ),
             const SizedBox(height: 32),
             LargeActionButton(

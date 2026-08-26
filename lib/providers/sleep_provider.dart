@@ -21,22 +21,31 @@ class SleepListNotifier extends Notifier<List<SleepSession>> {
   }
 
   void add(SleepSession session) {
-    final box = _box;
     if (session.end == null) {
-      final now = DateTime.now();
-      for (final existing in box.values) {
-        if (existing.end == null && existing.id != session.id) {
-          box.put(existing.id, existing.copyWith(end: now));
-        }
-      }
+      _closeOtherInProgress(session.id);
     }
     final id = session.id.isEmpty ? _uuid.v4() : session.id;
     final value = session.id == id ? session : session.copyWith(id: id);
-    box.put(id, value);
+    _box.put(id, value);
   }
 
   void update(SleepSession session) {
+    if (session.id.isEmpty || !_box.containsKey(session.id)) {
+      return;
+    }
+    if (session.end == null) {
+      _closeOtherInProgress(session.id);
+    }
     _box.put(session.id, session);
+  }
+
+  void _closeOtherInProgress(String keepId) {
+    final now = DateTime.now();
+    for (final existing in _box.values.toList()) {
+      if (existing.end == null && existing.id != keepId) {
+        _box.put(existing.id, existing.copyWith(end: now));
+      }
+    }
   }
 
   void remove(String id) {

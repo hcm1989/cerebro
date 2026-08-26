@@ -27,6 +27,9 @@ class WaterListNotifier extends Notifier<List<WaterEntry>> {
   }
 
   void update(WaterEntry entry) {
+    if (entry.id.isEmpty || !_box.containsKey(entry.id)) {
+      return;
+    }
     _box.put(entry.id, entry);
   }
 

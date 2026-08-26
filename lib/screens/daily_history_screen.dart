@@ -6,14 +6,18 @@ import 'package:intl/intl.dart';
 import '../l10n/app_localizations.dart';
 import '../models/diaper.dart';
 import '../models/feeding.dart';
+import '../models/medication.dart';
 import '../models/note.dart';
 import '../models/sleep_session.dart';
+import '../models/symptom.dart';
 import '../models/timeline_entry.dart';
 import '../models/weight_entry.dart';
 import '../providers/diaper_provider.dart';
 import '../providers/feeding_provider.dart';
+import '../providers/medication_provider.dart';
 import '../providers/note_provider.dart';
 import '../providers/sleep_provider.dart';
+import '../providers/symptom_provider.dart';
 import '../providers/theme_settings_provider.dart';
 import '../providers/water_provider.dart';
 import '../providers/weight_provider.dart';
@@ -21,27 +25,54 @@ import '../utils/date_utils.dart';
 import '../utils/duration_format.dart';
 import '../widgets/empty_state.dart';
 
+class _SelectedHistoryDayNotifier extends Notifier<DateTime> {
+  @override
+  DateTime build() => startOfLocalDay(DateTime.now());
+
+  void previous() {
+    state = startOfLocalDay(state.subtract(const Duration(days: 1)));
+  }
+
+  void next() {
+    final candidate = startOfLocalDay(state.add(const Duration(days: 1)));
+    if (candidate.isAfter(startOfLocalDay(DateTime.now()))) return;
+    state = candidate;
+  }
+}
+
+final _selectedHistoryDayProvider =
+    NotifierProvider<_SelectedHistoryDayNotifier, DateTime>(
+      _SelectedHistoryDayNotifier.new,
+    );
+
 class DailyHistoryScreen extends ConsumerWidget {
   const DailyHistoryScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final today = DateTime.now();
+    final locale = Localizations.localeOf(context).toString();
+    final day = ref.watch(_selectedHistoryDayProvider);
     final entries = timelineForLocalDay(
-      today,
+      day,
       feedings: ref.watch(feedingListProvider),
       sleeps: ref.watch(sleepListProvider),
       diapers: ref.watch(diaperListProvider),
       weights: ref.watch(weightListProvider),
       waters: ref.watch(waterListProvider),
+      symptoms: ref.watch(symptomListProvider),
+      medications: ref.watch(medicationListProvider),
     );
     final notes = [
       for (final note in ref.watch(noteListProvider))
-        if (isSameLocalDay(note.date, today)) note,
+        if (isSameLocalDay(note.date, day)) note,
     ];
     final night = ref.watch(themeSettingsProvider).nightMode;
     final minTileHeight = night ? 64.0 : 48.0;
+    final tapSize = night ? 64.0 : 56.0;
+    final today = startOfLocalDay(DateTime.now());
+    final isToday = isSameLocalDay(day, today);
+    final dateLabel = DateFormat.yMMMd(locale).format(day);
 
     return Scaffold(
       appBar: AppBar(
@@ -54,45 +85,92 @@ class DailyHistoryScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: entries.isEmpty && notes.isEmpty
-          ? EmptyState(
-              icon: Icons.inbox_outlined,
-              message: l10n.emptyHistoryHint,
-            )
-          : ListView(
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Row(
               children: [
-                for (final entry in entries) ...[
-                  _TimelineTile(
-                    entry: entry,
-                    minTileHeight: minTileHeight,
+                IconButton(
+                  style: IconButton.styleFrom(
+                    minimumSize: Size(tapSize, tapSize),
                   ),
-                  const Divider(height: 1),
-                ],
-                if (notes.isNotEmpty) ...[
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                    child: Text(
-                      l10n.notes,
-                      style: Theme.of(context).textTheme.titleMedium,
+                  onPressed: () =>
+                      ref.read(_selectedHistoryDayProvider.notifier).previous(),
+                  icon: const Icon(Icons.chevron_left),
+                ),
+                Expanded(
+                  child: Text(
+                    isToday ? '${l10n.today} · $dateLabel' : dateLabel,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                  for (final note in notes)
-                    _HistoryNoteTile(
-                      note: note,
-                      minTileHeight: minTileHeight,
-                    ),
-                ],
+                ),
+                IconButton(
+                  style: IconButton.styleFrom(
+                    minimumSize: Size(tapSize, tapSize),
+                  ),
+                  onPressed: isToday
+                      ? null
+                      : () =>
+                            ref.read(_selectedHistoryDayProvider.notifier).next(),
+                  icon: const Icon(Icons.chevron_right),
+                ),
               ],
             ),
+          ),
+          Expanded(
+            child: entries.isEmpty && notes.isEmpty
+                ? EmptyState(
+                    icon: Icons.inbox_outlined,
+                    message: l10n.emptyHistoryHint,
+                  )
+                : ListView(
+                    children: [
+                      for (final entry in entries) ...[
+                        _TimelineTile(
+                          entry: entry,
+                          minTileHeight: minTileHeight,
+                          onOpen: () => context.push(_editPathFor(entry)),
+                        ),
+                        const Divider(height: 1),
+                      ],
+                      if (notes.isNotEmpty) ...[
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                          child: Text(
+                            l10n.notes,
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                        ),
+                        for (final note in notes)
+                          _HistoryNoteTile(
+                            note: note,
+                            minTileHeight: minTileHeight,
+                          ),
+                      ],
+                    ],
+                  ),
+          ),
+        ],
+      ),
     );
   }
 }
 
 class _TimelineTile extends StatelessWidget {
-  const _TimelineTile({required this.entry, required this.minTileHeight});
+  const _TimelineTile({
+    required this.entry,
+    required this.minTileHeight,
+    required this.onOpen,
+  });
 
   final TimelineEntry entry;
   final double minTileHeight;
+  final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -101,10 +179,24 @@ class _TimelineTile extends StatelessWidget {
     final visual = _visualFor(l10n, entry);
     return ListTile(
       minTileHeight: minTileHeight,
-      leading: Icon(visual.icon),
+      onTap: onOpen,
+      leading: Icon(visual.icon, color: visual.color),
       title: Text(visual.label),
       subtitle: Text(visual.value),
-      trailing: Text(DateFormat.Hm(locale).format(entry.at)),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(DateFormat.Hm(locale).format(entry.at)),
+          IconButton(
+            tooltip: l10n.edit,
+            style: IconButton.styleFrom(
+              minimumSize: Size(minTileHeight, minTileHeight),
+            ),
+            icon: const Icon(Icons.edit),
+            onPressed: onOpen,
+          ),
+        ],
+      ),
     );
   }
 }
@@ -143,11 +235,26 @@ class _TileVisual {
     required this.icon,
     required this.label,
     required this.value,
+    this.color,
   });
 
   final IconData icon;
   final String label;
   final String value;
+  final Color? color;
+}
+
+String _editPathFor(TimelineEntry entry) {
+  return switch (entry) {
+    FeedingTimelineEntry(:final feeding) => '/feeding?id=${feeding.id}',
+    SleepTimelineEntry(:final session) => '/sleep?id=${session.id}',
+    DiaperTimelineEntry(:final diaper) => '/diaper?id=${diaper.id}',
+    WeightTimelineEntry(:final entry) => '/weight?id=${entry.id}',
+    WaterTimelineEntry(:final entry) => '/water?id=${entry.id}',
+    SymptomTimelineEntry(:final symptom) => '/symptom?id=${symptom.id}',
+    MedicationTimelineEntry(:final medication) =>
+      '/medication?id=${medication.id}',
+  };
 }
 
 _TileVisual _visualFor(AppLocalizations l10n, TimelineEntry entry) {
@@ -176,6 +283,18 @@ _TileVisual _visualFor(AppLocalizations l10n, TimelineEntry entry) {
       icon: Icons.water_drop,
       label: l10n.water,
       value: l10n.milliliters(entry.ml),
+    ),
+    SymptomTimelineEntry(:final symptom) => _TileVisual(
+      icon: Icons.thermostat,
+      label: l10n.symptom,
+      value: _symptomValue(l10n, symptom),
+      color: const Color(0xFFE57373),
+    ),
+    MedicationTimelineEntry(:final medication) => _TileVisual(
+      icon: Icons.medication,
+      label: l10n.medication,
+      value: _medicationValue(l10n, medication),
+      color: const Color(0xFF7E57C2),
     ),
   };
 }
@@ -209,4 +328,31 @@ String _weightValue(AppLocalizations l10n, WeightEntry entry) {
     WeightSubject.mother => l10n.mother,
   };
   return l10n.weightSubjectValue(subject, entry.kg.toStringAsFixed(2));
+}
+
+String _symptomValue(AppLocalizations l10n, Symptom symptom) {
+  final kind = switch (symptom.kind) {
+    SymptomKind.fever => l10n.fever,
+    SymptomKind.colic => l10n.colic,
+    SymptomKind.other => l10n.otherSymptom,
+  };
+  final temperatureC = symptom.temperatureC;
+  if (temperatureC == null) return kind;
+  return '$kind · ${_decimalText(temperatureC)} °C';
+}
+
+String _medicationValue(AppLocalizations l10n, Medication medication) {
+  final unit = switch (medication.unit) {
+    DoseUnit.ml => l10n.unitMl,
+    DoseUnit.mg => l10n.unitMg,
+    DoseUnit.drops => l10n.unitDrops,
+  };
+  return '${medication.name} · ${_decimalText(medication.dose)} $unit';
+}
+
+String _decimalText(double value) {
+  if (value == value.roundToDouble()) {
+    return value.toInt().toString();
+  }
+  return value.toString();
 }

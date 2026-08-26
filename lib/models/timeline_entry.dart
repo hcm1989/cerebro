@@ -1,7 +1,9 @@
 import '../utils/date_utils.dart';
 import 'diaper.dart';
 import 'feeding.dart';
+import 'medication.dart';
 import 'sleep_session.dart';
+import 'symptom.dart';
 import 'water_entry.dart';
 import 'weight_entry.dart';
 
@@ -56,7 +58,25 @@ final class WaterTimelineEntry extends TimelineEntry {
   DateTime get at => entry.at;
 }
 
-/// Merges all five event types for [day] (local calendar), newest first.
+final class SymptomTimelineEntry extends TimelineEntry {
+  const SymptomTimelineEntry(this.symptom);
+
+  final Symptom symptom;
+
+  @override
+  DateTime get at => symptom.at;
+}
+
+final class MedicationTimelineEntry extends TimelineEntry {
+  const MedicationTimelineEntry(this.medication);
+
+  final Medication medication;
+
+  @override
+  DateTime get at => medication.at;
+}
+
+/// Merges logged events for [day] (local calendar), newest first.
 List<TimelineEntry> timelineForLocalDay(
   DateTime day, {
   Iterable<Feeding> feedings = const [],
@@ -64,6 +84,8 @@ List<TimelineEntry> timelineForLocalDay(
   Iterable<Diaper> diapers = const [],
   Iterable<WeightEntry> weights = const [],
   Iterable<WaterEntry> waters = const [],
+  Iterable<Symptom> symptoms = const [],
+  Iterable<Medication> medications = const [],
 }) {
   final entries = <TimelineEntry>[
     for (final feeding in feedings)
@@ -76,6 +98,11 @@ List<TimelineEntry> timelineForLocalDay(
       if (isSameLocalDay(entry.date, day)) WeightTimelineEntry(entry),
     for (final entry in waters)
       if (isSameLocalDay(entry.at, day)) WaterTimelineEntry(entry),
+    for (final symptom in symptoms)
+      if (isSameLocalDay(symptom.at, day)) SymptomTimelineEntry(symptom),
+    for (final medication in medications)
+      if (isSameLocalDay(medication.at, day))
+        MedicationTimelineEntry(medication),
   ];
   entries.sort((a, b) => b.at.compareTo(a.at));
   return entries;

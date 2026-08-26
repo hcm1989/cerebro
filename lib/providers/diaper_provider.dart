@@ -27,6 +27,9 @@ class DiaperListNotifier extends Notifier<List<Diaper>> {
   }
 
   void update(Diaper diaper) {
+    if (diaper.id.isEmpty || !_box.containsKey(diaper.id)) {
+      return;
+    }
     _box.put(diaper.id, diaper);
   }
 

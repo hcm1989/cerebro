@@ -411,4 +411,159 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorNoteEmpty => 'Enter a note';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get time => 'Time';
+
+  @override
+  String get editEntry => 'Edit entry';
+
+  @override
+  String get dateAndTime => 'Date and time';
+
+  @override
+  String get health => 'Health';
+
+  @override
+  String get symptom => 'Symptom';
+
+  @override
+  String get medication => 'Medication';
+
+  @override
+  String get symptoms => 'Symptoms';
+
+  @override
+  String get medications => 'Medications';
+
+  @override
+  String get fever => 'Fever';
+
+  @override
+  String get colic => 'Colic';
+
+  @override
+  String get otherSymptom => 'Other';
+
+  @override
+  String get temperatureC => 'Temperature (°C)';
+
+  @override
+  String get dose => 'Dose';
+
+  @override
+  String get unitMl => 'ml';
+
+  @override
+  String get unitMg => 'mg';
+
+  @override
+  String get unitDrops => 'drops';
+
+  @override
+  String get reason => 'Reason';
+
+  @override
+  String get nextDoseOptional => 'Next dose (optional)';
+
+  @override
+  String get addSymptom => 'Add symptom';
+
+  @override
+  String get addMedication => 'Add medication';
+
+  @override
+  String hoursSinceLastFeeding(String hours) {
+    return 'It has been $hours since the last feeding';
+  }
+
+  @override
+  String get timeToWeighBaby => 'Time to weigh the baby';
+
+  @override
+  String get medicationDue => 'Medication due';
+
+  @override
+  String get dismiss => 'Dismiss';
+
+  @override
+  String get snooze => 'Snooze';
+
+  @override
+  String get snoozeThirtyMin => 'Snooze 30 min';
+
+  @override
+  String get reminders => 'Reminders';
+
+  @override
+  String get reminderSettings => 'Reminder settings';
+
+  @override
+  String get feedingReminder => 'Feeding reminder';
+
+  @override
+  String get feedingReminderHours => 'Feeding reminder after (hours)';
+
+  @override
+  String get weighReminder => 'Weigh reminder';
+
+  @override
+  String get weighReminderDays => 'Weigh reminder after (days)';
+
+  @override
+  String get enableNotifications => 'Local notifications';
+
+  @override
+  String get quietHours => 'Quiet hours (22:00–07:00)';
+
+  @override
+  String aroundTime(String time) {
+    return 'Around $time';
+  }
+
+  @override
+  String get emptyHealthHint => 'No symptoms or medications this day.';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get confirmDelete => 'Delete this entry?';
+
+  @override
+  String get errorMedicationName => 'Enter a medication name';
+
+  @override
+  String get errorDose => 'Enter a dose greater than 0';
+
+  @override
+  String get errorTemperature => 'Enter a temperature';
+
+  @override
+  String hoursValue(String hours) {
+    return '$hours h';
+  }
+
+  @override
+  String daysValue(String days) {
+    return '$days days';
+  }
+
+  @override
+  String get medicationName => 'Name';
+
+  @override
+  String get unit => 'Unit';
+
+  @override
+  String get setNextDose => 'Set next dose';
+
+  @override
+  String get clearNextDose => 'Clear next dose';
 }

@@ -27,6 +27,9 @@ class FeedingListNotifier extends Notifier<List<Feeding>> {
   }
 
   void update(Feeding feeding) {
+    if (feeding.id.isEmpty || !_box.containsKey(feeding.id)) {
+      return;
+    }
     _box.put(feeding.id, feeding);
   }
 

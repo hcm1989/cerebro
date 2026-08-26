@@ -2,8 +2,10 @@ import 'package:hive_flutter/hive_flutter.dart';
 
 import '../models/diaper.dart';
 import '../models/feeding.dart';
+import '../models/medication.dart';
 import '../models/note.dart';
 import '../models/sleep_session.dart';
+import '../models/symptom.dart';
 import '../models/water_entry.dart';
 import '../models/weight_entry.dart';
 
@@ -15,10 +17,26 @@ class HiveService {
   static const watersBox = 'waters';
   static const notesBox = 'notes';
   static const settingsBox = 'settings';
+  static const symptomsBox = 'symptoms';
+  static const medicationsBox = 'medications';
 
   static const themeModeKey = 'themeMode';
   static const nightModeKey = 'nightMode';
   static const localeKey = 'locale';
+  static const feedingReminderEnabledKey = 'feedingReminderEnabled';
+  static const feedingReminderHoursKey = 'feedingReminderHours';
+  static const weighReminderEnabledKey = 'weighReminderEnabled';
+  static const weighReminderDaysKey = 'weighReminderDays';
+  static const notificationsEnabledKey = 'notificationsEnabled';
+  static const quietHoursStartKey = 'quietHoursStart';
+  static const quietHoursEndKey = 'quietHoursEnd';
+  static const reminderSnoozeUntilKey = 'reminderSnoozeUntil';
+  static const dismissedFeedingIdKey = 'dismissedFeedingId';
+  static const dismissedWeightIdKey = 'dismissedWeightId';
+  static const dismissedFeedingAtMillisKey = 'dismissedFeedingAtMillis';
+  static const dismissedWeightDateMillisKey = 'dismissedWeightDateMillis';
+  static const dismissedMedicationIdKey = 'dismissedMedicationId';
+  static const dismissedMedicationAtMillisKey = 'dismissedMedicationAtMillis';
 
   static const boxNames = [
     feedingsBox,
@@ -28,6 +46,8 @@ class HiveService {
     watersBox,
     notesBox,
     settingsBox,
+    symptomsBox,
+    medicationsBox,
   ];
 
   static Future<void> init() async {
@@ -65,6 +85,12 @@ class HiveService {
     if (!Hive.isAdapterRegistered(5)) {
       Hive.registerAdapter(NoteAdapter());
     }
+    if (!Hive.isAdapterRegistered(6)) {
+      Hive.registerAdapter(SymptomAdapter());
+    }
+    if (!Hive.isAdapterRegistered(7)) {
+      Hive.registerAdapter(MedicationAdapter());
+    }
   }
 
   static Future<void> _openBoxes() async {
@@ -76,6 +102,8 @@ class HiveService {
       Hive.openBox<WaterEntry>(watersBox),
       Hive.openBox<Note>(notesBox),
       Hive.openBox(settingsBox),
+      Hive.openBox<Symptom>(symptomsBox),
+      Hive.openBox<Medication>(medicationsBox),
     ]);
   }
 }

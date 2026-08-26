@@ -6,10 +6,14 @@ import 'package:intl/intl.dart';
 import '../l10n/app_localizations.dart';
 import '../models/sleep_session.dart';
 import '../providers/sleep_provider.dart';
+import '../utils/date_utils.dart';
+import '../widgets/date_time_picker_field.dart';
 import '../widgets/large_action_button.dart';
 
 class SleepFormScreen extends ConsumerStatefulWidget {
-  const SleepFormScreen({super.key});
+  const SleepFormScreen({super.key, this.entryId});
+
+  final String? entryId;
 
   @override
   ConsumerState<SleepFormScreen> createState() => _SleepFormScreenState();
@@ -20,16 +24,41 @@ class _SleepFormScreenState extends ConsumerState<SleepFormScreen> {
 
   final _notesController = TextEditingController();
 
-  late DateTime _start;
-  late DateTime _end;
+  DateTime _start = DateTime.now();
+  DateTime? _end = DateTime.now();
   int? _quality;
+  bool _wasInProgress = false;
+  bool _missingEntry = false;
+
+  bool get _isEditing {
+    final id = widget.entryId;
+    return id != null && id.isNotEmpty;
+  }
 
   @override
   void initState() {
     super.initState();
-    final now = DateTime.now();
-    _start = now;
-    _end = now;
+    if (!_isEditing) return;
+    final id = widget.entryId!;
+    SleepSession? found;
+    for (final item in ref.read(sleepListProvider)) {
+      if (item.id == id) {
+        found = item;
+        break;
+      }
+    }
+    if (found == null) {
+      _missingEntry = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _leave();
+      });
+      return;
+    }
+    _start = found.start;
+    _end = found.end;
+    _quality = found.quality;
+    _notesController.text = found.notes;
+    _wasInProgress = found.end == null;
   }
 
   @override
@@ -72,32 +101,45 @@ class _SleepFormScreenState extends ConsumerState<SleepFormScreen> {
     _leave();
   }
 
-  void _saveCompleted() {
-    if (!_end.isAfter(_start)) {
+  void _save() {
+    final needsEnd = !_isEditing || !_wasInProgress;
+    if (needsEnd && _end == null) {
       _showError(AppLocalizations.of(context).errorEndAfterStart);
       return;
     }
-    ref
-        .read(sleepListProvider.notifier)
-        .add(
-          SleepSession(
-            id: '',
-            start: _start,
-            end: _end,
-            quality: _quality,
-            notes: _notesController.text.trim(),
-          ),
-        );
+    if (_end != null && !_end!.isAfter(_start)) {
+      _showError(AppLocalizations.of(context).errorEndAfterStart);
+      return;
+    }
+
+    final session = SleepSession(
+      id: _isEditing ? widget.entryId! : '',
+      start: _start,
+      end: _end,
+      quality: _quality,
+      notes: _notesController.text.trim(),
+    );
+    final notifier = ref.read(sleepListProvider.notifier);
+    if (_isEditing) {
+      notifier.update(session);
+    } else {
+      notifier.add(session);
+    }
     _leave();
   }
 
-  Future<void> _pickDateTime({required bool isStart}) async {
-    final initial = isStart ? _start : _end;
+  Future<void> _pickEnd() async {
+    final initial = _end ?? DateTime.now();
+    final firstDate = DateTime(2020);
+    final lastDate = DateTime.now().add(const Duration(days: 1));
+    var initialDate = initial;
+    if (initialDate.isBefore(firstDate)) initialDate = firstDate;
+    if (initialDate.isAfter(lastDate)) initialDate = lastDate;
     final date = await showDatePicker(
       context: context,
-      initialDate: initial,
-      firstDate: DateTime(2020),
-      lastDate: DateTime.now().add(const Duration(days: 1)),
+      initialDate: initialDate,
+      firstDate: firstDate,
+      lastDate: lastDate,
     );
     if (date == null || !mounted) return;
     final time = await showTimePicker(
@@ -105,19 +147,8 @@ class _SleepFormScreenState extends ConsumerState<SleepFormScreen> {
       initialTime: TimeOfDay.fromDateTime(initial),
     );
     if (time == null || !mounted) return;
-    final value = DateTime(
-      date.year,
-      date.month,
-      date.day,
-      time.hour,
-      time.minute,
-    );
     setState(() {
-      if (isStart) {
-        _start = value;
-      } else {
-        _end = value;
-      }
+      _end = combineLocalDateAndTime(date, time.hour, time.minute);
     });
   }
 
@@ -129,100 +160,143 @@ class _SleepFormScreenState extends ConsumerState<SleepFormScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    if (_missingEntry) {
+      return const Scaffold(body: SizedBox.shrink());
+    }
     final dateTimeFormat = _dateTimeFormat(context);
     final sessions = ref.watch(sleepListProvider);
-    final inProgress = _inProgressOf(sessions);
+    final inProgress = _isEditing ? null : _inProgressOf(sessions);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.sleep)),
+      appBar: AppBar(
+        title: Text(_isEditing ? l10n.editEntry : l10n.sleep),
+        actions: [
+          TextButton(
+            onPressed: _leave,
+            child: Text(l10n.cancel),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            if (inProgress != null) ...[
-              Text(
-                l10n.inProgressSince(dateTimeFormat.format(inProgress.start)),
-                style: _labelStyle,
-              ),
-              const SizedBox(height: 12),
-              LargeActionButton(
-                icon: Icons.stop,
-                label: l10n.endNow,
-                onPressed: () => _endNow(inProgress),
-              ),
-            ] else
-              LargeActionButton(
-                icon: Icons.play_arrow,
-                label: l10n.startNow,
-                onPressed: _startNow,
-              ),
-            const SizedBox(height: 32),
-            Text(l10n.logCompletedSleep, style: _labelStyle),
-            const SizedBox(height: 16),
-            Text(l10n.start, style: _labelStyle),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: [
-                _ChoiceChip(
-                  label: l10n.now,
-                  selected: false,
-                  onSelected: () => setState(() => _start = DateTime.now()),
+            if (!_isEditing) ...[
+              if (inProgress != null) ...[
+                Text(
+                  l10n.inProgressSince(dateTimeFormat.format(inProgress.start)),
+                  style: _labelStyle,
                 ),
-                _ChoiceChip(
-                  label: l10n.minusFifteenMin,
-                  selected: false,
-                  onSelected: () => setState(
-                    () => _start = DateTime.now().subtract(
-                      const Duration(minutes: 15),
-                    ),
-                  ),
+                const SizedBox(height: 12),
+                LargeActionButton(
+                  icon: Icons.stop,
+                  label: l10n.endNow,
+                  onPressed: () => _endNow(inProgress),
                 ),
-                _ChoiceChip(
-                  label: l10n.minusThirtyMin,
-                  selected: false,
-                  onSelected: () => setState(
-                    () => _start = DateTime.now().subtract(
-                      const Duration(minutes: 30),
-                    ),
-                  ),
+              ] else
+                LargeActionButton(
+                  icon: Icons.play_arrow,
+                  label: l10n.startNow,
+                  onPressed: _startNow,
                 ),
-                _ChoiceChip(
-                  label: l10n.minusOneHour,
-                  selected: false,
-                  onSelected: () => setState(
-                    () => _start = DateTime.now().subtract(
-                      const Duration(hours: 1),
-                    ),
-                  ),
-                ),
-              ],
+              const SizedBox(height: 32),
+              Text(l10n.logCompletedSleep, style: _labelStyle),
+              const SizedBox(height: 16),
+            ],
+            DateTimePickerField(
+              label: l10n.start,
+              value: _start,
+              onChanged: (value) => setState(() => _start = value),
             ),
-            const SizedBox(height: 8),
-            _DateTimeButton(
-              label: dateTimeFormat.format(_start),
-              onPressed: () => _pickDateTime(isStart: true),
-            ),
+            if (!_isEditing) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  _ChoiceChip(
+                    label: l10n.now,
+                    selected: false,
+                    onSelected: () => setState(() => _start = DateTime.now()),
+                  ),
+                  _ChoiceChip(
+                    label: l10n.minusFifteenMin,
+                    selected: false,
+                    onSelected: () => setState(
+                      () => _start = DateTime.now().subtract(
+                        const Duration(minutes: 15),
+                      ),
+                    ),
+                  ),
+                  _ChoiceChip(
+                    label: l10n.minusThirtyMin,
+                    selected: false,
+                    onSelected: () => setState(
+                      () => _start = DateTime.now().subtract(
+                        const Duration(minutes: 30),
+                      ),
+                    ),
+                  ),
+                  _ChoiceChip(
+                    label: l10n.minusOneHour,
+                    selected: false,
+                    onSelected: () => setState(
+                      () => _start = DateTime.now().subtract(
+                        const Duration(hours: 1),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
             const SizedBox(height: 24),
-            Text(l10n.end, style: _labelStyle),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: [
+            if (_isEditing && _wasInProgress && _end == null) ...[
+              Text(l10n.end, style: _labelStyle),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  _ChoiceChip(
+                    label: l10n.now,
+                    selected: false,
+                    onSelected: () => setState(() => _end = DateTime.now()),
+                  ),
+                  _ChoiceChip(
+                    label: l10n.time,
+                    selected: false,
+                    onSelected: () => _pickEnd(),
+                  ),
+                ],
+              ),
+            ] else ...[
+              DateTimePickerField(
+                label: l10n.end,
+                value: _end ?? DateTime.now(),
+                onChanged: (value) => setState(() => _end = value),
+              ),
+              if (!_isEditing) ...[
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  children: [
+                    _ChoiceChip(
+                      label: l10n.now,
+                      selected: false,
+                      onSelected: () => setState(() => _end = DateTime.now()),
+                    ),
+                  ],
+                ),
+              ] else if (_wasInProgress) ...[
+                const SizedBox(height: 8),
                 _ChoiceChip(
-                  label: l10n.now,
+                  label: l10n.optional,
                   selected: false,
-                  onSelected: () => setState(() => _end = DateTime.now()),
+                  onSelected: () => setState(() => _end = null),
                 ),
               ],
-            ),
-            const SizedBox(height: 8),
-            _DateTimeButton(
-              label: dateTimeFormat.format(_end),
-              onPressed: () => _pickDateTime(isStart: false),
-            ),
+            ],
             const SizedBox(height: 24),
             Text(l10n.qualityOptional, style: _labelStyle),
             const SizedBox(height: 8),
@@ -261,7 +335,7 @@ class _SleepFormScreenState extends ConsumerState<SleepFormScreen> {
             LargeActionButton(
               icon: Icons.check,
               label: l10n.save,
-              onPressed: _saveCompleted,
+              onPressed: _save,
             ),
           ],
         ),
@@ -293,26 +367,6 @@ class _ChoiceChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
         labelPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         materialTapTargetSize: MaterialTapTargetSize.padded,
-      ),
-    );
-  }
-}
-
-class _DateTimeButton extends StatelessWidget {
-  const _DateTimeButton({required this.label, required this.onPressed});
-
-  final String label;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      height: 56,
-      child: OutlinedButton(
-        style: OutlinedButton.styleFrom(minimumSize: const Size(56, 56)),
-        onPressed: onPressed,
-        child: Text(label, style: const TextStyle(fontSize: 18)),
       ),
     );
   }

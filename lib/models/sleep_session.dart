@@ -1,5 +1,7 @@
 import 'package:hive/hive.dart';
 
+const _unset = Object();
+
 class SleepSession {
   const SleepSession({
     required this.id,
@@ -22,14 +24,14 @@ class SleepSession {
   SleepSession copyWith({
     String? id,
     DateTime? start,
-    DateTime? end,
+    Object? end = _unset,
     int? quality,
     String? notes,
   }) {
     return SleepSession(
       id: id ?? this.id,
       start: start ?? this.start,
-      end: end ?? this.end,
+      end: identical(end, _unset) ? this.end : end as DateTime?,
       quality: quality ?? this.quality,
       notes: notes ?? this.notes,
     );

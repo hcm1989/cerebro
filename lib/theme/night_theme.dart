@@ -83,6 +83,11 @@ class NightTheme {
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(minimumSize: _minTap),
       ),
+      chipTheme: const ChipThemeData(
+        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+        labelPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+        labelStyle: TextStyle(fontSize: 18),
+      ),
     );
   }
 }

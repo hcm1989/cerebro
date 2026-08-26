@@ -28,6 +28,9 @@ class WeightListNotifier extends Notifier<List<WeightEntry>> {
   }
 
   void update(WeightEntry entry) {
+    if (entry.id.isEmpty || !_box.containsKey(entry.id)) {
+      return;
+    }
     _box.put(entry.id, entry.copyWith(date: startOfLocalDay(entry.date)));
   }
 

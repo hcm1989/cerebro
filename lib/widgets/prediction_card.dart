@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/next_event_prediction.dart';
@@ -56,6 +57,11 @@ class _PredictionRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
+    final phraseStyle = theme.textTheme.bodyLarge?.copyWith(
+      fontSize: 18,
+      height: 1.3,
+    );
+    final clockLine = _clockLine(context, l10n, prediction);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -67,13 +73,11 @@ class _PredictionRow extends StatelessWidget {
             children: [
               Text(title, style: theme.textTheme.titleMedium),
               const SizedBox(height: 4),
-              Text(
-                _phrase(l10n, prediction),
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  fontSize: 18,
-                  height: 1.3,
-                ),
-              ),
+              Text(_phrase(l10n, prediction), style: phraseStyle),
+              if (clockLine != null) ...[
+                const SizedBox(height: 4),
+                Text(clockLine, style: phraseStyle),
+              ],
             ],
           ),
         ),
@@ -95,4 +99,17 @@ String _phrase(AppLocalizations l10n, NextEventPrediction prediction) {
     return l10n.roughlyIn(duration);
   }
   return l10n.usuallyIn(duration);
+}
+
+String? _clockLine(
+  BuildContext context,
+  AppLocalizations l10n,
+  NextEventPrediction prediction,
+) {
+  if (prediction.confidence == PredictionConfidence.none) return null;
+  final estimatedAt = prediction.estimatedAt;
+  if (estimatedAt == null) return null;
+  final locale = Localizations.localeOf(context).toString();
+  final time = DateFormat.Hm(locale).format(estimatedAt);
+  return l10n.aroundTime(time);
 }

@@ -6,6 +6,11 @@ DateTime startOfLocalDay(DateTime date) {
   return DateTime(date.year, date.month, date.day);
 }
 
+/// Local calendar date from [date] with [hour]:[minute] (seconds = 0).
+DateTime combineLocalDateAndTime(DateTime date, int hour, int minute) {
+  return DateTime(date.year, date.month, date.day, hour, minute);
+}
+
 /// Inclusive local-day window `[today-(n-1), today]`.
 bool isWithinLastNLocalDays(DateTime date, int n, {DateTime? now}) {
   final today = startOfLocalDay(now ?? DateTime.now());

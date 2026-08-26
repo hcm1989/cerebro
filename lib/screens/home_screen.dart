@@ -1,23 +1,63 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../l10n/app_localizations.dart';
 import '../providers/daily_summary_provider.dart';
+import '../providers/feeding_provider.dart';
+import '../providers/medication_provider.dart';
+import '../providers/reminder_provider.dart';
+import '../providers/reminder_settings_provider.dart';
 import '../providers/theme_settings_provider.dart';
+import '../providers/weight_provider.dart';
 import '../widgets/daily_summary_card.dart';
 import '../widgets/language_button.dart';
 import '../widgets/large_action_button.dart';
 import '../widgets/prediction_card.dart';
+import '../widgets/reminder_banner.dart';
+
+/// One-shot + change listener; Home stays mounted in the shell indexed stack.
+final _homeNotificationSyncProvider = Provider<void>((ref) {
+  ref.listen(reminderListProvider, (_, _) {
+    _syncHomeNotifications(ref);
+  });
+  ref.listen(reminderSettingsProvider, (_, _) {
+    _syncHomeNotifications(ref);
+  });
+  ref.listen(feedingListProvider, (_, _) {
+    _syncHomeNotifications(ref);
+  });
+  ref.listen(medicationListProvider, (_, _) {
+    _syncHomeNotifications(ref);
+  });
+  ref.listen(weightListProvider, (_, _) {
+    _syncHomeNotifications(ref);
+  });
+  Future<void>.microtask(() => _syncHomeNotifications(ref));
+});
+
+void _syncHomeNotifications(Ref ref) {
+  unawaited(_syncHomeNotificationsAsync(ref));
+}
+
+Future<void> _syncHomeNotificationsAsync(Ref ref) async {
+  try {
+    await ref.read(reminderSyncProvider).scheduleFromState();
+  } catch (_) {}
+}
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(_homeNotificationSyncProvider);
     final l10n = AppLocalizations.of(context);
     final summary = ref.watch(dailySummaryProvider);
     final settings = ref.watch(themeSettingsProvider);
+    final reminders = ref.watch(reminderListProvider);
     final night = settings.nightMode;
     final secondaryHeight = night ? 64.0 : 48.0;
 
@@ -60,6 +100,11 @@ class HomeScreen extends ConsumerWidget {
                   .setNightMode(!settings.nightMode);
             },
           ),
+          IconButton(
+            tooltip: l10n.reminderSettings,
+            icon: const Icon(Icons.settings),
+            onPressed: () => context.push('/settings'),
+          ),
         ],
       ),
       body: ListView(
@@ -68,6 +113,13 @@ class HomeScreen extends ConsumerWidget {
           DailySummaryCard(summary: summary),
           const SizedBox(height: 16),
           const PredictionCard(),
+          if (reminders.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            for (var i = 0; i < reminders.length; i++) ...[
+              if (i > 0) const SizedBox(height: 10),
+              ReminderBanner(reminder: reminders[i]),
+            ],
+          ],
           const SizedBox(height: 16),
           LargeActionButton(
             icon: Icons.restaurant,
@@ -105,39 +157,74 @@ class HomeScreen extends ConsumerWidget {
             onPressed: () => context.push('/water'),
           ),
           const SizedBox(height: 10),
-          SizedBox(
-            width: double.infinity,
+          _SecondaryHomeButton(
             height: secondaryHeight,
-            child: night
-                ? FilledButton(
-                    onPressed: () => context.push('/notes/new'),
-                    child: Text(l10n.addNote),
-                  )
-                : OutlinedButton(
-                    onPressed: () => context.push('/notes/new'),
-                    child: Text(l10n.addNote),
-                  ),
-          ),
-          const SizedBox(height: 20),
-          SizedBox(
-            width: double.infinity,
-            height: secondaryHeight,
-            child: OutlinedButton(
-              onPressed: () => context.go('/history'),
-              child: Text(l10n.todaysHistory),
-            ),
+            nightFilled: night,
+            label: l10n.addNote,
+            onPressed: () => context.push('/notes/new'),
           ),
           const SizedBox(height: 10),
-          SizedBox(
-            width: double.infinity,
+          _SecondaryHomeButton(
             height: secondaryHeight,
-            child: OutlinedButton(
-              onPressed: () => context.go('/stats'),
-              child: Text(l10n.statistics),
-            ),
+            nightFilled: night,
+            label: l10n.addSymptom,
+            onPressed: () => context.push('/symptom'),
+          ),
+          const SizedBox(height: 10),
+          _SecondaryHomeButton(
+            height: secondaryHeight,
+            nightFilled: night,
+            label: l10n.addMedication,
+            onPressed: () => context.push('/medication'),
+          ),
+          const SizedBox(height: 20),
+          _SecondaryHomeButton(
+            height: secondaryHeight,
+            nightFilled: false,
+            label: l10n.health,
+            onPressed: () => context.push('/health'),
+          ),
+          const SizedBox(height: 10),
+          _SecondaryHomeButton(
+            height: secondaryHeight,
+            nightFilled: false,
+            label: l10n.todaysHistory,
+            onPressed: () => context.go('/history'),
+          ),
+          const SizedBox(height: 10),
+          _SecondaryHomeButton(
+            height: secondaryHeight,
+            nightFilled: false,
+            label: l10n.statistics,
+            onPressed: () => context.go('/stats'),
           ),
         ],
       ),
+    );
+  }
+}
+
+class _SecondaryHomeButton extends StatelessWidget {
+  const _SecondaryHomeButton({
+    required this.height,
+    required this.nightFilled,
+    required this.label,
+    required this.onPressed,
+  });
+
+  final double height;
+  final bool nightFilled;
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      height: height,
+      child: nightFilled
+          ? FilledButton(onPressed: onPressed, child: Text(label))
+          : OutlinedButton(onPressed: onPressed, child: Text(label)),
     );
   }
 }

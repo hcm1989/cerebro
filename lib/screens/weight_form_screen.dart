@@ -2,16 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/weight_entry.dart';
 import '../providers/weight_provider.dart';
 import '../utils/date_utils.dart';
+import '../widgets/date_time_picker_field.dart';
 import '../widgets/large_action_button.dart';
 
 class WeightFormScreen extends ConsumerStatefulWidget {
-  const WeightFormScreen({super.key});
+  const WeightFormScreen({super.key, this.entryId});
+
+  final String? entryId;
 
   @override
   ConsumerState<WeightFormScreen> createState() => _WeightFormScreenState();
@@ -23,12 +25,43 @@ class _WeightFormScreenState extends ConsumerState<WeightFormScreen> {
   final _kgController = TextEditingController();
 
   WeightSubject _subject = WeightSubject.baby;
-  late DateTime _date;
+  DateTime _date = startOfLocalDay(DateTime.now());
+  bool _missingEntry = false;
+
+  bool get _isEditing {
+    final id = widget.entryId;
+    return id != null && id.isNotEmpty;
+  }
 
   @override
   void initState() {
     super.initState();
-    _date = startOfLocalDay(DateTime.now());
+    if (!_isEditing) return;
+    final id = widget.entryId!;
+    WeightEntry? found;
+    for (final item in ref.read(weightListProvider)) {
+      if (item.id == id) {
+        found = item;
+        break;
+      }
+    }
+    if (found == null) {
+      _missingEntry = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _leave();
+      });
+      return;
+    }
+    _subject = found.subject;
+    _date = startOfLocalDay(found.date);
+    _kgController.text = _kgText(found.kg);
+  }
+
+  String _kgText(double kg) {
+    if (kg == kg.roundToDouble()) {
+      return kg.toInt().toString();
+    }
+    return kg.toString();
   }
 
   @override
@@ -63,35 +96,40 @@ class _WeightFormScreenState extends ConsumerState<WeightFormScreen> {
       return;
     }
 
-    ref
-        .read(weightListProvider.notifier)
-        .add(WeightEntry(id: '', kg: kg, subject: _subject, date: _date));
+    final entry = WeightEntry(
+      id: _isEditing ? widget.entryId! : '',
+      kg: kg,
+      subject: _subject,
+      date: startOfLocalDay(_date),
+    );
+    final notifier = ref.read(weightListProvider.notifier);
+    if (_isEditing) {
+      notifier.update(entry);
+    } else {
+      notifier.add(entry);
+    }
     _leave();
   }
-
-  Future<void> _pickDate() async {
-    final date = await showDatePicker(
-      context: context,
-      initialDate: _date,
-      firstDate: DateTime(2020),
-      lastDate: DateTime.now(),
-    );
-    if (date == null || !mounted) return;
-    setState(() => _date = startOfLocalDay(date));
-  }
-
-  bool _isSameDay(DateTime a, DateTime b) => isSameLocalDay(a, b);
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final locale = Localizations.localeOf(context).toString();
-    final dateFormat = DateFormat.yMMMd(locale);
+    if (_missingEntry) {
+      return const Scaffold(body: SizedBox.shrink());
+    }
     final today = startOfLocalDay(DateTime.now());
     final yesterday = today.subtract(const Duration(days: 1));
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.weight)),
+      appBar: AppBar(
+        title: Text(_isEditing ? l10n.editEntry : l10n.weight),
+        actions: [
+          TextButton(
+            onPressed: _leave,
+            child: Text(l10n.cancel),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
@@ -139,7 +177,13 @@ class _WeightFormScreenState extends ConsumerState<WeightFormScreen> {
               ),
             ),
             const SizedBox(height: 24),
-            Text(l10n.date, style: _labelStyle),
+            DateTimePickerField(
+              label: l10n.date,
+              value: _date,
+              dateOnly: true,
+              onChanged: (value) =>
+                  setState(() => _date = startOfLocalDay(value)),
+            ),
             const SizedBox(height: 8),
             Wrap(
               spacing: 12,
@@ -147,27 +191,15 @@ class _WeightFormScreenState extends ConsumerState<WeightFormScreen> {
               children: [
                 _ChoiceChip(
                   label: l10n.today,
-                  selected: _isSameDay(_date, today),
+                  selected: isSameLocalDay(_date, today),
                   onSelected: () => setState(() => _date = today),
                 ),
                 _ChoiceChip(
                   label: l10n.yesterday,
-                  selected: _isSameDay(_date, yesterday),
+                  selected: isSameLocalDay(_date, yesterday),
                   onSelected: () => setState(() => _date = yesterday),
                 ),
               ],
-            ),
-            const SizedBox(height: 8),
-            SizedBox(
-              width: double.infinity,
-              height: 56,
-              child: OutlinedButton(
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(56, 56),
-                ),
-                onPressed: _pickDate,
-                child: Text(dateFormat.format(_date), style: _labelStyle),
-              ),
             ),
             const SizedBox(height: 32),
             LargeActionButton(

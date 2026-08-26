@@ -412,6 +412,161 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get errorNoteEmpty => 'Introduza uma nota';
+
+  @override
+  String get edit => 'Editar';
+
+  @override
+  String get cancel => 'Cancelar';
+
+  @override
+  String get time => 'Hora';
+
+  @override
+  String get editEntry => 'Editar registo';
+
+  @override
+  String get dateAndTime => 'Data e hora';
+
+  @override
+  String get health => 'Saúde';
+
+  @override
+  String get symptom => 'Sintoma';
+
+  @override
+  String get medication => 'Medicamento';
+
+  @override
+  String get symptoms => 'Sintomas';
+
+  @override
+  String get medications => 'Medicamentos';
+
+  @override
+  String get fever => 'Febre';
+
+  @override
+  String get colic => 'Cólica';
+
+  @override
+  String get otherSymptom => 'Outro';
+
+  @override
+  String get temperatureC => 'Temperatura (°C)';
+
+  @override
+  String get dose => 'Dose';
+
+  @override
+  String get unitMl => 'ml';
+
+  @override
+  String get unitMg => 'mg';
+
+  @override
+  String get unitDrops => 'gotas';
+
+  @override
+  String get reason => 'Motivo';
+
+  @override
+  String get nextDoseOptional => 'Próxima dose (opcional)';
+
+  @override
+  String get addSymptom => 'Adicionar sintoma';
+
+  @override
+  String get addMedication => 'Adicionar medicamento';
+
+  @override
+  String hoursSinceLastFeeding(String hours) {
+    return 'Passaram $hours desde a última alimentação';
+  }
+
+  @override
+  String get timeToWeighBaby => 'Hora de pesar o bebé';
+
+  @override
+  String get medicationDue => 'Medicamento devido';
+
+  @override
+  String get dismiss => 'Dispensar';
+
+  @override
+  String get snooze => 'Adiar';
+
+  @override
+  String get snoozeThirtyMin => 'Adiar 30 min';
+
+  @override
+  String get reminders => 'Lembretes';
+
+  @override
+  String get reminderSettings => 'Definições de lembretes';
+
+  @override
+  String get feedingReminder => 'Lembrete de alimentação';
+
+  @override
+  String get feedingReminderHours => 'Lembrete de alimentação após (horas)';
+
+  @override
+  String get weighReminder => 'Lembrete de peso';
+
+  @override
+  String get weighReminderDays => 'Lembrete de peso após (dias)';
+
+  @override
+  String get enableNotifications => 'Notificações locais';
+
+  @override
+  String get quietHours => 'Horas de silêncio (22:00–07:00)';
+
+  @override
+  String aroundTime(String time) {
+    return 'Por volta das $time';
+  }
+
+  @override
+  String get emptyHealthHint => 'Sem sintomas nem medicamentos neste dia.';
+
+  @override
+  String get delete => 'Eliminar';
+
+  @override
+  String get confirmDelete => 'Eliminar este registo?';
+
+  @override
+  String get errorMedicationName => 'Introduza o nome do medicamento';
+
+  @override
+  String get errorDose => 'Introduza uma dose superior a 0';
+
+  @override
+  String get errorTemperature => 'Introduza uma temperatura';
+
+  @override
+  String hoursValue(String hours) {
+    return '$hours h';
+  }
+
+  @override
+  String daysValue(String days) {
+    return '$days dias';
+  }
+
+  @override
+  String get medicationName => 'Nome';
+
+  @override
+  String get unit => 'Unidade';
+
+  @override
+  String get setNextDose => 'Definir próxima dose';
+
+  @override
+  String get clearNextDose => 'Limpar próxima dose';
 }
 
 /// The translations for Portuguese, as used in Portugal (`pt_PT`).
@@ -821,4 +976,159 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get errorNoteEmpty => 'Introduza uma nota';
+
+  @override
+  String get edit => 'Editar';
+
+  @override
+  String get cancel => 'Cancelar';
+
+  @override
+  String get time => 'Hora';
+
+  @override
+  String get editEntry => 'Editar registo';
+
+  @override
+  String get dateAndTime => 'Data e hora';
+
+  @override
+  String get health => 'Saúde';
+
+  @override
+  String get symptom => 'Sintoma';
+
+  @override
+  String get medication => 'Medicamento';
+
+  @override
+  String get symptoms => 'Sintomas';
+
+  @override
+  String get medications => 'Medicamentos';
+
+  @override
+  String get fever => 'Febre';
+
+  @override
+  String get colic => 'Cólica';
+
+  @override
+  String get otherSymptom => 'Outro';
+
+  @override
+  String get temperatureC => 'Temperatura (°C)';
+
+  @override
+  String get dose => 'Dose';
+
+  @override
+  String get unitMl => 'ml';
+
+  @override
+  String get unitMg => 'mg';
+
+  @override
+  String get unitDrops => 'gotas';
+
+  @override
+  String get reason => 'Motivo';
+
+  @override
+  String get nextDoseOptional => 'Próxima dose (opcional)';
+
+  @override
+  String get addSymptom => 'Adicionar sintoma';
+
+  @override
+  String get addMedication => 'Adicionar medicamento';
+
+  @override
+  String hoursSinceLastFeeding(String hours) {
+    return 'Passaram $hours desde a última alimentação';
+  }
+
+  @override
+  String get timeToWeighBaby => 'Hora de pesar o bebé';
+
+  @override
+  String get medicationDue => 'Medicamento devido';
+
+  @override
+  String get dismiss => 'Dispensar';
+
+  @override
+  String get snooze => 'Adiar';
+
+  @override
+  String get snoozeThirtyMin => 'Adiar 30 min';
+
+  @override
+  String get reminders => 'Lembretes';
+
+  @override
+  String get reminderSettings => 'Definições de lembretes';
+
+  @override
+  String get feedingReminder => 'Lembrete de alimentação';
+
+  @override
+  String get feedingReminderHours => 'Lembrete de alimentação após (horas)';
+
+  @override
+  String get weighReminder => 'Lembrete de peso';
+
+  @override
+  String get weighReminderDays => 'Lembrete de peso após (dias)';
+
+  @override
+  String get enableNotifications => 'Notificações locais';
+
+  @override
+  String get quietHours => 'Horas de silêncio (22:00–07:00)';
+
+  @override
+  String aroundTime(String time) {
+    return 'Por volta das $time';
+  }
+
+  @override
+  String get emptyHealthHint => 'Sem sintomas nem medicamentos neste dia.';
+
+  @override
+  String get delete => 'Eliminar';
+
+  @override
+  String get confirmDelete => 'Eliminar este registo?';
+
+  @override
+  String get errorMedicationName => 'Introduza o nome do medicamento';
+
+  @override
+  String get errorDose => 'Introduza uma dose superior a 0';
+
+  @override
+  String get errorTemperature => 'Introduza uma temperatura';
+
+  @override
+  String hoursValue(String hours) {
+    return '$hours h';
+  }
+
+  @override
+  String daysValue(String days) {
+    return '$days dias';
+  }
+
+  @override
+  String get medicationName => 'Nome';
+
+  @override
+  String get unit => 'Unidade';
+
+  @override
+  String get setNextDose => 'Definir próxima dose';
+
+  @override
+  String get clearNextDose => 'Limpar próxima dose';
 }

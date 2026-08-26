@@ -854,6 +854,300 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter a note'**
   String get errorNoteEmpty;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @time.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get time;
+
+  /// No description provided for @editEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit entry'**
+  String get editEntry;
+
+  /// No description provided for @dateAndTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Date and time'**
+  String get dateAndTime;
+
+  /// No description provided for @health.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get health;
+
+  /// No description provided for @symptom.
+  ///
+  /// In en, this message translates to:
+  /// **'Symptom'**
+  String get symptom;
+
+  /// No description provided for @medication.
+  ///
+  /// In en, this message translates to:
+  /// **'Medication'**
+  String get medication;
+
+  /// No description provided for @symptoms.
+  ///
+  /// In en, this message translates to:
+  /// **'Symptoms'**
+  String get symptoms;
+
+  /// No description provided for @medications.
+  ///
+  /// In en, this message translates to:
+  /// **'Medications'**
+  String get medications;
+
+  /// No description provided for @fever.
+  ///
+  /// In en, this message translates to:
+  /// **'Fever'**
+  String get fever;
+
+  /// No description provided for @colic.
+  ///
+  /// In en, this message translates to:
+  /// **'Colic'**
+  String get colic;
+
+  /// No description provided for @otherSymptom.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get otherSymptom;
+
+  /// No description provided for @temperatureC.
+  ///
+  /// In en, this message translates to:
+  /// **'Temperature (°C)'**
+  String get temperatureC;
+
+  /// No description provided for @dose.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose'**
+  String get dose;
+
+  /// No description provided for @unitMl.
+  ///
+  /// In en, this message translates to:
+  /// **'ml'**
+  String get unitMl;
+
+  /// No description provided for @unitMg.
+  ///
+  /// In en, this message translates to:
+  /// **'mg'**
+  String get unitMg;
+
+  /// No description provided for @unitDrops.
+  ///
+  /// In en, this message translates to:
+  /// **'drops'**
+  String get unitDrops;
+
+  /// No description provided for @reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get reason;
+
+  /// No description provided for @nextDoseOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Next dose (optional)'**
+  String get nextDoseOptional;
+
+  /// No description provided for @addSymptom.
+  ///
+  /// In en, this message translates to:
+  /// **'Add symptom'**
+  String get addSymptom;
+
+  /// No description provided for @addMedication.
+  ///
+  /// In en, this message translates to:
+  /// **'Add medication'**
+  String get addMedication;
+
+  /// No description provided for @hoursSinceLastFeeding.
+  ///
+  /// In en, this message translates to:
+  /// **'It has been {hours} since the last feeding'**
+  String hoursSinceLastFeeding(String hours);
+
+  /// No description provided for @timeToWeighBaby.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to weigh the baby'**
+  String get timeToWeighBaby;
+
+  /// No description provided for @medicationDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Medication due'**
+  String get medicationDue;
+
+  /// No description provided for @dismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get dismiss;
+
+  /// No description provided for @snooze.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze'**
+  String get snooze;
+
+  /// No description provided for @snoozeThirtyMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze 30 min'**
+  String get snoozeThirtyMin;
+
+  /// No description provided for @reminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get reminders;
+
+  /// No description provided for @reminderSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder settings'**
+  String get reminderSettings;
+
+  /// No description provided for @feedingReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Feeding reminder'**
+  String get feedingReminder;
+
+  /// No description provided for @feedingReminderHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Feeding reminder after (hours)'**
+  String get feedingReminderHours;
+
+  /// No description provided for @weighReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Weigh reminder'**
+  String get weighReminder;
+
+  /// No description provided for @weighReminderDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Weigh reminder after (days)'**
+  String get weighReminderDays;
+
+  /// No description provided for @enableNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Local notifications'**
+  String get enableNotifications;
+
+  /// No description provided for @quietHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet hours (22:00–07:00)'**
+  String get quietHours;
+
+  /// No description provided for @aroundTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Around {time}'**
+  String aroundTime(String time);
+
+  /// No description provided for @emptyHealthHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No symptoms or medications this day.'**
+  String get emptyHealthHint;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @confirmDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this entry?'**
+  String get confirmDelete;
+
+  /// No description provided for @errorMedicationName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a medication name'**
+  String get errorMedicationName;
+
+  /// No description provided for @errorDose.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a dose greater than 0'**
+  String get errorDose;
+
+  /// No description provided for @errorTemperature.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a temperature'**
+  String get errorTemperature;
+
+  /// No description provided for @hoursValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String hoursValue(String hours);
+
+  /// No description provided for @daysValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days'**
+  String daysValue(String days);
+
+  /// No description provided for @medicationName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get medicationName;
+
+  /// No description provided for @unit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get unit;
+
+  /// No description provided for @setNextDose.
+  ///
+  /// In en, this message translates to:
+  /// **'Set next dose'**
+  String get setNextDose;
+
+  /// No description provided for @clearNextDose.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear next dose'**
+  String get clearNextDose;
 }
 
 class _AppLocalizationsDelegate
