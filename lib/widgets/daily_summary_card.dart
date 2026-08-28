@@ -5,19 +5,26 @@ import '../models/daily_summary.dart';
 import '../utils/duration_format.dart';
 
 class DailySummaryCard extends StatelessWidget {
-  const DailySummaryCard({super.key, required this.summary});
+  const DailySummaryCard({
+    super.key,
+    required this.summary,
+    this.title,
+  });
 
   final DailySummary summary;
+  final String? title;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
+    final heading = title ?? l10n.today;
     final empty =
         summary.feedingCount == 0 &&
         summary.sleep == Duration.zero &&
         summary.diaperCount == 0 &&
         summary.waterMl == 0;
+    final showEmptyHint = empty && title == null;
 
     return Card(
       child: Padding(
@@ -25,8 +32,8 @@ class DailySummaryCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.today, style: theme.textTheme.titleLarge),
-            if (empty)
+            Text(heading, style: theme.textTheme.titleLarge),
+            if (showEmptyHint)
               Padding(
                 padding: const EdgeInsets.only(top: 4, bottom: 8),
                 child: Text(

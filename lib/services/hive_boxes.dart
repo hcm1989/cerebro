@@ -1,11 +1,18 @@
 import 'package:hive/hive.dart';
 
+import '../models/appointment.dart';
+import '../models/baby_profile.dart';
 import '../models/diaper.dart';
 import '../models/feeding.dart';
+import '../models/height_entry.dart';
 import '../models/medication.dart';
+import '../models/milestone.dart';
+import '../models/mother_meal.dart';
+import '../models/mother_water.dart';
 import '../models/note.dart';
 import '../models/sleep_session.dart';
 import '../models/symptom.dart';
+import '../models/vaccine.dart';
 import '../models/water_entry.dart';
 import '../models/weight_entry.dart';
 import 'hive_service.dart';
@@ -34,4 +41,25 @@ class HiveBoxes {
 
   static Box<Medication> get medications =>
       Hive.box<Medication>(HiveService.medicationsBox);
+
+  static Box<BabyProfile> get babyProfiles =>
+      Hive.box<BabyProfile>(HiveService.babyProfilesBox);
+
+  static Box<Milestone> get milestones =>
+      Hive.box<Milestone>(HiveService.milestonesBox);
+
+  static Box<Vaccine> get vaccines =>
+      Hive.box<Vaccine>(HiveService.vaccinesBox);
+
+  static Box<Appointment> get appointments =>
+      Hive.box<Appointment>(HiveService.appointmentsBox);
+
+  static Box<HeightEntry> get heights =>
+      Hive.box<HeightEntry>(HiveService.heightsBox);
+
+  static Box<MotherMeal> get motherMeals =>
+      Hive.box<MotherMeal>(HiveService.motherMealsBox);
+
+  static Box<MotherWater> get motherWaters =>
+      Hive.box<MotherWater>(HiveService.motherWatersBox);
 }

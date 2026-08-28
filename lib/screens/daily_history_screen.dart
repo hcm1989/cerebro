@@ -12,6 +12,7 @@ import '../models/sleep_session.dart';
 import '../models/symptom.dart';
 import '../models/timeline_entry.dart';
 import '../models/weight_entry.dart';
+import '../providers/daily_summary_provider.dart';
 import '../providers/diaper_provider.dart';
 import '../providers/feeding_provider.dart';
 import '../providers/medication_provider.dart';
@@ -23,20 +24,30 @@ import '../providers/water_provider.dart';
 import '../providers/weight_provider.dart';
 import '../utils/date_utils.dart';
 import '../utils/duration_format.dart';
+import '../widgets/daily_summary_card.dart';
 import '../widgets/empty_state.dart';
+
+final _minHistoryDay = DateTime(2020, 1, 1);
 
 class _SelectedHistoryDayNotifier extends Notifier<DateTime> {
   @override
   DateTime build() => startOfLocalDay(DateTime.now());
 
   void previous() {
-    state = startOfLocalDay(state.subtract(const Duration(days: 1)));
+    select(state.subtract(const Duration(days: 1)));
   }
 
   void next() {
-    final candidate = startOfLocalDay(state.add(const Duration(days: 1)));
-    if (candidate.isAfter(startOfLocalDay(DateTime.now()))) return;
-    state = candidate;
+    select(state.add(const Duration(days: 1)));
+  }
+
+  void select(DateTime day) {
+    var selected = startOfLocalDay(day);
+    final min = startOfLocalDay(_minHistoryDay);
+    final max = startOfLocalDay(DateTime.now());
+    if (selected.isBefore(min)) selected = min;
+    if (selected.isAfter(max)) selected = max;
+    state = selected;
   }
 }
 
@@ -65,14 +76,18 @@ class DailyHistoryScreen extends ConsumerWidget {
     );
     final notes = [
       for (final note in ref.watch(noteListProvider))
-        if (isSameLocalDay(note.date, day)) note,
+        if (isInLocalDayRange(note.date, day)) note,
     ];
     final night = ref.watch(themeSettingsProvider).nightMode;
     final minTileHeight = night ? 64.0 : 48.0;
     final tapSize = night ? 64.0 : 56.0;
     final today = startOfLocalDay(DateTime.now());
     final isToday = isSameLocalDay(day, today);
-    final dateLabel = DateFormat.yMMMd(locale).format(day);
+    final atMin = !day.isAfter(startOfLocalDay(_minHistoryDay));
+    final dateLabel = isToday
+        ? l10n.today
+        : DateFormat.yMMMd(locale).format(day.toLocal());
+    final summary = ref.watch(dailySummaryForDayProvider(day));
 
     return Scaffold(
       appBar: AppBar(
@@ -95,17 +110,31 @@ class DailyHistoryScreen extends ConsumerWidget {
                   style: IconButton.styleFrom(
                     minimumSize: Size(tapSize, tapSize),
                   ),
-                  onPressed: () =>
-                      ref.read(_selectedHistoryDayProvider.notifier).previous(),
+                  onPressed: atMin
+                      ? null
+                      : () => ref
+                            .read(_selectedHistoryDayProvider.notifier)
+                            .previous(),
                   icon: const Icon(Icons.chevron_left),
                 ),
                 Expanded(
-                  child: Text(
-                    isToday ? '${l10n.today} · $dateLabel' : dateLabel,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
+                  child: Tooltip(
+                    message: l10n.selectDay,
+                    child: InkWell(
+                      onTap: () => _pickHistoryDay(context, ref, day, today),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(minHeight: tapSize),
+                        child: Center(
+                          child: Text(
+                            dateLabel,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -115,18 +144,23 @@ class DailyHistoryScreen extends ConsumerWidget {
                   ),
                   onPressed: isToday
                       ? null
-                      : () =>
-                            ref.read(_selectedHistoryDayProvider.notifier).next(),
+                      : () => ref
+                            .read(_selectedHistoryDayProvider.notifier)
+                            .next(),
                   icon: const Icon(Icons.chevron_right),
                 ),
               ],
             ),
           ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: DailySummaryCard(summary: summary, title: dateLabel),
+          ),
           Expanded(
             child: entries.isEmpty && notes.isEmpty
                 ? EmptyState(
                     icon: Icons.inbox_outlined,
-                    message: l10n.emptyHistoryHint,
+                    message: l10n.emptyRecordsThisDay,
                   )
                 : ListView(
                     children: [
@@ -159,6 +193,28 @@ class DailyHistoryScreen extends ConsumerWidget {
       ),
     );
   }
+
+  Future<void> _pickHistoryDay(
+    BuildContext context,
+    WidgetRef ref,
+    DateTime selected,
+    DateTime today,
+  ) async {
+    final firstDate = startOfLocalDay(_minHistoryDay);
+    var initialDate = startOfLocalDay(selected);
+    if (initialDate.isBefore(firstDate)) initialDate = firstDate;
+    if (initialDate.isAfter(today)) initialDate = today;
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initialDate,
+      firstDate: firstDate,
+      lastDate: today,
+    );
+    if (picked == null) return;
+    ref
+        .read(_selectedHistoryDayProvider.notifier)
+        .select(startOfLocalDay(picked));
+  }
 }
 
 class _TimelineTile extends StatelessWidget {
@@ -186,7 +242,7 @@ class _TimelineTile extends StatelessWidget {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(DateFormat.Hm(locale).format(entry.at)),
+          Text(DateFormat.Hm(locale).format(entry.at.toLocal())),
           IconButton(
             tooltip: l10n.edit,
             style: IconButton.styleFrom(
@@ -219,13 +275,9 @@ class _HistoryNoteTile extends StatelessWidget {
     return ListTile(
       minTileHeight: minTileHeight,
       leading: const Icon(Icons.note),
-      title: Text(
-        note.text,
-        maxLines: 3,
-        overflow: TextOverflow.ellipsis,
-      ),
+      title: Text(note.text, maxLines: 3, overflow: TextOverflow.ellipsis),
       subtitle: linkLabel == null ? null : Text(linkLabel),
-      trailing: Text(DateFormat.Hm(locale).format(note.at)),
+      trailing: Text(DateFormat.Hm(locale).format(note.at.toLocal())),
     );
   }
 }

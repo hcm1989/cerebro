@@ -567,6 +567,330 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get clearNextDose => 'Limpar próxima dose';
+
+  @override
+  String get overdueFeeding => 'Alimentação atrasada';
+
+  @override
+  String get overdueSleep => 'Sono atrasado';
+
+  @override
+  String inAbout(String duration) {
+    return 'Daqui a $duration';
+  }
+
+  @override
+  String overdueAbout(String duration) {
+    return 'Atrasada cerca de $duration';
+  }
+
+  @override
+  String expectedAtTime(String time) {
+    return 'Prevista para as $time';
+  }
+
+  @override
+  String nextCycleAround(String time) {
+    return 'Seguinte ciclo por volta das $time';
+  }
+
+  @override
+  String get emptyRecordsThisDay => 'Sem registos neste dia';
+
+  @override
+  String get selectDay => 'Escolher dia';
+
+  @override
+  String get babyProfile => 'Perfil do bebé';
+
+  @override
+  String get babyName => 'Nome';
+
+  @override
+  String get birthDate => 'Data de nascimento';
+
+  @override
+  String get sex => 'Sexo';
+
+  @override
+  String get sexUnspecified => 'Não especificado';
+
+  @override
+  String get sexMale => 'Rapaz';
+
+  @override
+  String get sexFemale => 'Rapariga';
+
+  @override
+  String get dueDateOptional => 'Data prevista do parto (opcional)';
+
+  @override
+  String get gestationalWeeksOptional =>
+      'Semanas de gestação ao nascer (opcional)';
+
+  @override
+  String get setDueDate => 'Definir data prevista';
+
+  @override
+  String get clearDueDate => 'Limpar data prevista';
+
+  @override
+  String get addBabyProfile => 'Adicionar perfil do bebé';
+
+  @override
+  String get editBabyProfile => 'Editar perfil do bebé';
+
+  @override
+  String get errorBirthDateRequired => 'Introduza a data de nascimento';
+
+  @override
+  String get errorBirthDateFuture =>
+      'A data de nascimento não pode ser no futuro';
+
+  @override
+  String get errorGestationalWeeks =>
+      'Introduza as semanas de gestação entre 22 e 44';
+
+  @override
+  String get ageLabel => 'Idade';
+
+  @override
+  String get correctedAgeLabel => 'Idade corrigida';
+
+  @override
+  String daysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dias',
+      one: '1 dia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String weeksCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count semanas',
+      one: '1 semana',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String monthsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count meses',
+      one: '1 mês',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ageJoined(String first, String second) {
+    return '$first e $second';
+  }
+
+  @override
+  String ageBeforeTerm(String age) {
+    return 'Antes do termo ($age)';
+  }
+
+  @override
+  String babyThisPattern(String duration) {
+    return 'Padrão deste bebé: $duration';
+  }
+
+  @override
+  String typicalForAge(String duration) {
+    return 'Faixa típica para esta idade: $duration';
+  }
+
+  @override
+  String typicalDailySleep(String duration) {
+    return 'Sono diário típico nesta idade: $duration';
+  }
+
+  @override
+  String get notMedicalAdvice =>
+      'Valores aproximados, não são aconselhamento médico.';
+
+  @override
+  String get growthNeedsBirthDate =>
+      'Adicione a data de nascimento do bebé para interpretar o crescimento por idade.';
+
+  @override
+  String get onboardingBabyHint =>
+      'Adicione a data de nascimento do bebé para mostrar a idade e melhorar as estimativas de alimentação e sono.';
+
+  @override
+  String get profile => 'Perfil';
+
+  @override
+  String get growth => 'Crescimento';
+
+  @override
+  String get milestones => 'Marcos';
+
+  @override
+  String get vaccines => 'Vacinas';
+
+  @override
+  String get appointments => 'Consultas';
+
+  @override
+  String get vaccinesAndAppointments => 'Vacinas e consultas';
+
+  @override
+  String get height => 'Altura';
+
+  @override
+  String centimetres(String cm) {
+    return '$cm cm';
+  }
+
+  @override
+  String get addMilestone => 'Adicionar marco';
+
+  @override
+  String get addVaccine => 'Adicionar vacina';
+
+  @override
+  String get addAppointment => 'Adicionar consulta';
+
+  @override
+  String get markGiven => 'Marcar como dada';
+
+  @override
+  String givenOn(String date) {
+    return 'Administrada em $date';
+  }
+
+  @override
+  String get scheduled => 'Agendada';
+
+  @override
+  String get upcoming => 'Próximas';
+
+  @override
+  String get place => 'Local';
+
+  @override
+  String get reminderOn => 'Lembrete';
+
+  @override
+  String get photo => 'Foto';
+
+  @override
+  String get takePhoto => 'Câmara';
+
+  @override
+  String get pickPhoto => 'Galeria';
+
+  @override
+  String get removePhoto => 'Remover foto';
+
+  @override
+  String get categoryMotor => 'Motor';
+
+  @override
+  String get categorySocial => 'Social';
+
+  @override
+  String get categoryLanguage => 'Linguagem';
+
+  @override
+  String get breakfast => 'Pequeno-almoço';
+
+  @override
+  String get lunch => 'Almoço';
+
+  @override
+  String get dinner => 'Jantar';
+
+  @override
+  String get snack => 'Lanche';
+
+  @override
+  String get kcalOptional => 'kcal (opcional)';
+
+  @override
+  String dailyKcal(int kcal) {
+    return '$kcal kcal hoje';
+  }
+
+  @override
+  String get percentile => 'Percentil';
+
+  @override
+  String get defineBirthDate => 'Defina a data de nascimento';
+
+  @override
+  String get emptyMilestones => 'Ainda não há marcos.';
+
+  @override
+  String get emptyCare => 'Sem vacinas nem consultas.';
+
+  @override
+  String get emptyGrowth => 'Ainda não há medidas de crescimento.';
+
+  @override
+  String get emptyMother => 'Sem refeições nem água hoje.';
+
+  @override
+  String get latestMilestone => 'Último marco';
+
+  @override
+  String get nextCare => 'Próxima vacina ou consulta';
+
+  @override
+  String get suggestedMilestoneSmile => 'Primeiro sorriso';
+
+  @override
+  String get suggestedMilestoneSit => 'Sentou-se';
+
+  @override
+  String get suggestedMilestoneCrawl => 'Gatinhou';
+
+  @override
+  String get suggestedMilestoneWalk => 'Andou';
+
+  @override
+  String get suggestedMilestoneWord => 'Primeira palavra';
+
+  @override
+  String get errorHeight => 'Introduza uma altura superior a 0';
+
+  @override
+  String get errorMeal => 'Introduza uma descrição';
+
+  @override
+  String get title => 'Título';
+
+  @override
+  String get errorTitle => 'Introduza um título';
+
+  @override
+  String get errorPhoto => 'Não foi possível guardar a foto';
+
+  @override
+  String get errorVaccineName => 'Introduza o nome da vacina';
+
+  @override
+  String get errorAppointmentTitle => 'Introduza o título da consulta';
+
+  @override
+  String get addMeal => 'Adicionar refeição';
+
+  @override
+  String get heightCm => 'Altura (cm)';
+
+  @override
+  String get description => 'Descrição';
 }
 
 /// The translations for Portuguese, as used in Portugal (`pt_PT`).
@@ -1131,4 +1455,328 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get clearNextDose => 'Limpar próxima dose';
+
+  @override
+  String get overdueFeeding => 'Alimentação atrasada';
+
+  @override
+  String get overdueSleep => 'Sono atrasado';
+
+  @override
+  String inAbout(String duration) {
+    return 'Daqui a $duration';
+  }
+
+  @override
+  String overdueAbout(String duration) {
+    return 'Atrasada cerca de $duration';
+  }
+
+  @override
+  String expectedAtTime(String time) {
+    return 'Prevista para as $time';
+  }
+
+  @override
+  String nextCycleAround(String time) {
+    return 'Seguinte ciclo por volta das $time';
+  }
+
+  @override
+  String get emptyRecordsThisDay => 'Sem registos neste dia';
+
+  @override
+  String get selectDay => 'Escolher dia';
+
+  @override
+  String get babyProfile => 'Perfil do bebé';
+
+  @override
+  String get babyName => 'Nome';
+
+  @override
+  String get birthDate => 'Data de nascimento';
+
+  @override
+  String get sex => 'Sexo';
+
+  @override
+  String get sexUnspecified => 'Não especificado';
+
+  @override
+  String get sexMale => 'Rapaz';
+
+  @override
+  String get sexFemale => 'Rapariga';
+
+  @override
+  String get dueDateOptional => 'Data prevista do parto (opcional)';
+
+  @override
+  String get gestationalWeeksOptional =>
+      'Semanas de gestação ao nascer (opcional)';
+
+  @override
+  String get setDueDate => 'Definir data prevista';
+
+  @override
+  String get clearDueDate => 'Limpar data prevista';
+
+  @override
+  String get addBabyProfile => 'Adicionar perfil do bebé';
+
+  @override
+  String get editBabyProfile => 'Editar perfil do bebé';
+
+  @override
+  String get errorBirthDateRequired => 'Introduza a data de nascimento';
+
+  @override
+  String get errorBirthDateFuture =>
+      'A data de nascimento não pode ser no futuro';
+
+  @override
+  String get errorGestationalWeeks =>
+      'Introduza as semanas de gestação entre 22 e 44';
+
+  @override
+  String get ageLabel => 'Idade';
+
+  @override
+  String get correctedAgeLabel => 'Idade corrigida';
+
+  @override
+  String daysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dias',
+      one: '1 dia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String weeksCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count semanas',
+      one: '1 semana',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String monthsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count meses',
+      one: '1 mês',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ageJoined(String first, String second) {
+    return '$first e $second';
+  }
+
+  @override
+  String ageBeforeTerm(String age) {
+    return 'Antes do termo ($age)';
+  }
+
+  @override
+  String babyThisPattern(String duration) {
+    return 'Padrão deste bebé: $duration';
+  }
+
+  @override
+  String typicalForAge(String duration) {
+    return 'Faixa típica para esta idade: $duration';
+  }
+
+  @override
+  String typicalDailySleep(String duration) {
+    return 'Sono diário típico nesta idade: $duration';
+  }
+
+  @override
+  String get notMedicalAdvice =>
+      'Valores aproximados, não são aconselhamento médico.';
+
+  @override
+  String get growthNeedsBirthDate =>
+      'Adicione a data de nascimento do bebé para interpretar o crescimento por idade.';
+
+  @override
+  String get onboardingBabyHint =>
+      'Adicione a data de nascimento do bebé para mostrar a idade e melhorar as estimativas de alimentação e sono.';
+
+  @override
+  String get profile => 'Perfil';
+
+  @override
+  String get growth => 'Crescimento';
+
+  @override
+  String get milestones => 'Marcos';
+
+  @override
+  String get vaccines => 'Vacinas';
+
+  @override
+  String get appointments => 'Consultas';
+
+  @override
+  String get vaccinesAndAppointments => 'Vacinas e consultas';
+
+  @override
+  String get height => 'Altura';
+
+  @override
+  String centimetres(String cm) {
+    return '$cm cm';
+  }
+
+  @override
+  String get addMilestone => 'Adicionar marco';
+
+  @override
+  String get addVaccine => 'Adicionar vacina';
+
+  @override
+  String get addAppointment => 'Adicionar consulta';
+
+  @override
+  String get markGiven => 'Marcar como dada';
+
+  @override
+  String givenOn(String date) {
+    return 'Administrada em $date';
+  }
+
+  @override
+  String get scheduled => 'Agendada';
+
+  @override
+  String get upcoming => 'Próximas';
+
+  @override
+  String get place => 'Local';
+
+  @override
+  String get reminderOn => 'Lembrete';
+
+  @override
+  String get photo => 'Foto';
+
+  @override
+  String get takePhoto => 'Câmara';
+
+  @override
+  String get pickPhoto => 'Galeria';
+
+  @override
+  String get removePhoto => 'Remover foto';
+
+  @override
+  String get categoryMotor => 'Motor';
+
+  @override
+  String get categorySocial => 'Social';
+
+  @override
+  String get categoryLanguage => 'Linguagem';
+
+  @override
+  String get breakfast => 'Pequeno-almoço';
+
+  @override
+  String get lunch => 'Almoço';
+
+  @override
+  String get dinner => 'Jantar';
+
+  @override
+  String get snack => 'Lanche';
+
+  @override
+  String get kcalOptional => 'kcal (opcional)';
+
+  @override
+  String dailyKcal(int kcal) {
+    return '$kcal kcal hoje';
+  }
+
+  @override
+  String get percentile => 'Percentil';
+
+  @override
+  String get defineBirthDate => 'Defina a data de nascimento';
+
+  @override
+  String get emptyMilestones => 'Ainda não há marcos.';
+
+  @override
+  String get emptyCare => 'Sem vacinas nem consultas.';
+
+  @override
+  String get emptyGrowth => 'Ainda não há medidas de crescimento.';
+
+  @override
+  String get emptyMother => 'Sem refeições nem água hoje.';
+
+  @override
+  String get latestMilestone => 'Último marco';
+
+  @override
+  String get nextCare => 'Próxima vacina ou consulta';
+
+  @override
+  String get suggestedMilestoneSmile => 'Primeiro sorriso';
+
+  @override
+  String get suggestedMilestoneSit => 'Sentou-se';
+
+  @override
+  String get suggestedMilestoneCrawl => 'Gatinhou';
+
+  @override
+  String get suggestedMilestoneWalk => 'Andou';
+
+  @override
+  String get suggestedMilestoneWord => 'Primeira palavra';
+
+  @override
+  String get errorHeight => 'Introduza uma altura superior a 0';
+
+  @override
+  String get errorMeal => 'Introduza uma descrição';
+
+  @override
+  String get title => 'Título';
+
+  @override
+  String get errorTitle => 'Introduza um título';
+
+  @override
+  String get errorPhoto => 'Não foi possível guardar a foto';
+
+  @override
+  String get errorVaccineName => 'Introduza o nome da vacina';
+
+  @override
+  String get errorAppointmentTitle => 'Introduza o título da consulta';
+
+  @override
+  String get addMeal => 'Adicionar refeição';
+
+  @override
+  String get heightCm => 'Altura (cm)';
+
+  @override
+  String get description => 'Descrição';
 }

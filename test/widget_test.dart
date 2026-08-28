@@ -33,6 +33,7 @@ void main() {
     await tester.pumpWidget(const ProviderScope(child: CerebroApp()));
     await tester.pump();
     expect(find.text('Cerebro'), findsWidgets);
+    await tester.scrollUntilVisible(find.text('Feeding'), 80);
     expect(find.text('Feeding'), findsOneWidget);
   });
 
@@ -43,7 +44,8 @@ void main() {
     await tester.pumpWidget(const ProviderScope(child: CerebroApp()));
     await tester.pump();
     expect(find.text('Cerebro'), findsWidgets);
-    expect(find.text('Alimentação'), findsOneWidget);
     expect(find.text('Ainda não há registos hoje'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Alimentação'), 80);
+    expect(find.text('Alimentação'), findsOneWidget);
   });
 }

@@ -89,19 +89,19 @@ List<TimelineEntry> timelineForLocalDay(
 }) {
   final entries = <TimelineEntry>[
     for (final feeding in feedings)
-      if (isSameLocalDay(feeding.at, day)) FeedingTimelineEntry(feeding),
+      if (isInLocalDayRange(feeding.at, day)) FeedingTimelineEntry(feeding),
     for (final session in sleeps)
-      if (isSameLocalDay(session.start, day)) SleepTimelineEntry(session),
+      if (isInLocalDayRange(session.start, day)) SleepTimelineEntry(session),
     for (final diaper in diapers)
-      if (isSameLocalDay(diaper.at, day)) DiaperTimelineEntry(diaper),
+      if (isInLocalDayRange(diaper.at, day)) DiaperTimelineEntry(diaper),
     for (final entry in weights)
-      if (isSameLocalDay(entry.date, day)) WeightTimelineEntry(entry),
+      if (isInLocalDayRange(entry.date, day)) WeightTimelineEntry(entry),
     for (final entry in waters)
-      if (isSameLocalDay(entry.at, day)) WaterTimelineEntry(entry),
+      if (isInLocalDayRange(entry.at, day)) WaterTimelineEntry(entry),
     for (final symptom in symptoms)
-      if (isSameLocalDay(symptom.at, day)) SymptomTimelineEntry(symptom),
+      if (isInLocalDayRange(symptom.at, day)) SymptomTimelineEntry(symptom),
     for (final medication in medications)
-      if (isSameLocalDay(medication.at, day))
+      if (isInLocalDayRange(medication.at, day))
         MedicationTimelineEntry(medication),
   ];
   entries.sort((a, b) => b.at.compareTo(a.at));

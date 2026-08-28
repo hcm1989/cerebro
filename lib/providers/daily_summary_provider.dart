@@ -13,6 +13,10 @@ import 'sleep_provider.dart';
 import 'water_provider.dart';
 import 'weight_provider.dart';
 
+bool _isOnLocalDay(DateTime timestamp, DateTime day) {
+  return isSameLocalDay(timestamp.toLocal(), day.toLocal());
+}
+
 DailySummary summarizeDay({
   required DateTime day,
   required List<Feeding> feedings,
@@ -22,24 +26,25 @@ DailySummary summarizeDay({
   required List<WaterEntry> waters,
   double? latestBabyKg,
 }) {
+  final localDay = startOfLocalDay(day.toLocal());
   var sleep = Duration.zero;
   for (final session in sleeps) {
-    if (isSameLocalDay(session.start, day)) {
+    if (_isOnLocalDay(session.start, localDay)) {
       sleep += session.duration;
     }
   }
   var waterMl = 0;
   for (final entry in waters) {
-    if (isSameLocalDay(entry.at, day)) {
+    if (_isOnLocalDay(entry.at, localDay)) {
       waterMl += entry.ml;
     }
   }
   return DailySummary(
-    feedingCount: feedings.where((f) => isSameLocalDay(f.at, day)).length,
+    feedingCount: feedings.where((f) => _isOnLocalDay(f.at, localDay)).length,
     sleep: sleep,
-    diaperCount: diapers.where((d) => isSameLocalDay(d.at, day)).length,
+    diaperCount: diapers.where((d) => _isOnLocalDay(d.at, localDay)).length,
     waterMl: waterMl,
-    latestBabyKg: latestBabyKg ?? latestBabyKgOnDay(weights, day),
+    latestBabyKg: latestBabyKg ?? latestBabyKgOnDay(weights, localDay),
   );
 }
 
@@ -56,7 +61,7 @@ double? latestBabyKgOnDay(List<WeightEntry> weights, DateTime day) {
   final baby = [
     for (final entry in weights)
       if (entry.subject == WeightSubject.baby &&
-          isSameLocalDay(entry.date, day))
+          _isOnLocalDay(entry.date, day))
         entry,
   ]..sort((a, b) => a.date.compareTo(b.date));
   if (baby.isEmpty) return null;
@@ -69,14 +74,30 @@ final dailySummaryProvider = Provider<DailySummary>((ref) {
   final diapers = ref.watch(diaperListProvider);
   final weights = ref.watch(weightListProvider);
   final waters = ref.watch(waterListProvider);
-  final today = DateTime.now();
   return summarizeDay(
-    day: today,
+    day: startOfLocalDay(DateTime.now()),
     feedings: feedings,
     sleeps: sleeps,
     diapers: diapers,
     weights: weights,
     waters: waters,
     latestBabyKg: latestBabyKgAny(weights),
+  );
+});
+
+final dailySummaryForDayProvider =
+    Provider.family<DailySummary, DateTime>((ref, day) {
+  final feedings = ref.watch(feedingListProvider);
+  final sleeps = ref.watch(sleepListProvider);
+  final diapers = ref.watch(diaperListProvider);
+  final weights = ref.watch(weightListProvider);
+  final waters = ref.watch(waterListProvider);
+  return summarizeDay(
+    day: startOfLocalDay(day.toLocal()),
+    feedings: feedings,
+    sleeps: sleeps,
+    diapers: diapers,
+    weights: weights,
+    waters: waters,
   );
 });

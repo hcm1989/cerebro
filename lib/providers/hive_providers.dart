@@ -1,12 +1,19 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive/hive.dart';
 
+import '../models/appointment.dart';
+import '../models/baby_profile.dart';
 import '../models/diaper.dart';
 import '../models/feeding.dart';
+import '../models/height_entry.dart';
 import '../models/medication.dart';
+import '../models/milestone.dart';
+import '../models/mother_meal.dart';
+import '../models/mother_water.dart';
 import '../models/note.dart';
 import '../models/sleep_session.dart';
 import '../models/symptom.dart';
+import '../models/vaccine.dart';
 import '../models/water_entry.dart';
 import '../models/weight_entry.dart';
 import '../services/hive_boxes.dart';
@@ -31,3 +38,24 @@ final symptomBoxProvider = Provider<Box<Symptom>>((ref) => HiveBoxes.symptoms);
 
 final medicationBoxProvider =
     Provider<Box<Medication>>((ref) => HiveBoxes.medications);
+
+final babyProfileBoxProvider =
+    Provider<Box<BabyProfile>>((ref) => HiveBoxes.babyProfiles);
+
+final milestoneBoxProvider =
+    Provider<Box<Milestone>>((ref) => HiveBoxes.milestones);
+
+final vaccineBoxProvider =
+    Provider<Box<Vaccine>>((ref) => HiveBoxes.vaccines);
+
+final appointmentBoxProvider =
+    Provider<Box<Appointment>>((ref) => HiveBoxes.appointments);
+
+final heightBoxProvider =
+    Provider<Box<HeightEntry>>((ref) => HiveBoxes.heights);
+
+final motherMealBoxProvider =
+    Provider<Box<MotherMeal>>((ref) => HiveBoxes.motherMeals);
+
+final motherWaterBoxProvider =
+    Provider<Box<MotherWater>>((ref) => HiveBoxes.motherWaters);

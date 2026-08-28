@@ -289,5 +289,203 @@
   "medicationName": "Name",
   "unit": "Unit",
   "setNextDose": "Set next dose",
-  "clearNextDose": "Clear next dose"
+  "clearNextDose": "Clear next dose",
+  "overdueFeeding": "Feeding overdue",
+  "overdueSleep": "Sleep overdue",
+  "inAbout": "In {duration}",
+  "@inAbout": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "overdueAbout": "Overdue by about {duration}",
+  "@overdueAbout": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "expectedAtTime": "Expected at {time}",
+  "@expectedAtTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "nextCycleAround": "Next cycle around {time}",
+  "@nextCycleAround": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "emptyRecordsThisDay": "No records on this day",
+  "selectDay": "Select day",
+  "babyProfile": "Baby profile",
+  "babyName": "Name",
+  "birthDate": "Date of birth",
+  "sex": "Sex",
+  "sexUnspecified": "Unspecified",
+  "sexMale": "Boy",
+  "sexFemale": "Girl",
+  "dueDateOptional": "Due date (optional)",
+  "gestationalWeeksOptional": "Gestational age at birth in weeks (optional)",
+  "setDueDate": "Set due date",
+  "clearDueDate": "Clear due date",
+  "addBabyProfile": "Add baby profile",
+  "editBabyProfile": "Edit baby profile",
+  "errorBirthDateRequired": "Enter the date of birth",
+  "errorBirthDateFuture": "Date of birth cannot be in the future",
+  "errorGestationalWeeks": "Enter gestational age between 22 and 44 weeks",
+  "ageLabel": "Age",
+  "correctedAgeLabel": "Corrected age",
+  "daysCount": "{count, plural, =1{1 day} other{{count} days}}",
+  "@daysCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "weeksCount": "{count, plural, =1{1 week} other{{count} weeks}}",
+  "@weeksCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "monthsCount": "{count, plural, =1{1 month} other{{count} months}}",
+  "@monthsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ageJoined": "{first} and {second}",
+  "@ageJoined": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "ageBeforeTerm": "Before term ({age})",
+  "@ageBeforeTerm": {
+    "placeholders": {
+      "age": {
+        "type": "String"
+      }
+    }
+  },
+  "babyThisPattern": "This baby's pattern: {duration}",
+  "@babyThisPattern": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "typicalForAge": "Typical range for this age: {duration}",
+  "@typicalForAge": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "typicalDailySleep": "Typical daily sleep for this age: {duration}",
+  "@typicalDailySleep": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "notMedicalAdvice": "Approximate values, not medical advice.",
+  "growthNeedsBirthDate": "Add the baby's date of birth to interpret growth by age.",
+  "onboardingBabyHint": "Add your baby's date of birth to show age and improve feeding and sleep estimates.",
+  "profile": "Profile",
+  "growth": "Growth",
+  "milestones": "Milestones",
+  "vaccines": "Vaccines",
+  "appointments": "Appointments",
+  "vaccinesAndAppointments": "Vaccines and appointments",
+  "height": "Height",
+  "centimetres": "{cm} cm",
+  "@centimetres": {
+    "placeholders": {
+      "cm": {
+        "type": "String"
+      }
+    }
+  },
+  "addMilestone": "Add milestone",
+  "addVaccine": "Add vaccine",
+  "addAppointment": "Add appointment",
+  "markGiven": "Mark as given",
+  "givenOn": "Given on {date}",
+  "@givenOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduled": "Scheduled",
+  "upcoming": "Upcoming",
+  "place": "Place",
+  "reminderOn": "Reminder",
+  "photo": "Photo",
+  "takePhoto": "Camera",
+  "pickPhoto": "Gallery",
+  "removePhoto": "Remove photo",
+  "categoryMotor": "Motor",
+  "categorySocial": "Social",
+  "categoryLanguage": "Language",
+  "breakfast": "Breakfast",
+  "lunch": "Lunch",
+  "dinner": "Dinner",
+  "snack": "Snack",
+  "kcalOptional": "kcal (optional)",
+  "dailyKcal": "{kcal} kcal today",
+  "@dailyKcal": {
+    "placeholders": {
+      "kcal": {
+        "type": "int"
+      }
+    }
+  },
+  "percentile": "Percentile",
+  "defineBirthDate": "Set the date of birth",
+  "emptyMilestones": "No milestones yet.",
+  "emptyCare": "No vaccines or appointments.",
+  "emptyGrowth": "No growth measurements yet.",
+  "emptyMother": "No meals or water logged today.",
+  "latestMilestone": "Latest milestone",
+  "nextCare": "Next care",
+  "suggestedMilestoneSmile": "First smile",
+  "suggestedMilestoneSit": "Sat up",
+  "suggestedMilestoneCrawl": "Crawled",
+  "suggestedMilestoneWalk": "Walked",
+  "suggestedMilestoneWord": "First word",
+  "errorHeight": "Enter a height greater than 0",
+  "errorMeal": "Enter a description",
+  "title": "Title",
+  "errorTitle": "Enter a title",
+  "errorPhoto": "Could not save the photo",
+  "errorVaccineName": "Enter a vaccine name",
+  "errorAppointmentTitle": "Enter an appointment title",
+  "addMeal": "Add meal",
+  "heightCm": "Height (cm)",
+  "description": "Description"
 }

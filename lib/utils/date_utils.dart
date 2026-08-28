@@ -1,14 +1,32 @@
 bool isSameLocalDay(DateTime a, DateTime b) {
-  return a.year == b.year && a.month == b.month && a.day == b.day;
+  final localA = a.toLocal();
+  final localB = b.toLocal();
+  return localA.year == localB.year &&
+      localA.month == localB.month &&
+      localA.day == localB.day;
 }
 
 DateTime startOfLocalDay(DateTime date) {
-  return DateTime(date.year, date.month, date.day);
+  final local = date.toLocal();
+  return DateTime(local.year, local.month, local.day);
+}
+
+DateTime endOfLocalDayExclusive(DateTime day) {
+  return startOfLocalDay(day).add(const Duration(days: 1));
+}
+
+/// Half-open local-day range `[startOfDay, endOfDay)`.
+bool isInLocalDayRange(DateTime timestamp, DateTime day) {
+  final localTs = timestamp.toLocal();
+  final start = startOfLocalDay(day);
+  final end = endOfLocalDayExclusive(day);
+  return !localTs.isBefore(start) && localTs.isBefore(end);
 }
 
 /// Local calendar date from [date] with [hour]:[minute] (seconds = 0).
 DateTime combineLocalDateAndTime(DateTime date, int hour, int minute) {
-  return DateTime(date.year, date.month, date.day, hour, minute);
+  final local = date.toLocal();
+  return DateTime(local.year, local.month, local.day, hour, minute);
 }
 
 /// Inclusive local-day window `[today-(n-1), today]`.

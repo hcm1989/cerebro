@@ -2,18 +2,29 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../screens/appointment_form_screen.dart';
+import '../screens/baby_profile_screen.dart';
+import '../screens/care_list_screen.dart';
 import '../screens/daily_history_screen.dart';
 import '../screens/diaper_form_screen.dart';
 import '../screens/feeding_form_screen.dart';
+import '../screens/growth_screen.dart';
 import '../screens/health_list_screen.dart';
+import '../screens/height_form_screen.dart';
 import '../screens/home_screen.dart';
 import '../screens/medication_form_screen.dart';
+import '../screens/milestone_form_screen.dart';
+import '../screens/milestone_list_screen.dart';
+import '../screens/mother_meal_form_screen.dart';
+import '../screens/mother_screen.dart';
+import '../screens/mother_water_form_screen.dart';
 import '../screens/note_form_screen.dart';
 import '../screens/notes_list_screen.dart';
 import '../screens/reminder_settings_screen.dart';
 import '../screens/sleep_form_screen.dart';
 import '../screens/stats_screen.dart';
 import '../screens/symptom_form_screen.dart';
+import '../screens/vaccine_form_screen.dart';
 import '../screens/water_form_screen.dart';
 import '../screens/weight_form_screen.dart';
 import '../widgets/app_shell.dart';
@@ -125,6 +136,73 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: rootKey,
         path: '/settings',
         builder: (context, state) => const ReminderSettingsScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootKey,
+        path: '/baby',
+        builder: (context, state) => const BabyProfileScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootKey,
+        path: '/growth',
+        builder: (context, state) => const GrowthScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootKey,
+        path: '/milestones',
+        builder: (context, state) => const MilestoneListScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootKey,
+        path: '/milestone',
+        builder: (context, state) => MilestoneFormScreen(
+          entryId: state.uri.queryParameters['id'],
+        ),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootKey,
+        path: '/care',
+        builder: (context, state) => const CareListScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootKey,
+        path: '/vaccine',
+        builder: (context, state) => VaccineFormScreen(
+          entryId: state.uri.queryParameters['id'],
+        ),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootKey,
+        path: '/appointment',
+        builder: (context, state) => AppointmentFormScreen(
+          entryId: state.uri.queryParameters['id'],
+        ),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootKey,
+        path: '/mother',
+        builder: (context, state) => const MotherScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootKey,
+        path: '/mother-meal',
+        builder: (context, state) => MotherMealFormScreen(
+          entryId: state.uri.queryParameters['id'],
+        ),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootKey,
+        path: '/mother-water',
+        builder: (context, state) => MotherWaterFormScreen(
+          entryId: state.uri.queryParameters['id'],
+        ),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootKey,
+        path: '/height',
+        builder: (context, state) => HeightFormScreen(
+          entryId: state.uri.queryParameters['id'],
+        ),
       ),
     ],
   );

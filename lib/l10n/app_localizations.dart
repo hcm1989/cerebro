@@ -1148,6 +1148,546 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear next dose'**
   String get clearNextDose;
+
+  /// No description provided for @overdueFeeding.
+  ///
+  /// In en, this message translates to:
+  /// **'Feeding overdue'**
+  String get overdueFeeding;
+
+  /// No description provided for @overdueSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep overdue'**
+  String get overdueSleep;
+
+  /// No description provided for @inAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'In {duration}'**
+  String inAbout(String duration);
+
+  /// No description provided for @overdueAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue by about {duration}'**
+  String overdueAbout(String duration);
+
+  /// No description provided for @expectedAtTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected at {time}'**
+  String expectedAtTime(String time);
+
+  /// No description provided for @nextCycleAround.
+  ///
+  /// In en, this message translates to:
+  /// **'Next cycle around {time}'**
+  String nextCycleAround(String time);
+
+  /// No description provided for @emptyRecordsThisDay.
+  ///
+  /// In en, this message translates to:
+  /// **'No records on this day'**
+  String get emptyRecordsThisDay;
+
+  /// No description provided for @selectDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Select day'**
+  String get selectDay;
+
+  /// No description provided for @babyProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Baby profile'**
+  String get babyProfile;
+
+  /// No description provided for @babyName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get babyName;
+
+  /// No description provided for @birthDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of birth'**
+  String get birthDate;
+
+  /// No description provided for @sex.
+  ///
+  /// In en, this message translates to:
+  /// **'Sex'**
+  String get sex;
+
+  /// No description provided for @sexUnspecified.
+  ///
+  /// In en, this message translates to:
+  /// **'Unspecified'**
+  String get sexUnspecified;
+
+  /// No description provided for @sexMale.
+  ///
+  /// In en, this message translates to:
+  /// **'Boy'**
+  String get sexMale;
+
+  /// No description provided for @sexFemale.
+  ///
+  /// In en, this message translates to:
+  /// **'Girl'**
+  String get sexFemale;
+
+  /// No description provided for @dueDateOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date (optional)'**
+  String get dueDateOptional;
+
+  /// No description provided for @gestationalWeeksOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Gestational age at birth in weeks (optional)'**
+  String get gestationalWeeksOptional;
+
+  /// No description provided for @setDueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Set due date'**
+  String get setDueDate;
+
+  /// No description provided for @clearDueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear due date'**
+  String get clearDueDate;
+
+  /// No description provided for @addBabyProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Add baby profile'**
+  String get addBabyProfile;
+
+  /// No description provided for @editBabyProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit baby profile'**
+  String get editBabyProfile;
+
+  /// No description provided for @errorBirthDateRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the date of birth'**
+  String get errorBirthDateRequired;
+
+  /// No description provided for @errorBirthDateFuture.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of birth cannot be in the future'**
+  String get errorBirthDateFuture;
+
+  /// No description provided for @errorGestationalWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter gestational age between 22 and 44 weeks'**
+  String get errorGestationalWeeks;
+
+  /// No description provided for @ageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Age'**
+  String get ageLabel;
+
+  /// No description provided for @correctedAgeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Corrected age'**
+  String get correctedAgeLabel;
+
+  /// No description provided for @daysCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String daysCount(int count);
+
+  /// No description provided for @weeksCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 week} other{{count} weeks}}'**
+  String weeksCount(int count);
+
+  /// No description provided for @monthsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 month} other{{count} months}}'**
+  String monthsCount(int count);
+
+  /// No description provided for @ageJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second}'**
+  String ageJoined(String first, String second);
+
+  /// No description provided for @ageBeforeTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'Before term ({age})'**
+  String ageBeforeTerm(String age);
+
+  /// No description provided for @babyThisPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'This baby\'s pattern: {duration}'**
+  String babyThisPattern(String duration);
+
+  /// No description provided for @typicalForAge.
+  ///
+  /// In en, this message translates to:
+  /// **'Typical range for this age: {duration}'**
+  String typicalForAge(String duration);
+
+  /// No description provided for @typicalDailySleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Typical daily sleep for this age: {duration}'**
+  String typicalDailySleep(String duration);
+
+  /// No description provided for @notMedicalAdvice.
+  ///
+  /// In en, this message translates to:
+  /// **'Approximate values, not medical advice.'**
+  String get notMedicalAdvice;
+
+  /// No description provided for @growthNeedsBirthDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the baby\'s date of birth to interpret growth by age.'**
+  String get growthNeedsBirthDate;
+
+  /// No description provided for @onboardingBabyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your baby\'s date of birth to show age and improve feeding and sleep estimates.'**
+  String get onboardingBabyHint;
+
+  /// No description provided for @profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profile;
+
+  /// No description provided for @growth.
+  ///
+  /// In en, this message translates to:
+  /// **'Growth'**
+  String get growth;
+
+  /// No description provided for @milestones.
+  ///
+  /// In en, this message translates to:
+  /// **'Milestones'**
+  String get milestones;
+
+  /// No description provided for @vaccines.
+  ///
+  /// In en, this message translates to:
+  /// **'Vaccines'**
+  String get vaccines;
+
+  /// No description provided for @appointments.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointments'**
+  String get appointments;
+
+  /// No description provided for @vaccinesAndAppointments.
+  ///
+  /// In en, this message translates to:
+  /// **'Vaccines and appointments'**
+  String get vaccinesAndAppointments;
+
+  /// No description provided for @height.
+  ///
+  /// In en, this message translates to:
+  /// **'Height'**
+  String get height;
+
+  /// No description provided for @centimetres.
+  ///
+  /// In en, this message translates to:
+  /// **'{cm} cm'**
+  String centimetres(String cm);
+
+  /// No description provided for @addMilestone.
+  ///
+  /// In en, this message translates to:
+  /// **'Add milestone'**
+  String get addMilestone;
+
+  /// No description provided for @addVaccine.
+  ///
+  /// In en, this message translates to:
+  /// **'Add vaccine'**
+  String get addVaccine;
+
+  /// No description provided for @addAppointment.
+  ///
+  /// In en, this message translates to:
+  /// **'Add appointment'**
+  String get addAppointment;
+
+  /// No description provided for @markGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as given'**
+  String get markGiven;
+
+  /// No description provided for @givenOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Given on {date}'**
+  String givenOn(String date);
+
+  /// No description provided for @scheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled'**
+  String get scheduled;
+
+  /// No description provided for @upcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get upcoming;
+
+  /// No description provided for @place.
+  ///
+  /// In en, this message translates to:
+  /// **'Place'**
+  String get place;
+
+  /// No description provided for @reminderOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get reminderOn;
+
+  /// No description provided for @photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get photo;
+
+  /// No description provided for @takePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get takePhoto;
+
+  /// No description provided for @pickPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get pickPhoto;
+
+  /// No description provided for @removePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get removePhoto;
+
+  /// No description provided for @categoryMotor.
+  ///
+  /// In en, this message translates to:
+  /// **'Motor'**
+  String get categoryMotor;
+
+  /// No description provided for @categorySocial.
+  ///
+  /// In en, this message translates to:
+  /// **'Social'**
+  String get categorySocial;
+
+  /// No description provided for @categoryLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get categoryLanguage;
+
+  /// No description provided for @breakfast.
+  ///
+  /// In en, this message translates to:
+  /// **'Breakfast'**
+  String get breakfast;
+
+  /// No description provided for @lunch.
+  ///
+  /// In en, this message translates to:
+  /// **'Lunch'**
+  String get lunch;
+
+  /// No description provided for @dinner.
+  ///
+  /// In en, this message translates to:
+  /// **'Dinner'**
+  String get dinner;
+
+  /// No description provided for @snack.
+  ///
+  /// In en, this message translates to:
+  /// **'Snack'**
+  String get snack;
+
+  /// No description provided for @kcalOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'kcal (optional)'**
+  String get kcalOptional;
+
+  /// No description provided for @dailyKcal.
+  ///
+  /// In en, this message translates to:
+  /// **'{kcal} kcal today'**
+  String dailyKcal(int kcal);
+
+  /// No description provided for @percentile.
+  ///
+  /// In en, this message translates to:
+  /// **'Percentile'**
+  String get percentile;
+
+  /// No description provided for @defineBirthDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Set the date of birth'**
+  String get defineBirthDate;
+
+  /// No description provided for @emptyMilestones.
+  ///
+  /// In en, this message translates to:
+  /// **'No milestones yet.'**
+  String get emptyMilestones;
+
+  /// No description provided for @emptyCare.
+  ///
+  /// In en, this message translates to:
+  /// **'No vaccines or appointments.'**
+  String get emptyCare;
+
+  /// No description provided for @emptyGrowth.
+  ///
+  /// In en, this message translates to:
+  /// **'No growth measurements yet.'**
+  String get emptyGrowth;
+
+  /// No description provided for @emptyMother.
+  ///
+  /// In en, this message translates to:
+  /// **'No meals or water logged today.'**
+  String get emptyMother;
+
+  /// No description provided for @latestMilestone.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest milestone'**
+  String get latestMilestone;
+
+  /// No description provided for @nextCare.
+  ///
+  /// In en, this message translates to:
+  /// **'Next care'**
+  String get nextCare;
+
+  /// No description provided for @suggestedMilestoneSmile.
+  ///
+  /// In en, this message translates to:
+  /// **'First smile'**
+  String get suggestedMilestoneSmile;
+
+  /// No description provided for @suggestedMilestoneSit.
+  ///
+  /// In en, this message translates to:
+  /// **'Sat up'**
+  String get suggestedMilestoneSit;
+
+  /// No description provided for @suggestedMilestoneCrawl.
+  ///
+  /// In en, this message translates to:
+  /// **'Crawled'**
+  String get suggestedMilestoneCrawl;
+
+  /// No description provided for @suggestedMilestoneWalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Walked'**
+  String get suggestedMilestoneWalk;
+
+  /// No description provided for @suggestedMilestoneWord.
+  ///
+  /// In en, this message translates to:
+  /// **'First word'**
+  String get suggestedMilestoneWord;
+
+  /// No description provided for @errorHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a height greater than 0'**
+  String get errorHeight;
+
+  /// No description provided for @errorMeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a description'**
+  String get errorMeal;
+
+  /// No description provided for @title.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get title;
+
+  /// No description provided for @errorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a title'**
+  String get errorTitle;
+
+  /// No description provided for @errorPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the photo'**
+  String get errorPhoto;
+
+  /// No description provided for @errorVaccineName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a vaccine name'**
+  String get errorVaccineName;
+
+  /// No description provided for @errorAppointmentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an appointment title'**
+  String get errorAppointmentTitle;
+
+  /// No description provided for @addMeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Add meal'**
+  String get addMeal;
+
+  /// No description provided for @heightCm.
+  ///
+  /// In en, this message translates to:
+  /// **'Height (cm)'**
+  String get heightCm;
+
+  /// No description provided for @description.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get description;
 }
 
 class _AppLocalizationsDelegate

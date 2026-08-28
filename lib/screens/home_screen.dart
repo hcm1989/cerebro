@@ -5,16 +5,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../l10n/app_localizations.dart';
+import '../providers/appointment_provider.dart';
 import '../providers/daily_summary_provider.dart';
 import '../providers/feeding_provider.dart';
 import '../providers/medication_provider.dart';
 import '../providers/reminder_provider.dart';
 import '../providers/reminder_settings_provider.dart';
 import '../providers/theme_settings_provider.dart';
+import '../providers/vaccine_provider.dart';
 import '../providers/weight_provider.dart';
+import '../widgets/baby_age_card.dart';
 import '../widgets/daily_summary_card.dart';
 import '../widgets/language_button.dart';
 import '../widgets/large_action_button.dart';
+import '../widgets/latest_milestone_card.dart';
+import '../widgets/next_care_card.dart';
 import '../widgets/prediction_card.dart';
 import '../widgets/reminder_banner.dart';
 
@@ -33,6 +38,12 @@ final _homeNotificationSyncProvider = Provider<void>((ref) {
     _syncHomeNotifications(ref);
   });
   ref.listen(weightListProvider, (_, _) {
+    _syncHomeNotifications(ref);
+  });
+  ref.listen(vaccineListProvider, (_, _) {
+    _syncHomeNotifications(ref);
+  });
+  ref.listen(appointmentListProvider, (_, _) {
     _syncHomeNotifications(ref);
   });
   Future<void>.microtask(() => _syncHomeNotifications(ref));
@@ -110,9 +121,13 @@ class HomeScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
+          const BabyAgeCard(),
+          const SizedBox(height: 16),
           DailySummaryCard(summary: summary),
           const SizedBox(height: 16),
           const PredictionCard(),
+          const LatestMilestoneCard(),
+          const NextCareCard(),
           if (reminders.isNotEmpty) ...[
             const SizedBox(height: 16),
             for (var i = 0; i < reminders.length; i++) ...[
@@ -183,6 +198,41 @@ class HomeScreen extends ConsumerWidget {
             nightFilled: false,
             label: l10n.health,
             onPressed: () => context.push('/health'),
+          ),
+          const SizedBox(height: 10),
+          _SecondaryHomeButton(
+            height: secondaryHeight,
+            nightFilled: false,
+            label: l10n.profile,
+            onPressed: () => context.push('/baby'),
+          ),
+          const SizedBox(height: 10),
+          _SecondaryHomeButton(
+            height: secondaryHeight,
+            nightFilled: false,
+            label: l10n.growth,
+            onPressed: () => context.push('/growth'),
+          ),
+          const SizedBox(height: 10),
+          _SecondaryHomeButton(
+            height: secondaryHeight,
+            nightFilled: false,
+            label: l10n.milestones,
+            onPressed: () => context.push('/milestones'),
+          ),
+          const SizedBox(height: 10),
+          _SecondaryHomeButton(
+            height: secondaryHeight,
+            nightFilled: false,
+            label: l10n.vaccinesAndAppointments,
+            onPressed: () => context.push('/care'),
+          ),
+          const SizedBox(height: 10),
+          _SecondaryHomeButton(
+            height: secondaryHeight,
+            nightFilled: false,
+            label: l10n.mother,
+            onPressed: () => context.push('/mother'),
           ),
           const SizedBox(height: 10),
           _SecondaryHomeButton(

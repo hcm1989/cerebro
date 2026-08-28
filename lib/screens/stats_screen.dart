@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/period_stats.dart';
 import '../models/weight_entry.dart';
+import '../providers/baby_profile_provider.dart';
 import '../providers/stats_provider.dart';
 import '../providers/weight_provider.dart';
 import '../utils/duration_format.dart';
@@ -23,6 +25,7 @@ class StatsScreen extends ConsumerWidget {
     final period = ref.watch(statsPeriodProvider);
     final stats = ref.watch(periodStatsProvider);
     final weights = ref.watch(weightListProvider);
+    final hasBirthDate = ref.watch(babyProfileProvider) != null;
     final babyWeights = [
       for (final entry in weights)
         if (entry.subject == WeightSubject.baby) entry,
@@ -116,6 +119,16 @@ class StatsScreen extends ConsumerWidget {
               const SizedBox(height: 24),
               Text(l10n.weight, style: titleStyle),
               const SizedBox(height: 8),
+              if (!hasBirthDate) ...[
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.info_outline),
+                    title: Text(l10n.growthNeedsBirthDate),
+                    onTap: () => context.push('/baby'),
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
               _MetricRow(
                 label: l10n.overallGain,
                 value: _formatGain(l10n, stats.babyGainGPerDay),

@@ -31,6 +31,12 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Cerebro uses the camera to attach a photo to a milestone.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Cerebro uses your photo library to attach a photo to a milestone.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Cerebro stores milestone photos on this device only.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

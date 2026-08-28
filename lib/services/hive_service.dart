@@ -1,11 +1,18 @@
 import 'package:hive_flutter/hive_flutter.dart';
 
+import '../models/appointment.dart';
+import '../models/baby_profile.dart';
 import '../models/diaper.dart';
 import '../models/feeding.dart';
+import '../models/height_entry.dart';
 import '../models/medication.dart';
+import '../models/milestone.dart';
+import '../models/mother_meal.dart';
+import '../models/mother_water.dart';
 import '../models/note.dart';
 import '../models/sleep_session.dart';
 import '../models/symptom.dart';
+import '../models/vaccine.dart';
 import '../models/water_entry.dart';
 import '../models/weight_entry.dart';
 
@@ -19,6 +26,14 @@ class HiveService {
   static const settingsBox = 'settings';
   static const symptomsBox = 'symptoms';
   static const medicationsBox = 'medications';
+  static const babyProfilesBox = 'baby_profiles';
+  static const milestonesBox = 'milestones';
+  static const vaccinesBox = 'vaccines';
+  static const appointmentsBox = 'appointments';
+  static const heightsBox = 'heights';
+  static const motherMealsBox = 'mother_meals';
+  static const motherWatersBox = 'mother_waters';
+  static const currentBabyProfileKey = 'current';
 
   static const themeModeKey = 'themeMode';
   static const nightModeKey = 'nightMode';
@@ -48,6 +63,13 @@ class HiveService {
     settingsBox,
     symptomsBox,
     medicationsBox,
+    babyProfilesBox,
+    milestonesBox,
+    vaccinesBox,
+    appointmentsBox,
+    heightsBox,
+    motherMealsBox,
+    motherWatersBox,
   ];
 
   static Future<void> init() async {
@@ -91,6 +113,27 @@ class HiveService {
     if (!Hive.isAdapterRegistered(7)) {
       Hive.registerAdapter(MedicationAdapter());
     }
+    if (!Hive.isAdapterRegistered(8)) {
+      Hive.registerAdapter(BabyProfileAdapter());
+    }
+    if (!Hive.isAdapterRegistered(9)) {
+      Hive.registerAdapter(MilestoneAdapter());
+    }
+    if (!Hive.isAdapterRegistered(10)) {
+      Hive.registerAdapter(VaccineAdapter());
+    }
+    if (!Hive.isAdapterRegistered(11)) {
+      Hive.registerAdapter(AppointmentAdapter());
+    }
+    if (!Hive.isAdapterRegistered(12)) {
+      Hive.registerAdapter(HeightEntryAdapter());
+    }
+    if (!Hive.isAdapterRegistered(13)) {
+      Hive.registerAdapter(MotherMealAdapter());
+    }
+    if (!Hive.isAdapterRegistered(14)) {
+      Hive.registerAdapter(MotherWaterAdapter());
+    }
   }
 
   static Future<void> _openBoxes() async {
@@ -104,6 +147,13 @@ class HiveService {
       Hive.openBox(settingsBox),
       Hive.openBox<Symptom>(symptomsBox),
       Hive.openBox<Medication>(medicationsBox),
+      Hive.openBox<BabyProfile>(babyProfilesBox),
+      Hive.openBox<Milestone>(milestonesBox),
+      Hive.openBox<Vaccine>(vaccinesBox),
+      Hive.openBox<Appointment>(appointmentsBox),
+      Hive.openBox<HeightEntry>(heightsBox),
+      Hive.openBox<MotherMeal>(motherMealsBox),
+      Hive.openBox<MotherWater>(motherWatersBox),
     ]);
   }
 }
