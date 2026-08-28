@@ -1688,6 +1688,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Description'**
   String get description;
+
+  /// No description provided for @statTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total: {value}'**
+  String statTotal(String value);
+
+  /// No description provided for @sleepTimeRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{start}–{end}'**
+  String sleepTimeRange(String start, String end);
+
+  /// No description provided for @dayTotals.
+  ///
+  /// In en, this message translates to:
+  /// **'Totals'**
+  String get dayTotals;
+
+  /// No description provided for @dayAverages.
+  ///
+  /// In en, this message translates to:
+  /// **'Averages'**
+  String get dayAverages;
+
+  /// No description provided for @averageFeedingDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Average feeding duration'**
+  String get averageFeedingDuration;
+
+  /// No description provided for @averageFeedingQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Average feeding amount'**
+  String get averageFeedingQuantity;
 }
 
 class _AppLocalizationsDelegate

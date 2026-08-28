@@ -14,13 +14,34 @@ import '../widgets/charts/chart_day_value.dart';
 import '../widgets/charts/feeding_count_chart.dart';
 import '../widgets/charts/mother_weight_chart.dart';
 import '../widgets/charts/sleep_hours_chart.dart';
+import '../widgets/day_entries_sheet.dart';
 import '../widgets/empty_state.dart';
 
-class StatsScreen extends ConsumerWidget {
+class StatsScreen extends ConsumerStatefulWidget {
   const StatsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<StatsScreen> createState() => _StatsScreenState();
+}
+
+class _StatsScreenState extends ConsumerState<StatsScreen> {
+  DateTime? _selectedDay;
+  var _sheetOpen = false;
+
+  Future<void> _openDay(DateTime day) async {
+    if (_sheetOpen) return;
+    _sheetOpen = true;
+    setState(() => _selectedDay = day);
+    await showDayEntriesSheet(context: context, day: day);
+    if (!mounted) return;
+    setState(() {
+      _selectedDay = null;
+      _sheetOpen = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final period = ref.watch(statsPeriodProvider);
     final stats = ref.watch(periodStatsProvider);
@@ -166,6 +187,8 @@ class StatsScreen extends ConsumerWidget {
               SleepHoursChart(
                 points: _toChartDays(stats.sleepHoursByDay),
                 emptyLabel: l10n.emptyChartHint,
+                selectedDay: _selectedDay,
+                onDaySelected: _openDay,
               ),
               const SizedBox(height: 24),
               Text(l10n.feedingCountChart, style: titleStyle),
@@ -173,6 +196,8 @@ class StatsScreen extends ConsumerWidget {
               FeedingCountChart(
                 points: _toChartDays(stats.feedingCountByDay),
                 emptyLabel: l10n.emptyChartHint,
+                selectedDay: _selectedDay,
+                onDaySelected: _openDay,
               ),
               const SizedBox(height: 24),
               Text(l10n.motherWeightChart, style: titleStyle),

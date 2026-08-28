@@ -264,5 +264,11 @@
   "errorAppointmentTitle": "Introduza o título da consulta",
   "addMeal": "Adicionar refeição",
   "heightCm": "Altura (cm)",
-  "description": "Descrição"
+  "description": "Descrição",
+  "statTotal": "Total: {value}",
+  "sleepTimeRange": "{start}–{end}",
+  "dayTotals": "Totais",
+  "dayAverages": "Médias",
+  "averageFeedingDuration": "Duração média da alimentação",
+  "averageFeedingQuantity": "Quantidade média da alimentação"
 }

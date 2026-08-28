@@ -487,5 +487,28 @@
   "errorAppointmentTitle": "Enter an appointment title",
   "addMeal": "Add meal",
   "heightCm": "Height (cm)",
-  "description": "Description"
+  "description": "Description",
+  "statTotal": "Total: {value}",
+  "@statTotal": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "sleepTimeRange": "{start}–{end}",
+  "@sleepTimeRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "dayTotals": "Totals",
+  "dayAverages": "Averages",
+  "averageFeedingDuration": "Average feeding duration",
+  "averageFeedingQuantity": "Average feeding amount"
 }

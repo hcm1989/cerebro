@@ -6,16 +6,21 @@ import 'package:intl/intl.dart';
 
 import '../../utils/date_utils.dart';
 import 'chart_day_value.dart';
+import 'day_bar_touch.dart';
 
 class SleepHoursChart extends StatelessWidget {
   const SleepHoursChart({
     super.key,
     required this.points,
     this.emptyLabel = 'No sleep data to chart.',
+    this.onDaySelected,
+    this.selectedDay,
   });
 
   final List<ChartDayValue> points;
   final String emptyLabel;
+  final ValueChanged<DateTime>? onDaySelected;
+  final DateTime? selectedDay;
 
   @override
   Widget build(BuildContext context) {
@@ -25,6 +30,12 @@ class SleepHoursChart extends StatelessWidget {
 
     final colorScheme = Theme.of(context).colorScheme;
     final origin = startOfLocalDay(points.first.day);
+    var maxY = points.map((p) => p.value).reduce(math.max);
+    if (maxY <= 0) {
+      maxY = 1;
+    } else {
+      maxY *= 1.15;
+    }
     final groups = [
       for (final point in points)
         BarChartGroupData(
@@ -32,22 +43,20 @@ class SleepHoursChart extends StatelessWidget {
           barRods: [
             BarChartRodData(
               toY: point.value,
-              color: colorScheme.primary,
+              color: dayBarColor(
+                base: colorScheme.primary,
+                point: point,
+                selectedDay: selectedDay,
+              ),
               width: _barWidth(points.length),
               borderRadius: const BorderRadius.vertical(
                 top: Radius.circular(4),
               ),
+              backDrawRodData: dayBarHitTarget(maxY),
             ),
           ],
         ),
     ];
-
-    var maxY = points.map((p) => p.value).reduce(math.max);
-    if (maxY <= 0) {
-      maxY = 1;
-    } else {
-      maxY *= 1.15;
-    }
 
     final gridColor = colorScheme.onSurface.withValues(alpha: 0.2);
     final titleStyle = TextStyle(fontSize: 10, color: colorScheme.onSurface);
@@ -64,6 +73,10 @@ class SleepHoursChart extends StatelessWidget {
           maxY: maxY,
           alignment: BarChartAlignment.spaceAround,
           barGroups: groups,
+          barTouchData: dayBarTouchData(
+            points: points,
+            onDaySelected: onDaySelected,
+          ),
           gridData: FlGridData(
             show: true,
             getDrawingHorizontalLine: (_) =>

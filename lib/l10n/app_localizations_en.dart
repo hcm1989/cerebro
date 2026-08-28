@@ -888,4 +888,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get description => 'Description';
+
+  @override
+  String statTotal(String value) {
+    return 'Total: $value';
+  }
+
+  @override
+  String sleepTimeRange(String start, String end) {
+    return '$start–$end';
+  }
+
+  @override
+  String get dayTotals => 'Totals';
+
+  @override
+  String get dayAverages => 'Averages';
+
+  @override
+  String get averageFeedingDuration => 'Average feeding duration';
+
+  @override
+  String get averageFeedingQuantity => 'Average feeding amount';
 }

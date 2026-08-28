@@ -6,16 +6,21 @@ import 'package:intl/intl.dart';
 
 import '../../utils/date_utils.dart';
 import 'chart_day_value.dart';
+import 'day_bar_touch.dart';
 
 class FeedingCountChart extends StatelessWidget {
   const FeedingCountChart({
     super.key,
     required this.points,
     this.emptyLabel = 'No feeding data to chart.',
+    this.onDaySelected,
+    this.selectedDay,
   });
 
   final List<ChartDayValue> points;
   final String emptyLabel;
+  final ValueChanged<DateTime>? onDaySelected;
+  final DateTime? selectedDay;
 
   @override
   Widget build(BuildContext context) {
@@ -25,6 +30,12 @@ class FeedingCountChart extends StatelessWidget {
 
     final colorScheme = Theme.of(context).colorScheme;
     final origin = startOfLocalDay(points.first.day);
+    var maxY = points.map((p) => p.value).reduce(math.max);
+    if (maxY <= 0) {
+      maxY = 1;
+    } else {
+      maxY *= 1.15;
+    }
     final groups = [
       for (final point in points)
         BarChartGroupData(
@@ -32,22 +43,20 @@ class FeedingCountChart extends StatelessWidget {
           barRods: [
             BarChartRodData(
               toY: point.value,
-              color: colorScheme.tertiary,
+              color: dayBarColor(
+                base: colorScheme.tertiary,
+                point: point,
+                selectedDay: selectedDay,
+              ),
               width: _barWidth(points.length),
               borderRadius: const BorderRadius.vertical(
                 top: Radius.circular(4),
               ),
+              backDrawRodData: dayBarHitTarget(maxY),
             ),
           ],
         ),
     ];
-
-    var maxY = points.map((p) => p.value).reduce(math.max);
-    if (maxY <= 0) {
-      maxY = 1;
-    } else {
-      maxY *= 1.15;
-    }
 
     final gridColor = colorScheme.onSurface.withValues(alpha: 0.2);
     final titleStyle = TextStyle(fontSize: 10, color: colorScheme.onSurface);
@@ -64,6 +73,10 @@ class FeedingCountChart extends StatelessWidget {
           maxY: maxY,
           alignment: BarChartAlignment.spaceAround,
           barGroups: groups,
+          barTouchData: dayBarTouchData(
+            points: points,
+            onDaySelected: onDaySelected,
+          ),
           gridData: FlGridData(
             show: true,
             getDrawingHorizontalLine: (_) =>

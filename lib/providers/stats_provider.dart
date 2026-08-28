@@ -137,12 +137,12 @@ final periodStatsProvider = Provider<PeriodStats>((ref) {
     motherDeltaKg: StatsCalculator.motherWeightDeltaKg(rangeWeights),
     sleepHoursByDay: StatsCalculator.sleepHoursByDay(
       sleeps,
-      days: 14,
+      days: n,
       now: now,
     ),
     feedingCountByDay: StatsCalculator.feedingCountByDay(
       feedings,
-      days: 14,
+      days: n,
       now: now,
     ),
   );

@@ -891,6 +891,28 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get description => 'Descrição';
+
+  @override
+  String statTotal(String value) {
+    return 'Total: $value';
+  }
+
+  @override
+  String sleepTimeRange(String start, String end) {
+    return '$start–$end';
+  }
+
+  @override
+  String get dayTotals => 'Totais';
+
+  @override
+  String get dayAverages => 'Médias';
+
+  @override
+  String get averageFeedingDuration => 'Duração média da alimentação';
+
+  @override
+  String get averageFeedingQuantity => 'Quantidade média da alimentação';
 }
 
 /// The translations for Portuguese, as used in Portugal (`pt_PT`).
@@ -1779,4 +1801,26 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get description => 'Descrição';
+
+  @override
+  String statTotal(String value) {
+    return 'Total: $value';
+  }
+
+  @override
+  String sleepTimeRange(String start, String end) {
+    return '$start–$end';
+  }
+
+  @override
+  String get dayTotals => 'Totais';
+
+  @override
+  String get dayAverages => 'Médias';
+
+  @override
+  String get averageFeedingDuration => 'Duração média da alimentação';
+
+  @override
+  String get averageFeedingQuantity => 'Quantidade média da alimentação';
 }

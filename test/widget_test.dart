@@ -1,7 +1,9 @@
 import 'dart:io';
 
 import 'package:cerebro/app.dart';
+import 'package:cerebro/l10n/app_localizations.dart';
 import 'package:cerebro/services/hive_service.dart';
+import 'package:cerebro/widgets/baby_age_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -47,5 +49,40 @@ void main() {
     expect(find.text('Ainda não há registos hoje'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Alimentação'), 80);
     expect(find.text('Alimentação'), findsOneWidget);
+  });
+
+  testWidgets('baby profile banner wraps as a paragraph on a 360px phone', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(360, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: MaterialApp(
+          locale: Locale('pt', 'PT'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Padding(
+              padding: EdgeInsets.all(16),
+              child: BabyAgeCard(),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    const hint =
+        'Adicione a data de nascimento do bebé para mostrar a idade e melhorar as estimativas de alimentação e sono.';
+    expect(find.text('Perfil do bebé'), findsOneWidget);
+    expect(find.text(hint), findsOneWidget);
+    expect(find.text('Adicionar perfil do bebé'), findsOneWidget);
+
+    final paragraph = tester.getSize(find.text(hint));
+    expect(paragraph.width, greaterThan(240));
+    expect(paragraph.height, lessThan(140));
+    expect(tester.takeException(), isNull);
   });
 }
