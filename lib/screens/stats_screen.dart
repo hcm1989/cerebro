@@ -61,6 +61,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
         stats.sleepTotal > Duration.zero ||
         stats.diaperCount > 0 ||
         stats.waterMl > 0 ||
+        stats.motherSleepTotal > Duration.zero ||
         babyWeights.isNotEmpty ||
         motherWeights.isNotEmpty;
 
@@ -115,6 +116,10 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                 value: formatHoursMinutes(stats.sleepTotal),
               ),
               _MetricRow(
+                label: l10n.motherSleep,
+                value: formatHoursMinutes(stats.motherSleepTotal),
+              ),
+              _MetricRow(
                 label: l10n.diapers,
                 value: '${stats.diaperCount}',
               ),
@@ -128,6 +133,10 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
               _MetricRow(
                 label: l10n.averageSleepDuration,
                 value: formatHoursMinutes(stats.avgSleepDuration),
+              ),
+              _MetricRow(
+                label: l10n.averageMotherSleepDuration,
+                value: formatHoursMinutes(stats.avgMotherSleepDuration),
               ),
               _MetricRow(
                 label: l10n.averageFeedingInterval,
@@ -186,6 +195,15 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
               const SizedBox(height: 8),
               SleepHoursChart(
                 points: _toChartDays(stats.sleepHoursByDay),
+                emptyLabel: l10n.emptyChartHint,
+                selectedDay: _selectedDay,
+                onDaySelected: _openDay,
+              ),
+              const SizedBox(height: 24),
+              Text(l10n.motherSleepHoursChart, style: titleStyle),
+              const SizedBox(height: 8),
+              SleepHoursChart(
+                points: _toChartDays(stats.motherSleepHoursByDay),
                 emptyLabel: l10n.emptyChartHint,
                 selectedDay: _selectedDay,
                 onDaySelected: _openDay,

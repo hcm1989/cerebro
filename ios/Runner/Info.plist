@@ -37,6 +37,8 @@
 	<string>Cerebro uses your photo library to attach a photo to a milestone.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Cerebro stores milestone photos on this device only.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>O Cerebro usa a sua localização para gravar o percurso da caminhada. Os dados ficam só neste dispositivo.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

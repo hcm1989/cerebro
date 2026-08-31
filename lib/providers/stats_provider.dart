@@ -9,6 +9,7 @@ import '../utils/stats_calculator.dart';
 import 'daily_summary_provider.dart';
 import 'diaper_provider.dart';
 import 'feeding_provider.dart';
+import 'mother_sleep_provider.dart';
 import 'sleep_provider.dart';
 import 'water_provider.dart';
 import 'weight_provider.dart';
@@ -76,6 +77,7 @@ final periodStatsProvider = Provider<PeriodStats>((ref) {
   final diapers = ref.watch(diaperListProvider);
   final weights = ref.watch(weightListProvider);
   final waters = ref.watch(waterListProvider);
+  final motherSleeps = ref.watch(motherSleepListProvider);
 
   final now = DateTime.now();
   final n = switch (period) {
@@ -90,6 +92,7 @@ final periodStatsProvider = Provider<PeriodStats>((ref) {
   var sleepTotal = Duration.zero;
   var diaperCount = 0;
   var waterMl = 0;
+  var motherSleepTotal = Duration.zero;
   for (var i = 0; i < n; i++) {
     final day = rangeStart.add(Duration(days: i));
     final summary = summarizeDay(
@@ -104,11 +107,18 @@ final periodStatsProvider = Provider<PeriodStats>((ref) {
     sleepTotal += summary.sleep;
     diaperCount += summary.diaperCount;
     waterMl += summary.waterMl;
+    motherSleepTotal += motherSleepTotalOnLocalDay(motherSleeps, day);
   }
 
   final completedSleeps = lastNDays(
     sleeps.where((s) => s.end != null),
     (s) => s.start,
+    n: n,
+    now: now,
+  );
+  final completedMotherSleeps = lastNDays(
+    motherSleeps.where((s) => s.endAt != null),
+    (s) => s.startAt,
     n: n,
     now: now,
   );
@@ -142,6 +152,15 @@ final periodStatsProvider = Provider<PeriodStats>((ref) {
     ),
     feedingCountByDay: StatsCalculator.feedingCountByDay(
       feedings,
+      days: n,
+      now: now,
+    ),
+    motherSleepTotal: motherSleepTotal,
+    avgMotherSleepDuration: StatsCalculator.averageMotherSleepDuration(
+      completedMotherSleeps,
+    ),
+    motherSleepHoursByDay: StatsCalculator.motherSleepHoursByDay(
+      motherSleeps,
       days: n,
       now: now,
     ),

@@ -8,6 +8,8 @@ import '../models/height_entry.dart';
 import '../models/medication.dart';
 import '../models/milestone.dart';
 import '../models/mother_meal.dart';
+import '../models/mother_sleep.dart';
+import '../models/mother_walk.dart';
 import '../models/mother_water.dart';
 import '../models/note.dart';
 import '../models/sleep_session.dart';
@@ -33,7 +35,10 @@ class HiveService {
   static const heightsBox = 'heights';
   static const motherMealsBox = 'mother_meals';
   static const motherWatersBox = 'mother_waters';
+  static const motherWalksBox = 'mother_walks';
+  static const motherSleepsBox = 'mother_sleeps';
   static const currentBabyProfileKey = 'current';
+  static const walkDraftKey = 'walkDraft';
 
   static const themeModeKey = 'themeMode';
   static const nightModeKey = 'nightMode';
@@ -70,6 +75,8 @@ class HiveService {
     heightsBox,
     motherMealsBox,
     motherWatersBox,
+    motherWalksBox,
+    motherSleepsBox,
   ];
 
   static Future<void> init() async {
@@ -134,6 +141,12 @@ class HiveService {
     if (!Hive.isAdapterRegistered(14)) {
       Hive.registerAdapter(MotherWaterAdapter());
     }
+    if (!Hive.isAdapterRegistered(15)) {
+      Hive.registerAdapter(MotherWalkAdapter());
+    }
+    if (!Hive.isAdapterRegistered(16)) {
+      Hive.registerAdapter(MotherSleepAdapter());
+    }
   }
 
   static Future<void> _openBoxes() async {
@@ -154,6 +167,8 @@ class HiveService {
       Hive.openBox<HeightEntry>(heightsBox),
       Hive.openBox<MotherMeal>(motherMealsBox),
       Hive.openBox<MotherWater>(motherWatersBox),
+      Hive.openBox<MotherWalk>(motherWalksBox),
+      Hive.openBox<MotherSleep>(motherSleepsBox),
     ]);
   }
 }

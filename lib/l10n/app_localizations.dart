@@ -1584,7 +1584,7 @@ abstract class AppLocalizations {
   /// No description provided for @emptyMother.
   ///
   /// In en, this message translates to:
-  /// **'No meals or water logged today.'**
+  /// **'No meals, water, walks, or sleep logged today.'**
   String get emptyMother;
 
   /// No description provided for @latestMilestone.
@@ -1724,6 +1724,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Average feeding amount'**
   String get averageFeedingQuantity;
+
+  /// No description provided for @walk.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk'**
+  String get walk;
+
+  /// No description provided for @startWalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Start walk'**
+  String get startWalk;
+
+  /// No description provided for @continueWalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue walk'**
+  String get continueWalk;
+
+  /// No description provided for @logWalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Log walk'**
+  String get logWalk;
+
+  /// No description provided for @pause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get pause;
+
+  /// No description provided for @resume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get resume;
+
+  /// No description provided for @finish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get finish;
+
+  /// No description provided for @discard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discard;
+
+  /// No description provided for @distanceKm.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance (km)'**
+  String get distanceKm;
+
+  /// No description provided for @hintKm.
+  ///
+  /// In en, this message translates to:
+  /// **'km'**
+  String get hintKm;
+
+  /// No description provided for @kilometers.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km'**
+  String kilometers(String km);
+
+  /// No description provided for @walkSourceGps.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS'**
+  String get walkSourceGps;
+
+  /// No description provided for @walkSourceManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual'**
+  String get walkSourceManual;
+
+  /// No description provided for @trackingActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording'**
+  String get trackingActive;
+
+  /// No description provided for @trackingPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get trackingPaused;
+
+  /// No description provided for @locationPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Location access is needed to measure the walk. You can allow it in Settings, or log the distance by hand.'**
+  String get locationPermissionDenied;
+
+  /// No description provided for @locationDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on location services to measure the walk, or log the distance by hand.'**
+  String get locationDisabled;
+
+  /// No description provided for @enterManually.
+  ///
+  /// In en, this message translates to:
+  /// **'Log by hand'**
+  String get enterManually;
+
+  /// No description provided for @confirmSaveWalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Save this walk?'**
+  String get confirmSaveWalk;
+
+  /// No description provided for @walkRecovered.
+  ///
+  /// In en, this message translates to:
+  /// **'A previous walk was restored. Resume or finish it.'**
+  String get walkRecovered;
+
+  /// No description provided for @walkDraftLost.
+  ///
+  /// In en, this message translates to:
+  /// **'The previous walk could not be restored.'**
+  String get walkDraftLost;
+
+  /// No description provided for @errorDistanceKm.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a distance in km'**
+  String get errorDistanceKm;
+
+  /// No description provided for @todayWalkKm.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km walked today'**
+  String todayWalkKm(String km);
+
+  /// No description provided for @motherSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Mother sleep'**
+  String get motherSleep;
+
+  /// No description provided for @sleepingNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleeping'**
+  String get sleepingNow;
+
+  /// No description provided for @wakeUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Wake up'**
+  String get wakeUp;
+
+  /// No description provided for @logMotherSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Log sleep'**
+  String get logMotherSleep;
+
+  /// No description provided for @qualityBad.
+  ///
+  /// In en, this message translates to:
+  /// **'Poor'**
+  String get qualityBad;
+
+  /// No description provided for @qualityOk.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get qualityOk;
+
+  /// No description provided for @qualityGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get qualityGood;
+
+  /// No description provided for @lastNightSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Last night · {duration}'**
+  String lastNightSleep(String duration);
+
+  /// No description provided for @todayMotherSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Today · {duration}'**
+  String todayMotherSleep(String duration);
+
+  /// No description provided for @typicalBedtime.
+  ///
+  /// In en, this message translates to:
+  /// **'Usually falls asleep around {time}'**
+  String typicalBedtime(String time);
+
+  /// No description provided for @averageMotherSleepDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Average mother sleep duration'**
+  String get averageMotherSleepDuration;
+
+  /// No description provided for @motherSleepHoursChart.
+  ///
+  /// In en, this message translates to:
+  /// **'Mother sleep hours'**
+  String get motherSleepHoursChart;
 }
 
 class _AppLocalizationsDelegate

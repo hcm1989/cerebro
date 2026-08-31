@@ -470,7 +470,7 @@
   "emptyMilestones": "No milestones yet.",
   "emptyCare": "No vaccines or appointments.",
   "emptyGrowth": "No growth measurements yet.",
-  "emptyMother": "No meals or water logged today.",
+  "emptyMother": "No meals, water, walks, or sleep logged today.",
   "latestMilestone": "Latest milestone",
   "nextCare": "Next care",
   "suggestedMilestoneSmile": "First smile",
@@ -510,5 +510,75 @@
   "dayTotals": "Totals",
   "dayAverages": "Averages",
   "averageFeedingDuration": "Average feeding duration",
-  "averageFeedingQuantity": "Average feeding amount"
+  "averageFeedingQuantity": "Average feeding amount",
+  "walk": "Walk",
+  "startWalk": "Start walk",
+  "continueWalk": "Continue walk",
+  "logWalk": "Log walk",
+  "pause": "Pause",
+  "resume": "Resume",
+  "finish": "Finish",
+  "discard": "Discard",
+  "distanceKm": "Distance (km)",
+  "hintKm": "km",
+  "kilometers": "{km} km",
+  "@kilometers": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "walkSourceGps": "GPS",
+  "walkSourceManual": "Manual",
+  "trackingActive": "Recording",
+  "trackingPaused": "Paused",
+  "locationPermissionDenied": "Location access is needed to measure the walk. You can allow it in Settings, or log the distance by hand.",
+  "locationDisabled": "Turn on location services to measure the walk, or log the distance by hand.",
+  "enterManually": "Log by hand",
+  "confirmSaveWalk": "Save this walk?",
+  "walkRecovered": "A previous walk was restored. Resume or finish it.",
+  "walkDraftLost": "The previous walk could not be restored.",
+  "errorDistanceKm": "Enter a distance in km",
+  "todayWalkKm": "{km} km walked today",
+  "@todayWalkKm": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "motherSleep": "Mother sleep",
+  "sleepingNow": "Sleeping",
+  "wakeUp": "Wake up",
+  "logMotherSleep": "Log sleep",
+  "qualityBad": "Poor",
+  "qualityOk": "OK",
+  "qualityGood": "Good",
+  "lastNightSleep": "Last night · {duration}",
+  "@lastNightSleep": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "todayMotherSleep": "Today · {duration}",
+  "@todayMotherSleep": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "typicalBedtime": "Usually falls asleep around {time}",
+  "@typicalBedtime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "averageMotherSleepDuration": "Average mother sleep duration",
+  "motherSleepHoursChart": "Mother sleep hours"
 }

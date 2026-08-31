@@ -9,3 +9,14 @@ String formatHoursMinutes(Duration duration) {
   }
   return '$sign${hours}h ${minutes}m';
 }
+
+String formatClockDuration(Duration duration) {
+  final abs = duration.abs();
+  final hours = abs.inHours;
+  final minutes = abs.inMinutes.remainder(60).toString().padLeft(2, '0');
+  final seconds = abs.inSeconds.remainder(60).toString().padLeft(2, '0');
+  if (hours > 0) {
+    return '$hours:$minutes:$seconds';
+  }
+  return '$minutes:$seconds';
+}

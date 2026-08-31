@@ -1,4 +1,5 @@
 import '../models/feeding.dart';
+import '../models/mother_sleep.dart';
 import '../models/period_stats.dart';
 import '../models/sleep_session.dart';
 import '../models/weight_entry.dart';
@@ -90,6 +91,29 @@ class StatsCalculator {
     ];
   }
 
+  static Duration averageMotherSleepDuration(List<MotherSleep> sessions) {
+    if (sessions.isEmpty) return Duration.zero;
+    var totalMicros = 0;
+    for (final session in sessions) {
+      totalMicros += session.duration.inMicroseconds;
+    }
+    return Duration(microseconds: totalMicros ~/ sessions.length);
+  }
+
+  static List<DailyMetric> motherSleepHoursByDay(
+    List<MotherSleep> sessions, {
+    int days = 14,
+    DateTime? now,
+  }) {
+    return [
+      for (final day in _lastLocalDays(days: days, now: now))
+        DailyMetric(
+          day: day,
+          value: _motherSleepSecondsStartingOn(sessions, day) / 3600,
+        ),
+    ];
+  }
+
   static List<DailyMetric> feedingCountByDay(
     List<Feeding> feedings, {
     int days = 14,
@@ -146,6 +170,19 @@ class StatsCalculator {
     var seconds = 0;
     for (final session in sessions) {
       if (isSameLocalDay(session.start, day)) {
+        seconds += session.duration.inSeconds;
+      }
+    }
+    return seconds;
+  }
+
+  static int _motherSleepSecondsStartingOn(
+    List<MotherSleep> sessions,
+    DateTime day,
+  ) {
+    var seconds = 0;
+    for (final session in sessions) {
+      if (isSameLocalDay(session.startAt, day)) {
         seconds += session.duration.inSeconds;
       }
     }

@@ -2,6 +2,8 @@ import '../utils/date_utils.dart';
 import 'diaper.dart';
 import 'feeding.dart';
 import 'medication.dart';
+import 'mother_sleep.dart';
+import 'mother_walk.dart';
 import 'sleep_session.dart';
 import 'symptom.dart';
 import 'water_entry.dart';
@@ -76,6 +78,24 @@ final class MedicationTimelineEntry extends TimelineEntry {
   DateTime get at => medication.at;
 }
 
+final class MotherWalkTimelineEntry extends TimelineEntry {
+  const MotherWalkTimelineEntry(this.walk);
+
+  final MotherWalk walk;
+
+  @override
+  DateTime get at => walk.startedAt;
+}
+
+final class MotherSleepTimelineEntry extends TimelineEntry {
+  const MotherSleepTimelineEntry(this.session);
+
+  final MotherSleep session;
+
+  @override
+  DateTime get at => session.startAt;
+}
+
 /// Merges logged events for [day] (local calendar), newest first.
 List<TimelineEntry> timelineForLocalDay(
   DateTime day, {
@@ -86,6 +106,8 @@ List<TimelineEntry> timelineForLocalDay(
   Iterable<WaterEntry> waters = const [],
   Iterable<Symptom> symptoms = const [],
   Iterable<Medication> medications = const [],
+  Iterable<MotherWalk> walks = const [],
+  Iterable<MotherSleep> motherSleeps = const [],
 }) {
   final entries = <TimelineEntry>[
     for (final feeding in feedings)
@@ -103,6 +125,11 @@ List<TimelineEntry> timelineForLocalDay(
     for (final medication in medications)
       if (isInLocalDayRange(medication.at, day))
         MedicationTimelineEntry(medication),
+    for (final walk in walks)
+      if (isInLocalDayRange(walk.startedAt, day)) MotherWalkTimelineEntry(walk),
+    for (final session in motherSleeps)
+      if (isInLocalDayRange(session.startAt, day))
+        MotherSleepTimelineEntry(session),
   ];
   entries.sort((a, b) => b.at.compareTo(a.at));
   return entries;

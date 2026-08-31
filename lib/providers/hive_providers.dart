@@ -9,6 +9,8 @@ import '../models/height_entry.dart';
 import '../models/medication.dart';
 import '../models/milestone.dart';
 import '../models/mother_meal.dart';
+import '../models/mother_sleep.dart';
+import '../models/mother_walk.dart';
 import '../models/mother_water.dart';
 import '../models/note.dart';
 import '../models/sleep_session.dart';
@@ -59,3 +61,9 @@ final motherMealBoxProvider =
 
 final motherWaterBoxProvider =
     Provider<Box<MotherWater>>((ref) => HiveBoxes.motherWaters);
+
+final motherWalkBoxProvider =
+    Provider<Box<MotherWalk>>((ref) => HiveBoxes.motherWalks);
+
+final motherSleepBoxProvider =
+    Provider<Box<MotherSleep>>((ref) => HiveBoxes.motherSleeps);

@@ -27,6 +27,9 @@ class PeriodStats {
     this.babyGainGPerDay,
     this.babyGainGPerWeek,
     this.motherDeltaKg,
+    this.motherSleepTotal = Duration.zero,
+    this.avgMotherSleepDuration = Duration.zero,
+    this.motherSleepHoursByDay = const [],
   });
 
   final StatsPeriod period;
@@ -45,4 +48,7 @@ class PeriodStats {
   final double? motherDeltaKg;
   final List<DailyMetric> sleepHoursByDay;
   final List<DailyMetric> feedingCountByDay;
+  final Duration motherSleepTotal;
+  final Duration avgMotherSleepDuration;
+  final List<DailyMetric> motherSleepHoursByDay;
 }

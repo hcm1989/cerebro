@@ -839,7 +839,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get emptyGrowth => 'Ainda não há medidas de crescimento.';
 
   @override
-  String get emptyMother => 'Sem refeições nem água hoje.';
+  String get emptyMother => 'Sem refeições, água, caminhadas nem sono hoje.';
 
   @override
   String get latestMilestone => 'Último marco';
@@ -913,6 +913,125 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get averageFeedingQuantity => 'Quantidade média da alimentação';
+
+  @override
+  String get walk => 'Caminhada';
+
+  @override
+  String get startWalk => 'Iniciar caminhada';
+
+  @override
+  String get continueWalk => 'Continuar caminhada';
+
+  @override
+  String get logWalk => 'Registar caminhada';
+
+  @override
+  String get pause => 'Pausar';
+
+  @override
+  String get resume => 'Retomar';
+
+  @override
+  String get finish => 'Terminar';
+
+  @override
+  String get discard => 'Descartar';
+
+  @override
+  String get distanceKm => 'Distância (km)';
+
+  @override
+  String get hintKm => 'km';
+
+  @override
+  String kilometers(String km) {
+    return '$km km';
+  }
+
+  @override
+  String get walkSourceGps => 'GPS';
+
+  @override
+  String get walkSourceManual => 'Manual';
+
+  @override
+  String get trackingActive => 'A gravar';
+
+  @override
+  String get trackingPaused => 'Em pausa';
+
+  @override
+  String get locationPermissionDenied =>
+      'É preciso acesso à localização para medir a caminhada. Pode autorizar nas definições, ou registar a distância à mão.';
+
+  @override
+  String get locationDisabled =>
+      'Ligue a localização para medir a caminhada, ou registe a distância à mão.';
+
+  @override
+  String get enterManually => 'Registar à mão';
+
+  @override
+  String get confirmSaveWalk => 'Guardar esta caminhada?';
+
+  @override
+  String get walkRecovered =>
+      'Recuperámos a caminhada anterior. Retome ou termine-a.';
+
+  @override
+  String get walkDraftLost =>
+      'Não foi possível recuperar a caminhada anterior.';
+
+  @override
+  String get errorDistanceKm => 'Introduza uma distância em km';
+
+  @override
+  String todayWalkKm(String km) {
+    return '$km km caminhados hoje';
+  }
+
+  @override
+  String get motherSleep => 'Sono da mãe';
+
+  @override
+  String get sleepingNow => 'A dormir';
+
+  @override
+  String get wakeUp => 'Acordar';
+
+  @override
+  String get logMotherSleep => 'Registar sono';
+
+  @override
+  String get qualityBad => 'Má';
+
+  @override
+  String get qualityOk => 'Razoável';
+
+  @override
+  String get qualityGood => 'Boa';
+
+  @override
+  String lastNightSleep(String duration) {
+    return 'Noite passada · $duration';
+  }
+
+  @override
+  String todayMotherSleep(String duration) {
+    return 'Hoje · $duration';
+  }
+
+  @override
+  String typicalBedtime(String time) {
+    return 'A mãe costuma deitar-se por volta das $time';
+  }
+
+  @override
+  String get averageMotherSleepDuration => 'Duração média do sono da mãe';
+
+  @override
+  String get motherSleepHoursChart => 'Horas de sono da mãe';
 }
 
 /// The translations for Portuguese, as used in Portugal (`pt_PT`).
@@ -1749,7 +1868,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get emptyGrowth => 'Ainda não há medidas de crescimento.';
 
   @override
-  String get emptyMother => 'Sem refeições nem água hoje.';
+  String get emptyMother => 'Sem refeições, água, caminhadas nem sono hoje.';
 
   @override
   String get latestMilestone => 'Último marco';
@@ -1823,4 +1942,123 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get averageFeedingQuantity => 'Quantidade média da alimentação';
+
+  @override
+  String get walk => 'Caminhada';
+
+  @override
+  String get startWalk => 'Iniciar caminhada';
+
+  @override
+  String get continueWalk => 'Continuar caminhada';
+
+  @override
+  String get logWalk => 'Registar caminhada';
+
+  @override
+  String get pause => 'Pausar';
+
+  @override
+  String get resume => 'Retomar';
+
+  @override
+  String get finish => 'Terminar';
+
+  @override
+  String get discard => 'Descartar';
+
+  @override
+  String get distanceKm => 'Distância (km)';
+
+  @override
+  String get hintKm => 'km';
+
+  @override
+  String kilometers(String km) {
+    return '$km km';
+  }
+
+  @override
+  String get walkSourceGps => 'GPS';
+
+  @override
+  String get walkSourceManual => 'Manual';
+
+  @override
+  String get trackingActive => 'A gravar';
+
+  @override
+  String get trackingPaused => 'Em pausa';
+
+  @override
+  String get locationPermissionDenied =>
+      'É preciso acesso à localização para medir a caminhada. Pode autorizar nas definições, ou registar a distância à mão.';
+
+  @override
+  String get locationDisabled =>
+      'Ligue a localização para medir a caminhada, ou registe a distância à mão.';
+
+  @override
+  String get enterManually => 'Registar à mão';
+
+  @override
+  String get confirmSaveWalk => 'Guardar esta caminhada?';
+
+  @override
+  String get walkRecovered =>
+      'Recuperámos a caminhada anterior. Retome ou termine-a.';
+
+  @override
+  String get walkDraftLost =>
+      'Não foi possível recuperar a caminhada anterior.';
+
+  @override
+  String get errorDistanceKm => 'Introduza uma distância em km';
+
+  @override
+  String todayWalkKm(String km) {
+    return '$km km caminhados hoje';
+  }
+
+  @override
+  String get motherSleep => 'Sono da mãe';
+
+  @override
+  String get sleepingNow => 'A dormir';
+
+  @override
+  String get wakeUp => 'Acordar';
+
+  @override
+  String get logMotherSleep => 'Registar sono';
+
+  @override
+  String get qualityBad => 'Má';
+
+  @override
+  String get qualityOk => 'Razoável';
+
+  @override
+  String get qualityGood => 'Boa';
+
+  @override
+  String lastNightSleep(String duration) {
+    return 'Noite passada · $duration';
+  }
+
+  @override
+  String todayMotherSleep(String duration) {
+    return 'Hoje · $duration';
+  }
+
+  @override
+  String typicalBedtime(String time) {
+    return 'A mãe costuma deitar-se por volta das $time';
+  }
+
+  @override
+  String get averageMotherSleepDuration => 'Duração média do sono da mãe';
+
+  @override
+  String get motherSleepHoursChart => 'Horas de sono da mãe';
 }

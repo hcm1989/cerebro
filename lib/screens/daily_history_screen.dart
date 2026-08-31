@@ -7,6 +7,8 @@ import '../l10n/app_localizations.dart';
 import '../models/diaper.dart';
 import '../models/feeding.dart';
 import '../models/medication.dart';
+import '../models/mother_sleep.dart';
+import '../models/mother_walk.dart';
 import '../models/note.dart';
 import '../models/sleep_session.dart';
 import '../models/symptom.dart';
@@ -16,6 +18,8 @@ import '../providers/daily_summary_provider.dart';
 import '../providers/diaper_provider.dart';
 import '../providers/feeding_provider.dart';
 import '../providers/medication_provider.dart';
+import '../providers/mother_sleep_provider.dart';
+import '../providers/mother_walk_provider.dart';
 import '../providers/note_provider.dart';
 import '../providers/sleep_provider.dart';
 import '../providers/symptom_provider.dart';
@@ -73,6 +77,8 @@ class DailyHistoryScreen extends ConsumerWidget {
       waters: ref.watch(waterListProvider),
       symptoms: ref.watch(symptomListProvider),
       medications: ref.watch(medicationListProvider),
+      walks: ref.watch(motherWalkListProvider),
+      motherSleeps: ref.watch(motherSleepListProvider),
     );
     final notes = [
       for (final note in ref.watch(noteListProvider))
@@ -306,6 +312,9 @@ String _editPathFor(TimelineEntry entry) {
     SymptomTimelineEntry(:final symptom) => '/symptom?id=${symptom.id}',
     MedicationTimelineEntry(:final medication) =>
       '/medication?id=${medication.id}',
+    MotherWalkTimelineEntry(:final walk) => '/mother-walk?id=${walk.id}',
+    MotherSleepTimelineEntry(:final session) =>
+      '/mother-sleep?id=${session.id}',
   };
 }
 
@@ -347,6 +356,17 @@ _TileVisual _visualFor(AppLocalizations l10n, TimelineEntry entry) {
       label: l10n.medication,
       value: _medicationValue(l10n, medication),
       color: const Color(0xFF7E57C2),
+    ),
+    MotherWalkTimelineEntry(:final walk) => _TileVisual(
+      icon: Icons.directions_walk,
+      label: l10n.walk,
+      value: _walkValue(l10n, walk),
+    ),
+    MotherSleepTimelineEntry(:final session) => _TileVisual(
+      icon: Icons.nightlight,
+      label: l10n.motherSleep,
+      value: _motherSleepValue(l10n, session),
+      color: const Color(0xFF9575CD),
     ),
   };
 }
@@ -400,6 +420,22 @@ String _medicationValue(AppLocalizations l10n, Medication medication) {
     DoseUnit.drops => l10n.unitDrops,
   };
   return '${medication.name} · ${_decimalText(medication.dose)} $unit';
+}
+
+String _motherSleepValue(AppLocalizations l10n, MotherSleep session) {
+  final duration = formatHoursMinutes(session.duration);
+  if (session.isInProgress) {
+    return l10n.inProgressDuration(duration);
+  }
+  return duration;
+}
+
+String _walkValue(AppLocalizations l10n, MotherWalk walk) {
+  final source = walk.source == WalkSource.gps
+      ? l10n.walkSourceGps
+      : l10n.walkSourceManual;
+  final km = walk.distanceKm.toStringAsFixed(2);
+  return '${l10n.kilometers(km)} · ${formatHoursMinutes(walk.duration)} · $source';
 }
 
 String _decimalText(double value) {

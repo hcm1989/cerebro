@@ -6,8 +6,10 @@ import 'package:go_router/go_router.dart';
 
 import '../l10n/app_localizations.dart';
 import '../providers/appointment_provider.dart';
+import '../providers/clock_provider.dart';
 import '../providers/daily_summary_provider.dart';
 import '../providers/feeding_provider.dart';
+import '../providers/mother_sleep_provider.dart';
 import '../providers/medication_provider.dart';
 import '../providers/reminder_provider.dart';
 import '../providers/reminder_settings_provider.dart';
@@ -17,6 +19,7 @@ import '../providers/weight_provider.dart';
 import '../widgets/baby_age_card.dart';
 import '../widgets/daily_summary_card.dart';
 import '../widgets/language_button.dart';
+import '../utils/duration_format.dart';
 import '../widgets/large_action_button.dart';
 import '../widgets/latest_milestone_card.dart';
 import '../widgets/next_care_card.dart';
@@ -130,6 +133,7 @@ class HomeScreen extends ConsumerWidget {
           const BabyAgeCard(),
           const SizedBox(height: 16),
           DailySummaryCard(summary: summary),
+          const _MotherSleepHomeBanner(),
           const SizedBox(height: 16),
           const PredictionCard(),
           const LatestMilestoneCard(),
@@ -255,6 +259,45 @@ class HomeScreen extends ConsumerWidget {
             onPressed: () => context.go('/stats'),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _MotherSleepHomeBanner extends ConsumerWidget {
+  const _MotherSleepHomeBanner();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(appClockProvider);
+    final session = inProgressMotherSleep(ref.watch(motherSleepListProvider));
+    if (session == null) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context);
+    final night = ref.watch(themeSettingsProvider).nightMode;
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Card(
+        color: night
+            ? const Color(0xFF2A1B3D)
+            : const Color(0xFF9575CD).withValues(alpha: 0.18),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: night ? 64 : 0),
+          child: ListTile(
+            contentPadding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+            leading: const Icon(Icons.nightlight, color: Color(0xFF9575CD)),
+            title: Text(l10n.sleepingNow),
+            subtitle: Text(
+              '${l10n.motherSleep} · ${formatHoursMinutes(session.duration)}',
+            ),
+            trailing: TextButton(
+              onPressed: () {
+                ref.read(motherSleepListProvider.notifier).wake(session);
+              },
+              child: Text(l10n.wakeUp),
+            ),
+            onTap: () => context.push('/mother'),
+          ),
+        ),
       ),
     );
   }

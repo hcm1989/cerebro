@@ -6,10 +6,12 @@ import 'package:intl/intl.dart';
 import '../l10n/app_localizations.dart';
 import '../models/diaper.dart';
 import '../models/feeding.dart';
+import '../models/mother_sleep.dart';
 import '../models/sleep_session.dart';
 import '../models/water_entry.dart';
 import '../providers/diaper_provider.dart';
 import '../providers/feeding_provider.dart';
+import '../providers/mother_sleep_provider.dart';
 import '../providers/sleep_provider.dart';
 import '../providers/theme_settings_provider.dart';
 import '../providers/water_provider.dart';
@@ -62,6 +64,12 @@ class DayEntriesSheet extends ConsumerWidget {
       diapers: ref.watch(diaperListProvider),
       waters: ref.watch(waterListProvider),
     );
+    final motherSleeps = motherSleepsOnLocalDay(
+      ref.watch(motherSleepListProvider),
+      day,
+    );
+    final motherSleepTotal = motherSleepTotalOnLocalDay(motherSleeps, day);
+    final motherAvg = averageMotherSleepDuration(motherSleeps);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -84,6 +92,10 @@ class DayEntriesSheet extends ConsumerWidget {
                 label: l10n.sleep,
                 value: formatHoursMinutes(snapshot.sleepTotal),
               ),
+              _Metric(
+                label: l10n.motherSleep,
+                value: formatHoursMinutes(motherSleepTotal),
+              ),
               _Metric(label: l10n.diapers, value: '${snapshot.diaperCount}'),
               _Metric(
                 label: l10n.water,
@@ -95,6 +107,10 @@ class DayEntriesSheet extends ConsumerWidget {
               _Metric(
                 label: l10n.averageSleepDuration,
                 value: _durationOrDash(l10n, snapshot.avgSleepDuration),
+              ),
+              _Metric(
+                label: l10n.averageMotherSleepDuration,
+                value: _durationOrDash(l10n, motherAvg),
               ),
               _Metric(
                 label: l10n.averageFeedingInterval,
@@ -110,7 +126,7 @@ class DayEntriesSheet extends ConsumerWidget {
                     ? l10n.emDash
                     : l10n.milliliters(snapshot.avgFeedingQuantityMl!),
               ),
-              if (snapshot.isEmpty) ...[
+              if (snapshot.isEmpty && motherSleeps.isEmpty) ...[
                 const SizedBox(height: 24),
                 SizedBox(
                   height: 180,
@@ -121,6 +137,20 @@ class DayEntriesSheet extends ConsumerWidget {
                 ),
               ] else ...[
                 const SizedBox(height: 12),
+                if (motherSleeps.isNotEmpty)
+                  _Section(
+                    title: l10n.motherSleep,
+                    initiallyExpanded: false,
+                    children: [
+                      for (final session in motherSleeps)
+                        _MotherSleepTile(
+                          session: session,
+                          minTileHeight: minTileHeight,
+                          onOpen: () =>
+                              context.push('/mother-sleep?id=${session.id}'),
+                        ),
+                    ],
+                  ),
                 if (snapshot.sleeps.isNotEmpty)
                   _Section(
                     title: l10n.sleep,
@@ -232,6 +262,48 @@ class _Section extends StatelessWidget {
         tilePadding: EdgeInsets.zero,
         title: Text(title, style: Theme.of(context).textTheme.titleMedium),
         children: children,
+      ),
+    );
+  }
+}
+
+class _MotherSleepTile extends StatelessWidget {
+  const _MotherSleepTile({
+    required this.session,
+    required this.minTileHeight,
+    required this.onOpen,
+  });
+
+  final MotherSleep session;
+  final double minTileHeight;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toString();
+    final hm = DateFormat.Hm(locale);
+    final start = hm.format(session.startAt.toLocal());
+    final end = session.endAt == null
+        ? '…'
+        : hm.format(session.effectiveEnd.toLocal());
+    final duration = formatHoursMinutes(session.duration);
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      minTileHeight: minTileHeight,
+      onTap: onOpen,
+      leading: const Icon(Icons.nightlight, color: Color(0xFF9575CD)),
+      title: Text(l10n.sleepTimeRange(start, end)),
+      subtitle: Text(
+        session.isInProgress ? l10n.inProgressDuration(duration) : duration,
+      ),
+      trailing: IconButton(
+        tooltip: l10n.edit,
+        style: IconButton.styleFrom(
+          minimumSize: Size(minTileHeight, minTileHeight),
+        ),
+        icon: const Icon(Icons.edit),
+        onPressed: onOpen,
       ),
     );
   }

@@ -8,6 +8,8 @@ import '../models/height_entry.dart';
 import '../models/medication.dart';
 import '../models/milestone.dart';
 import '../models/mother_meal.dart';
+import '../models/mother_sleep.dart';
+import '../models/mother_walk.dart';
 import '../models/mother_water.dart';
 import '../models/note.dart';
 import '../models/sleep_session.dart';
@@ -62,4 +64,10 @@ class HiveBoxes {
 
   static Box<MotherWater> get motherWaters =>
       Hive.box<MotherWater>(HiveService.motherWatersBox);
+
+  static Box<MotherWalk> get motherWalks =>
+      Hive.box<MotherWalk>(HiveService.motherWalksBox);
+
+  static Box<MotherSleep> get motherSleeps =>
+      Hive.box<MotherSleep>(HiveService.motherSleepsBox);
 }

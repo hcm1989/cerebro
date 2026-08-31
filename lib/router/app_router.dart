@@ -17,6 +17,9 @@ import '../screens/milestone_form_screen.dart';
 import '../screens/milestone_list_screen.dart';
 import '../screens/mother_meal_form_screen.dart';
 import '../screens/mother_screen.dart';
+import '../screens/mother_sleep_form_screen.dart';
+import '../screens/mother_walk_form_screen.dart';
+import '../screens/mother_walk_track_screen.dart';
 import '../screens/mother_water_form_screen.dart';
 import '../screens/note_form_screen.dart';
 import '../screens/notes_list_screen.dart';
@@ -194,6 +197,25 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: rootKey,
         path: '/mother-water',
         builder: (context, state) => MotherWaterFormScreen(
+          entryId: state.uri.queryParameters['id'],
+        ),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootKey,
+        path: '/mother-walk',
+        builder: (context, state) => MotherWalkFormScreen(
+          entryId: state.uri.queryParameters['id'],
+        ),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootKey,
+        path: '/mother-walk-track',
+        builder: (context, state) => const MotherWalkTrackScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootKey,
+        path: '/mother-sleep',
+        builder: (context, state) => MotherSleepFormScreen(
           entryId: state.uri.queryParameters['id'],
         ),
       ),

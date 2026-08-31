@@ -33,5 +33,7 @@
 	<string>MainMenu</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>O Cerebro usa a sua localização para gravar o percurso da caminhada. Os dados ficam só neste dispositivo.</string>
 </dict>
 </plist>

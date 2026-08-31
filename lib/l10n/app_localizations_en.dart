@@ -836,7 +836,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emptyGrowth => 'No growth measurements yet.';
 
   @override
-  String get emptyMother => 'No meals or water logged today.';
+  String get emptyMother => 'No meals, water, walks, or sleep logged today.';
 
   @override
   String get latestMilestone => 'Latest milestone';
@@ -910,4 +910,122 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get averageFeedingQuantity => 'Average feeding amount';
+
+  @override
+  String get walk => 'Walk';
+
+  @override
+  String get startWalk => 'Start walk';
+
+  @override
+  String get continueWalk => 'Continue walk';
+
+  @override
+  String get logWalk => 'Log walk';
+
+  @override
+  String get pause => 'Pause';
+
+  @override
+  String get resume => 'Resume';
+
+  @override
+  String get finish => 'Finish';
+
+  @override
+  String get discard => 'Discard';
+
+  @override
+  String get distanceKm => 'Distance (km)';
+
+  @override
+  String get hintKm => 'km';
+
+  @override
+  String kilometers(String km) {
+    return '$km km';
+  }
+
+  @override
+  String get walkSourceGps => 'GPS';
+
+  @override
+  String get walkSourceManual => 'Manual';
+
+  @override
+  String get trackingActive => 'Recording';
+
+  @override
+  String get trackingPaused => 'Paused';
+
+  @override
+  String get locationPermissionDenied =>
+      'Location access is needed to measure the walk. You can allow it in Settings, or log the distance by hand.';
+
+  @override
+  String get locationDisabled =>
+      'Turn on location services to measure the walk, or log the distance by hand.';
+
+  @override
+  String get enterManually => 'Log by hand';
+
+  @override
+  String get confirmSaveWalk => 'Save this walk?';
+
+  @override
+  String get walkRecovered =>
+      'A previous walk was restored. Resume or finish it.';
+
+  @override
+  String get walkDraftLost => 'The previous walk could not be restored.';
+
+  @override
+  String get errorDistanceKm => 'Enter a distance in km';
+
+  @override
+  String todayWalkKm(String km) {
+    return '$km km walked today';
+  }
+
+  @override
+  String get motherSleep => 'Mother sleep';
+
+  @override
+  String get sleepingNow => 'Sleeping';
+
+  @override
+  String get wakeUp => 'Wake up';
+
+  @override
+  String get logMotherSleep => 'Log sleep';
+
+  @override
+  String get qualityBad => 'Poor';
+
+  @override
+  String get qualityOk => 'OK';
+
+  @override
+  String get qualityGood => 'Good';
+
+  @override
+  String lastNightSleep(String duration) {
+    return 'Last night · $duration';
+  }
+
+  @override
+  String todayMotherSleep(String duration) {
+    return 'Today · $duration';
+  }
+
+  @override
+  String typicalBedtime(String time) {
+    return 'Usually falls asleep around $time';
+  }
+
+  @override
+  String get averageMotherSleepDuration => 'Average mother sleep duration';
+
+  @override
+  String get motherSleepHoursChart => 'Mother sleep hours';
 }
