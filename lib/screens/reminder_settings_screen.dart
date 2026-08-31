@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../l10n/app_localizations.dart';
+import '../providers/auth_provider.dart';
 import '../providers/baby_profile_provider.dart';
 import '../providers/reminder_provider.dart';
 import '../providers/reminder_settings_provider.dart';
@@ -36,6 +37,29 @@ class ReminderSettingsScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            minTileHeight: tapSize,
+            leading: const Icon(Icons.person),
+            title: Text(l10n.account, style: const TextStyle(fontSize: 18)),
+            subtitle: Text(
+              ref.watch(authSessionProvider)?.email ?? l10n.accountLocalHint,
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () {
+              final signedIn = ref.read(authSessionProvider) != null;
+              context.push(signedIn ? '/account' : '/welcome');
+            },
+          ),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            minTileHeight: tapSize,
+            leading: const Icon(Icons.group),
+            title: Text(l10n.family, style: const TextStyle(fontSize: 18)),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/family'),
+          ),
+          const SizedBox(height: 8),
           ListTile(
             contentPadding: EdgeInsets.zero,
             minTileHeight: tapSize,

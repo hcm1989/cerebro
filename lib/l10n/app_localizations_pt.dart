@@ -1032,6 +1032,123 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get motherSleepHoursChart => 'Horas de sono da mãe';
+
+  @override
+  String get signIn => 'Entrar';
+
+  @override
+  String get signUp => 'Criar conta';
+
+  @override
+  String get signOut => 'Sair';
+
+  @override
+  String get welcomeTitle => 'Bem-vindo ao Cerebro';
+
+  @override
+  String get welcomeSubtitle =>
+      'Registe alimentação, sono e mais. Entre para partilhar com a família, ou continue só neste dispositivo.';
+
+  @override
+  String get continueLocal => 'Continuar sem conta';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get password => 'Palavra-passe';
+
+  @override
+  String get createAccount => 'Criar conta';
+
+  @override
+  String get alreadyHaveAccount => 'Já tem conta?';
+
+  @override
+  String get family => 'Família';
+
+  @override
+  String get createFamily => 'Criar família';
+
+  @override
+  String get joinFamily => 'Juntar-se à família';
+
+  @override
+  String get inviteCode => 'Código de convite';
+
+  @override
+  String get copyCode => 'Copiar código';
+
+  @override
+  String get members => 'Membros';
+
+  @override
+  String get owner => 'Dono';
+
+  @override
+  String get removeMember => 'Remover membro';
+
+  @override
+  String get youLabel => 'Tu';
+
+  @override
+  String get syncSynced => 'Sincronizado';
+
+  @override
+  String get syncSyncing => 'A sincronizar...';
+
+  @override
+  String get syncOffline => 'Sem rede (local)';
+
+  @override
+  String get account => 'Conta';
+
+  @override
+  String get displayName => 'Nome a mostrar';
+
+  @override
+  String get errorAuth =>
+      'Não foi possível entrar. Verifique o email e a palavra-passe.';
+
+  @override
+  String get errorInvite => 'Código de convite inválido';
+
+  @override
+  String get familyHint =>
+      'Crie uma família ou entre com um código de convite para sincronizar com outros cuidadores.';
+
+  @override
+  String get familyMember => 'Membro';
+
+  @override
+  String get errorNotConfigured =>
+      'Supabase não está configurado. Continue só neste dispositivo.';
+
+  @override
+  String get errorFamilySignIn =>
+      'Entre para criar ou juntar-se a uma família.';
+
+  @override
+  String get errorFamilyPermission => 'Só o dono pode remover membros.';
+
+  @override
+  String get errorAlreadyInFamily => 'Já tem uma família.';
+
+  @override
+  String get errorFamilyUpdate => 'Não foi possível atualizar a família.';
+
+  @override
+  String get errorSignOut => 'Não foi possível sair.';
+
+  @override
+  String get codeCopied => 'Código copiado.';
+
+  @override
+  String get accountLocalHint =>
+      'A usar só neste dispositivo. Entre para partilhar com a família.';
+
+  @override
+  String get familyAskOwner => 'Peça o código de convite ao dono da família.';
 }
 
 /// The translations for Portuguese, as used in Portugal (`pt_PT`).
@@ -2061,4 +2178,121 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get motherSleepHoursChart => 'Horas de sono da mãe';
+
+  @override
+  String get signIn => 'Entrar';
+
+  @override
+  String get signUp => 'Criar conta';
+
+  @override
+  String get signOut => 'Sair';
+
+  @override
+  String get welcomeTitle => 'Bem-vindo ao Cerebro';
+
+  @override
+  String get welcomeSubtitle =>
+      'Registe alimentação, sono e mais. Entre para partilhar com a família, ou continue só neste dispositivo.';
+
+  @override
+  String get continueLocal => 'Continuar sem conta';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get password => 'Palavra-passe';
+
+  @override
+  String get createAccount => 'Criar conta';
+
+  @override
+  String get alreadyHaveAccount => 'Já tem conta?';
+
+  @override
+  String get family => 'Família';
+
+  @override
+  String get createFamily => 'Criar família';
+
+  @override
+  String get joinFamily => 'Juntar-se à família';
+
+  @override
+  String get inviteCode => 'Código de convite';
+
+  @override
+  String get copyCode => 'Copiar código';
+
+  @override
+  String get members => 'Membros';
+
+  @override
+  String get owner => 'Dono';
+
+  @override
+  String get removeMember => 'Remover membro';
+
+  @override
+  String get youLabel => 'Tu';
+
+  @override
+  String get syncSynced => 'Sincronizado';
+
+  @override
+  String get syncSyncing => 'A sincronizar...';
+
+  @override
+  String get syncOffline => 'Sem rede (local)';
+
+  @override
+  String get account => 'Conta';
+
+  @override
+  String get displayName => 'Nome a mostrar';
+
+  @override
+  String get errorAuth =>
+      'Não foi possível entrar. Verifique o email e a palavra-passe.';
+
+  @override
+  String get errorInvite => 'Código de convite inválido';
+
+  @override
+  String get familyHint =>
+      'Crie uma família ou entre com um código de convite para sincronizar com outros cuidadores.';
+
+  @override
+  String get familyMember => 'Membro';
+
+  @override
+  String get errorNotConfigured =>
+      'Supabase não está configurado. Continue só neste dispositivo.';
+
+  @override
+  String get errorFamilySignIn =>
+      'Entre para criar ou juntar-se a uma família.';
+
+  @override
+  String get errorFamilyPermission => 'Só o dono pode remover membros.';
+
+  @override
+  String get errorAlreadyInFamily => 'Já tem uma família.';
+
+  @override
+  String get errorFamilyUpdate => 'Não foi possível atualizar a família.';
+
+  @override
+  String get errorSignOut => 'Não foi possível sair.';
+
+  @override
+  String get codeCopied => 'Código copiado.';
+
+  @override
+  String get accountLocalHint =>
+      'A usar só neste dispositivo. Entre para partilhar com a família.';
+
+  @override
+  String get familyAskOwner => 'Peça o código de convite ao dono da família.';
 }

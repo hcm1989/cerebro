@@ -14,6 +14,7 @@ import '../providers/medication_provider.dart';
 import '../providers/reminder_provider.dart';
 import '../providers/reminder_settings_provider.dart';
 import '../providers/theme_settings_provider.dart';
+import '../providers/auth_provider.dart';
 import '../providers/vaccine_provider.dart';
 import '../providers/weight_provider.dart';
 import '../widgets/baby_age_card.dart';
@@ -25,6 +26,7 @@ import '../widgets/latest_milestone_card.dart';
 import '../widgets/next_care_card.dart';
 import '../widgets/prediction_card.dart';
 import '../widgets/reminder_banner.dart';
+import '../widgets/sync_status_chip.dart';
 
 /// One-shot + change listener; Home stays mounted in the shell indexed stack.
 final _homeNotificationSyncProvider = Provider<void>((ref) {
@@ -130,6 +132,11 @@ class HomeScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
+          const Align(
+            alignment: Alignment.centerLeft,
+            child: SyncStatusChip(),
+          ),
+          const SizedBox(height: 8),
           const BabyAgeCard(),
           const SizedBox(height: 16),
           DailySummaryCard(summary: summary),
@@ -208,6 +215,23 @@ class HomeScreen extends ConsumerWidget {
             nightFilled: false,
             label: l10n.health,
             onPressed: () => context.push('/health'),
+          ),
+          const SizedBox(height: 10),
+          _SecondaryHomeButton(
+            height: secondaryHeight,
+            nightFilled: false,
+            label: l10n.account,
+            onPressed: () {
+              final signedIn = ref.read(authSessionProvider) != null;
+              context.push(signedIn ? '/account' : '/welcome');
+            },
+          ),
+          const SizedBox(height: 10),
+          _SecondaryHomeButton(
+            height: secondaryHeight,
+            nightFilled: false,
+            label: l10n.family,
+            onPressed: () => context.push('/family'),
           ),
           const SizedBox(height: 10),
           _SecondaryHomeButton(

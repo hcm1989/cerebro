@@ -3,6 +3,9 @@ import 'package:hive/hive.dart';
 import 'package:uuid/uuid.dart';
 
 import '../models/appointment.dart';
+import '../services/attribution.dart';
+import '../services/remote_mappers.dart';
+import 'auth_provider.dart';
 import 'hive_providers.dart';
 
 const _uuid = Uuid();
@@ -26,6 +29,11 @@ class AppointmentListNotifier extends Notifier<List<Appointment>> {
         ? appointment
         : appointment.copyWith(id: id);
     _box.put(id, value);
+    Attribution.touch(
+      id,
+      SyncCollections.appointment,
+      user: ref.read(authSessionProvider),
+    );
   }
 
   void update(Appointment appointment) {
@@ -33,10 +41,12 @@ class AppointmentListNotifier extends Notifier<List<Appointment>> {
       return;
     }
     _box.put(appointment.id, appointment);
+    Attribution.touch(appointment.id, SyncCollections.appointment);
   }
 
   void remove(String id) {
     _box.delete(id);
+    Attribution.markDeleted(id, SyncCollections.appointment);
   }
 
   List<Appointment> _sorted(Iterable<Appointment> values) {

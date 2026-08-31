@@ -1934,6 +1934,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mother sleep hours'**
   String get motherSleepHoursChart;
+
+  /// No description provided for @signIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signIn;
+
+  /// No description provided for @signUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up'**
+  String get signUp;
+
+  /// No description provided for @signOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
+
+  /// No description provided for @welcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Cerebro'**
+  String get welcomeTitle;
+
+  /// No description provided for @welcomeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Track feeding, sleep, and more. Sign in to share with family, or continue on this device only.'**
+  String get welcomeSubtitle;
+
+  /// No description provided for @continueLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue without an account'**
+  String get continueLocal;
+
+  /// No description provided for @email.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get email;
+
+  /// No description provided for @password.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get password;
+
+  /// No description provided for @createAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get createAccount;
+
+  /// No description provided for @alreadyHaveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account?'**
+  String get alreadyHaveAccount;
+
+  /// No description provided for @family.
+  ///
+  /// In en, this message translates to:
+  /// **'Family'**
+  String get family;
+
+  /// No description provided for @createFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Create family'**
+  String get createFamily;
+
+  /// No description provided for @joinFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Join family'**
+  String get joinFamily;
+
+  /// No description provided for @inviteCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite code'**
+  String get inviteCode;
+
+  /// No description provided for @copyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get copyCode;
+
+  /// No description provided for @members.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get members;
+
+  /// No description provided for @owner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get owner;
+
+  /// No description provided for @removeMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove member'**
+  String get removeMember;
+
+  /// No description provided for @youLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get youLabel;
+
+  /// No description provided for @syncSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced'**
+  String get syncSynced;
+
+  /// No description provided for @syncSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing...'**
+  String get syncSyncing;
+
+  /// No description provided for @syncOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline (local)'**
+  String get syncOffline;
+
+  /// No description provided for @account.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get account;
+
+  /// No description provided for @displayName.
+  ///
+  /// In en, this message translates to:
+  /// **'Display name'**
+  String get displayName;
+
+  /// No description provided for @errorAuth.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not sign in. Check email and password.'**
+  String get errorAuth;
+
+  /// No description provided for @errorInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid invite code'**
+  String get errorInvite;
+
+  /// No description provided for @familyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a family or join with an invite code to sync with other caregivers.'**
+  String get familyHint;
+
+  /// No description provided for @familyMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Member'**
+  String get familyMember;
+
+  /// No description provided for @errorNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Supabase is not configured. Continue on this device only.'**
+  String get errorNotConfigured;
+
+  /// No description provided for @errorFamilySignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to create or join a family.'**
+  String get errorFamilySignIn;
+
+  /// No description provided for @errorFamilyPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the owner can remove members.'**
+  String get errorFamilyPermission;
+
+  /// No description provided for @errorAlreadyInFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in a family.'**
+  String get errorAlreadyInFamily;
+
+  /// No description provided for @errorFamilyUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update the family.'**
+  String get errorFamilyUpdate;
+
+  /// No description provided for @errorSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not sign out.'**
+  String get errorSignOut;
+
+  /// No description provided for @codeCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Code copied.'**
+  String get codeCopied;
+
+  /// No description provided for @accountLocalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Using this device only. Sign in to share with family.'**
+  String get accountLocalHint;
+
+  /// No description provided for @familyAskOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the family owner for the invite code.'**
+  String get familyAskOwner;
 }
 
 class _AppLocalizationsDelegate

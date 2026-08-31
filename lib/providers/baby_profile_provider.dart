@@ -2,9 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive/hive.dart';
 
 import '../models/baby_profile.dart';
+import '../services/attribution.dart';
 import '../services/hive_service.dart';
+import '../services/remote_mappers.dart';
 import '../utils/baby_age.dart';
 import '../utils/date_utils.dart';
+import 'auth_provider.dart';
 import 'clock_provider.dart';
 import 'hive_providers.dart';
 
@@ -22,6 +25,7 @@ class BabyProfileNotifier extends Notifier<BabyProfile?> {
   }
 
   void save(BabyProfile profile) {
+    final isNew = !_box.containsKey(HiveService.currentBabyProfileKey);
     final value = profile.copyWith(
       id: HiveService.currentBabyProfileKey,
       birthDate: startOfLocalDay(profile.birthDate.toLocal()),
@@ -31,11 +35,20 @@ class BabyProfileNotifier extends Notifier<BabyProfile?> {
     );
     _box.put(HiveService.currentBabyProfileKey, value);
     state = value;
+    Attribution.touch(
+      HiveService.currentBabyProfileKey,
+      SyncCollections.babyProfile,
+      user: isNew ? ref.read(authSessionProvider) : null,
+    );
   }
 
   void remove() {
     _box.delete(HiveService.currentBabyProfileKey);
     state = null;
+    Attribution.markDeleted(
+      HiveService.currentBabyProfileKey,
+      SyncCollections.babyProfile,
+    );
   }
 }
 

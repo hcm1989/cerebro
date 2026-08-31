@@ -1028,4 +1028,119 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get motherSleepHoursChart => 'Mother sleep hours';
+
+  @override
+  String get signIn => 'Sign in';
+
+  @override
+  String get signUp => 'Sign up';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get welcomeTitle => 'Welcome to Cerebro';
+
+  @override
+  String get welcomeSubtitle =>
+      'Track feeding, sleep, and more. Sign in to share with family, or continue on this device only.';
+
+  @override
+  String get continueLocal => 'Continue without an account';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get createAccount => 'Create account';
+
+  @override
+  String get alreadyHaveAccount => 'Already have an account?';
+
+  @override
+  String get family => 'Family';
+
+  @override
+  String get createFamily => 'Create family';
+
+  @override
+  String get joinFamily => 'Join family';
+
+  @override
+  String get inviteCode => 'Invite code';
+
+  @override
+  String get copyCode => 'Copy code';
+
+  @override
+  String get members => 'Members';
+
+  @override
+  String get owner => 'Owner';
+
+  @override
+  String get removeMember => 'Remove member';
+
+  @override
+  String get youLabel => 'You';
+
+  @override
+  String get syncSynced => 'Synced';
+
+  @override
+  String get syncSyncing => 'Syncing...';
+
+  @override
+  String get syncOffline => 'Offline (local)';
+
+  @override
+  String get account => 'Account';
+
+  @override
+  String get displayName => 'Display name';
+
+  @override
+  String get errorAuth => 'Could not sign in. Check email and password.';
+
+  @override
+  String get errorInvite => 'Invalid invite code';
+
+  @override
+  String get familyHint =>
+      'Create a family or join with an invite code to sync with other caregivers.';
+
+  @override
+  String get familyMember => 'Member';
+
+  @override
+  String get errorNotConfigured =>
+      'Supabase is not configured. Continue on this device only.';
+
+  @override
+  String get errorFamilySignIn => 'Sign in to create or join a family.';
+
+  @override
+  String get errorFamilyPermission => 'Only the owner can remove members.';
+
+  @override
+  String get errorAlreadyInFamily => 'Already in a family.';
+
+  @override
+  String get errorFamilyUpdate => 'Could not update the family.';
+
+  @override
+  String get errorSignOut => 'Could not sign out.';
+
+  @override
+  String get codeCopied => 'Code copied.';
+
+  @override
+  String get accountLocalHint =>
+      'Using this device only. Sign in to share with family.';
+
+  @override
+  String get familyAskOwner => 'Ask the family owner for the invite code.';
 }

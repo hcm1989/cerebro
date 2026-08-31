@@ -3,6 +3,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 import '../models/appointment.dart';
 import '../models/baby_profile.dart';
 import '../models/diaper.dart';
+import '../models/family.dart';
 import '../models/feeding.dart';
 import '../models/height_entry.dart';
 import '../models/medication.dart';
@@ -14,6 +15,7 @@ import '../models/mother_water.dart';
 import '../models/note.dart';
 import '../models/sleep_session.dart';
 import '../models/symptom.dart';
+import '../models/sync_meta.dart';
 import '../models/vaccine.dart';
 import '../models/water_entry.dart';
 import '../models/weight_entry.dart';
@@ -37,8 +39,13 @@ class HiveService {
   static const motherWatersBox = 'mother_waters';
   static const motherWalksBox = 'mother_walks';
   static const motherSleepsBox = 'mother_sleeps';
+  static const recordSyncBox = 'record_sync';
+  static const familiesBox = 'families';
   static const currentBabyProfileKey = 'current';
+  static const currentFamilyKey = 'current';
   static const walkDraftKey = 'walkDraft';
+  static const familyIdKey = 'familyId';
+  static const inviteCodeKey = 'inviteCode';
 
   static const themeModeKey = 'themeMode';
   static const nightModeKey = 'nightMode';
@@ -77,6 +84,8 @@ class HiveService {
     motherWatersBox,
     motherWalksBox,
     motherSleepsBox,
+    recordSyncBox,
+    familiesBox,
   ];
 
   static Future<void> init() async {
@@ -147,6 +156,12 @@ class HiveService {
     if (!Hive.isAdapterRegistered(16)) {
       Hive.registerAdapter(MotherSleepAdapter());
     }
+    if (!Hive.isAdapterRegistered(17)) {
+      Hive.registerAdapter(SyncMetaAdapter());
+    }
+    if (!Hive.isAdapterRegistered(18)) {
+      Hive.registerAdapter(FamilyCacheAdapter());
+    }
   }
 
   static Future<void> _openBoxes() async {
@@ -169,6 +184,8 @@ class HiveService {
       Hive.openBox<MotherWater>(motherWatersBox),
       Hive.openBox<MotherWalk>(motherWalksBox),
       Hive.openBox<MotherSleep>(motherSleepsBox),
+      Hive.openBox<SyncMeta>(recordSyncBox),
+      Hive.openBox<FamilyCache>(familiesBox),
     ]);
   }
 }

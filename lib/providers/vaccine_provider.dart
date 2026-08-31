@@ -3,7 +3,10 @@ import 'package:hive/hive.dart';
 import 'package:uuid/uuid.dart';
 
 import '../models/vaccine.dart';
+import '../services/attribution.dart';
+import '../services/remote_mappers.dart';
 import '../utils/date_utils.dart';
+import 'auth_provider.dart';
 import 'hive_providers.dart';
 
 const _uuid = Uuid();
@@ -28,6 +31,11 @@ class VaccineListNotifier extends Notifier<List<Vaccine>> {
       scheduledDate: startOfLocalDay(vaccine.scheduledDate),
     );
     _box.put(id, value);
+    Attribution.touch(
+      id,
+      SyncCollections.vaccine,
+      user: ref.read(authSessionProvider),
+    );
   }
 
   void update(Vaccine vaccine) {
@@ -38,10 +46,12 @@ class VaccineListNotifier extends Notifier<List<Vaccine>> {
       vaccine.id,
       vaccine.copyWith(scheduledDate: startOfLocalDay(vaccine.scheduledDate)),
     );
+    Attribution.touch(vaccine.id, SyncCollections.vaccine);
   }
 
   void remove(String id) {
     _box.delete(id);
+    Attribution.markDeleted(id, SyncCollections.vaccine);
   }
 
   List<Vaccine> _sorted(Iterable<Vaccine> values) {

@@ -3,6 +3,9 @@ import 'package:hive/hive.dart';
 import 'package:uuid/uuid.dart';
 
 import '../models/water_entry.dart';
+import '../services/attribution.dart';
+import '../services/remote_mappers.dart';
+import 'auth_provider.dart';
 import 'hive_providers.dart';
 
 const _uuid = Uuid();
@@ -24,6 +27,11 @@ class WaterListNotifier extends Notifier<List<WaterEntry>> {
     final id = entry.id.isEmpty ? _uuid.v4() : entry.id;
     final value = entry.id == id ? entry : entry.copyWith(id: id);
     _box.put(id, value);
+    Attribution.touch(
+      id,
+      SyncCollections.water,
+      user: ref.read(authSessionProvider),
+    );
   }
 
   void update(WaterEntry entry) {
@@ -31,10 +39,12 @@ class WaterListNotifier extends Notifier<List<WaterEntry>> {
       return;
     }
     _box.put(entry.id, entry);
+    Attribution.touch(entry.id, SyncCollections.water);
   }
 
   void remove(String id) {
     _box.delete(id);
+    Attribution.markDeleted(id, SyncCollections.water);
   }
 
   List<WaterEntry> _sorted(Iterable<WaterEntry> values) {

@@ -14,6 +14,7 @@ import '../models/sleep_session.dart';
 import '../models/symptom.dart';
 import '../models/timeline_entry.dart';
 import '../models/weight_entry.dart';
+import '../providers/auth_provider.dart';
 import '../providers/daily_summary_provider.dart';
 import '../providers/diaper_provider.dart';
 import '../providers/feeding_provider.dart';
@@ -23,9 +24,11 @@ import '../providers/mother_walk_provider.dart';
 import '../providers/note_provider.dart';
 import '../providers/sleep_provider.dart';
 import '../providers/symptom_provider.dart';
+import '../providers/sync_meta_provider.dart';
 import '../providers/theme_settings_provider.dart';
 import '../providers/water_provider.dart';
 import '../providers/weight_provider.dart';
+import '../services/attribution.dart';
 import '../utils/date_utils.dart';
 import '../utils/duration_format.dart';
 import '../widgets/daily_summary_card.dart';
@@ -223,7 +226,7 @@ class DailyHistoryScreen extends ConsumerWidget {
   }
 }
 
-class _TimelineTile extends StatelessWidget {
+class _TimelineTile extends ConsumerWidget {
   const _TimelineTile({
     required this.entry,
     required this.minTileHeight,
@@ -235,16 +238,20 @@ class _TimelineTile extends StatelessWidget {
   final VoidCallback onOpen;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toString();
     final visual = _visualFor(l10n, entry);
+    final author = _authorFor(ref, l10n, _recordIdFor(entry));
+    final subtitle = author == null
+        ? visual.value
+        : '${visual.value} · $author';
     return ListTile(
       minTileHeight: minTileHeight,
       onTap: onOpen,
       leading: Icon(visual.icon, color: visual.color),
       title: Text(visual.label),
-      subtitle: Text(visual.value),
+      subtitle: Text(subtitle),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -263,14 +270,14 @@ class _TimelineTile extends StatelessWidget {
   }
 }
 
-class _HistoryNoteTile extends StatelessWidget {
+class _HistoryNoteTile extends ConsumerWidget {
   const _HistoryNoteTile({required this.note, required this.minTileHeight});
 
   final Note note;
   final double minTileHeight;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toString();
     final linkLabel = switch (note.linkedKind) {
@@ -278,11 +285,18 @@ class _HistoryNoteTile extends StatelessWidget {
       NoteLinkKind.feeding => l10n.feeding,
       NoteLinkKind.sleep => l10n.sleep,
     };
+    final author = _authorFor(ref, l10n, note.id);
+    final subtitle = switch ((linkLabel, author)) {
+      (null, null) => null,
+      (final link?, null) => link,
+      (null, final who?) => who,
+      (final link?, final who?) => '$link · $who',
+    };
     return ListTile(
       minTileHeight: minTileHeight,
       leading: const Icon(Icons.note),
       title: Text(note.text, maxLines: 3, overflow: TextOverflow.ellipsis),
-      subtitle: linkLabel == null ? null : Text(linkLabel),
+      subtitle: subtitle == null ? null : Text(subtitle),
       trailing: Text(DateFormat.Hm(locale).format(note.at.toLocal())),
     );
   }
@@ -300,6 +314,39 @@ class _TileVisual {
   final String label;
   final String value;
   final Color? color;
+}
+
+String _recordIdFor(TimelineEntry entry) {
+  return switch (entry) {
+    FeedingTimelineEntry(:final feeding) => feeding.id,
+    SleepTimelineEntry(:final session) => session.id,
+    DiaperTimelineEntry(:final diaper) => diaper.id,
+    WeightTimelineEntry(:final entry) => entry.id,
+    WaterTimelineEntry(:final entry) => entry.id,
+    SymptomTimelineEntry(:final symptom) => symptom.id,
+    MedicationTimelineEntry(:final medication) => medication.id,
+    MotherWalkTimelineEntry(:final walk) => walk.id,
+    MotherSleepTimelineEntry(:final session) => session.id,
+  };
+}
+
+String? _authorFor(WidgetRef ref, AppLocalizations l10n, String recordId) {
+  final meta = ref.watch(
+    syncMetaListProvider.select((list) {
+      for (final item in list) {
+        if (item.id == recordId) return item;
+      }
+      return null;
+    }),
+  );
+  final user = ref.watch(authSessionProvider);
+  return Attribution.youLabelFor(
+    createdByName: meta?.createdByName ?? '',
+    createdById: meta?.createdById ?? '',
+    currentUserId: user?.id,
+    currentUserName: Attribution.nameOf(user),
+    youLabel: l10n.youLabel,
+  );
 }
 
 String _editPathFor(TimelineEntry entry) {

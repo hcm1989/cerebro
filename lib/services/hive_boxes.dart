@@ -3,6 +3,7 @@ import 'package:hive/hive.dart';
 import '../models/appointment.dart';
 import '../models/baby_profile.dart';
 import '../models/diaper.dart';
+import '../models/family.dart';
 import '../models/feeding.dart';
 import '../models/height_entry.dart';
 import '../models/medication.dart';
@@ -14,6 +15,7 @@ import '../models/mother_water.dart';
 import '../models/note.dart';
 import '../models/sleep_session.dart';
 import '../models/symptom.dart';
+import '../models/sync_meta.dart';
 import '../models/vaccine.dart';
 import '../models/water_entry.dart';
 import '../models/weight_entry.dart';
@@ -70,4 +72,10 @@ class HiveBoxes {
 
   static Box<MotherSleep> get motherSleeps =>
       Hive.box<MotherSleep>(HiveService.motherSleepsBox);
+
+  static Box<SyncMeta> get recordSync =>
+      Hive.box<SyncMeta>(HiveService.recordSyncBox);
+
+  static Box<FamilyCache> get families =>
+      Hive.box<FamilyCache>(HiveService.familiesBox);
 }

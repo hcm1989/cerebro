@@ -1,28 +1,32 @@
-# Cerebro v0.4 contract
+# Cerebro v0.5 contract
 
 Package name: `cerebro`. App title: **Cerebro**.
 
-v0.4 **extends** v0.3 (which extends v0.2, which extends v0.1). Do not replace or rebuild v0.1–v0.3 models, forms, Home, Stats, Notes, Health, baby profile, or Hive boxes. Every v0.1, v0.2, and v0.3 API below remains required.
+v0.5 **extends** v0.4 (which extends v0.3, which extends v0.2, which extends v0.1). Do not replace or rebuild v0.1–v0.4 models, forms, Home, Stats, Notes, Health, baby profile, mother walk/sleep, or Hive boxes. Every v0.1, v0.2, v0.3, and v0.4 API below remains required.
 
 ## Stack
 
-Flutter, hive + hive_flutter, flutter_riverpod, go_router, fl_chart, intl, uuid, Material 3, flutter_local_notifications, timezone, flutter_timezone, image_picker, path_provider.
+Flutter, hive + hive_flutter, flutter_riverpod, go_router, fl_chart, intl, uuid, Material 3, flutter_local_notifications, timezone, flutter_timezone, image_picker, path_provider, geolocator, wakelock_plus, supabase_flutter, connectivity_plus.
 
 If hive / hive_flutter fail to resolve on SDK 3.13, use hive_ce + hive_ce_flutter (same TypeAdapter API).
 
 Do **not** use hive_generator, build_runner, or riverpod_generator. Hand-written Hive TypeAdapters and plain flutter_riverpod (`Notifier` / `NotifierProvider` / `Provider`).
 
-Required pubspec dependencies (keep existing; v0.4 adds the last two):
+Required pubspec dependencies (keep existing; v0.5 adds `supabase_flutter` and `connectivity_plus`):
 
 - `flutter_local_notifications`
 - `timezone`
 - `flutter_timezone`
 - `image_picker`
 - `path_provider`
+- `geolocator`
+- `wakelock_plus`
+- `supabase_flutter`
+- `connectivity_plus`
 
-Local only. No Firebase. Photos stay on the device (`Milestone.photoPath` is a local filesystem path).
+v0.4 is local only. v0.5 adds optional Supabase Auth + Postgres + Realtime (see v0.5). No Firebase. Photos stay on the device (`Milestone.photoPath` is a local filesystem path).
 
-Do **not** add unrelated pubspec dependencies.
+Do **not** add unrelated pubspec dependencies. Do **not** add Firebase packages.
 
 UI language: English and European Portuguese (`en`, `pt` / `pt_PT`). Integrator owns arb files if you are a feature agent.
 
@@ -30,11 +34,13 @@ Comments: short and factual. Prefer clarity over cleverness.
 
 ## Out of scope
 
-Login, Firebase, FCM, cloud sync, family sharing, Fourier analysis, ML libraries, PDF, hive_generator, build_runner, riverpod_generator.
+Firebase, FCM (unless trivial), Fourier analysis, ML libraries, PDF, hive_generator, build_runner, riverpod_generator, multiple babies, public profiles, live GPS sharing of walks, smart home.
 
-Remote / push notifications are out of scope. **Local** notifications (feeding interval, medication `nextDoseAt`, and optional vaccine/appointment reminders) are in scope.
+v0.4 was local-only (no login, cloud, or family). v0.5 adds Supabase email/password, one family, and Hive-first sync — not Firebase. Magic link is out of scope; email/password only. One backend only: Supabase.
 
-Do **not** add a fifth bottom-nav tab. Do **not** change Hive typeIds 0–8 or existing TypeAdapter field order (that corrupts boxes). Do **not** add a subject flag to `WaterEntry`; mother water is a new type.
+Remote / push notifications stay out of scope in v0.5. **Local** notifications (feeding interval, medication `nextDoseAt`, and optional vaccine/appointment reminders) remain in scope.
+
+Do **not** add a fifth bottom-nav tab. Do **not** change Hive typeIds 0–16 or existing TypeAdapter field order (that corrupts boxes). Do **not** add `updatedAt`/`createdBy` fields to existing adapters (sync metadata is a new type). Do **not** add a subject flag to `WaterEntry`; mother water is a new type.
 
 ## Hive
 
@@ -174,7 +180,7 @@ Create routes (`/feeding`, `/sleep`, `/diaper`, `/weight`, `/water`, `/symptom`,
 - Weight `date` and `HeightEntry.date` / `Vaccine.scheduledDate` are date-only local midnight; there is no persisted time field on those dates.
 - `Milestone.at`, `Appointment.at`, `MotherMeal.at`, `MotherWater.at`, `Vaccine.givenDate`, `Milestone.photoPath`, and `MotherMeal.kcal` are editable via `copyWith`.
 
-v0.1, v0.2, v0.3, and v0.4 public APIs below remain required.
+v0.1, v0.2, v0.3, and v0.4 public APIs below remain required. v0.5 APIs are additive.
 
 ## Required public APIs (v0.1, still required)
 
@@ -303,3 +309,49 @@ New Hive types (append-only typeIds **9–14**):
 **Pushed routes.** `/growth`, `/milestones`, `/milestone`, `/care`, `/vaccine`, `/appointment`, `/mother`, `/mother-meal`, `/mother-water`, `/height`. Forms take query `id` for edit.
 
 Night: min taps 64, home buttons 88.
+
+Existing v0.4 Hive types that must not change (already in boxes): `MotherWalk` typeId **15** box `mother_walks`; `MotherSleep` typeId **16** box `mother_sleeps`. Do **not** change typeIds 0–16 or existing TypeAdapter field order.
+
+## v0.5 — auth, one family, Hive-first sync
+
+v0.5 **extends** v0.4. Do not rebuild v0.1–v0.4. Unsigned-in stays the current local-only behaviour: one family / one baby on this device. UI reads and writes Hive only. A `SyncService` pushes/pulls when the user is signed in **and** online.
+
+**Backend.** Supabase Auth (email/password, not magic link) + Postgres + Realtime. No Firebase. One backend only.
+
+**Config.** `lib/config/supabase_config.dart` reads `--dart-define=SUPABASE_URL` and `--dart-define=SUPABASE_ANON_KEY`. Never hardcode keys in widgets.
+
+**Hive sync metadata (append-only).** Do **not** add `updatedAt`/`createdBy` fields to existing adapters (that corrupts boxes). Sync metadata is a **new** Hive type:
+
+| Type        | typeId | Box           |
+|-------------|--------|---------------|
+| SyncMeta    | 17     | `record_sync` |
+| FamilyCache | 18     | `families`    |
+
+**SyncMeta** typeId **17**, box `record_sync`: `id` (same as record id), `collection` String, `updatedAt` DateTime, `createdById` String, `createdByName` String, `deleted` bool, `dirty` bool.
+
+**FamilyCache** typeId **18** (optional), box `families`: `id`, `name`, `inviteCode`, `ownerUserId`, `babyProfileId`.
+
+Keep typeIds 0–16 and all existing boxes. Hand-written Hive TypeAdapters.
+
+**Remote tables** (see SETUP.md): `families`, `family_members`, `records` (`family_id`, `collection`, `record_id`, `updated_at`, `created_by`, `payload` jsonb, `deleted`). Last write wins on `updated_at`. Never duplicate `record_id`+`collection`.
+
+**Sync collections:** `feeding`, `sleep`, `diaper`, `weight`, `height`, `water`, `notes`, `symptom`, `medication`, `milestone`, `vaccine`, `appointment`, `mother_meal`, `mother_water`, `mother_walk`, `mother_sleep`, `baby_profile`.
+
+**MotherWalk:** sync the saved record (totals + sampled points). Do **not** live-stream GPS to other users.
+
+**Auth and family.** Email/password sign-in and sign-up. One family per unsigned-in local store; signed-in users create or join **one** family via invite code. Skip multiple babies. Skip remote push notifications (local reminders stay).
+
+**Routes** (pushed, not new tabs; still four bottom-nav tabs):
+
+| Path           | Screen        |
+|----------------|---------------|
+| `/welcome`     | Welcome       |
+| `/sign-in`     | Sign in       |
+| `/sign-up`     | Sign up       |
+| `/account`     | Account       |
+| `/family`      | Family        |
+| `/family-join` | Join family   |
+
+**Home.** Small sync chip: `syncSynced` (Sincronizado) / `syncSyncing` (A sincronizar...) / `syncOffline` (Sem rede (local)). Night min taps 64. Keep the Feeding Home label (`feeding`) so `widget_test` passes.
+
+**Out of scope (v0.5).** Multiple babies, Fourier, public profiles, live GPS sharing of walks, smart home, FCM unless trivial, hive_generator, build_runner, riverpod_generator. Do not rebuild v0.1–v0.4.

@@ -2,16 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../screens/account_screen.dart';
 import '../screens/appointment_form_screen.dart';
 import '../screens/baby_profile_screen.dart';
 import '../screens/care_list_screen.dart';
 import '../screens/daily_history_screen.dart';
 import '../screens/diaper_form_screen.dart';
+import '../screens/family_screen.dart';
 import '../screens/feeding_form_screen.dart';
 import '../screens/growth_screen.dart';
 import '../screens/health_list_screen.dart';
 import '../screens/height_form_screen.dart';
 import '../screens/home_screen.dart';
+import '../screens/join_family_screen.dart';
 import '../screens/medication_form_screen.dart';
 import '../screens/milestone_form_screen.dart';
 import '../screens/milestone_list_screen.dart';
@@ -24,12 +27,15 @@ import '../screens/mother_water_form_screen.dart';
 import '../screens/note_form_screen.dart';
 import '../screens/notes_list_screen.dart';
 import '../screens/reminder_settings_screen.dart';
+import '../screens/sign_in_screen.dart';
+import '../screens/sign_up_screen.dart';
 import '../screens/sleep_form_screen.dart';
 import '../screens/stats_screen.dart';
 import '../screens/symptom_form_screen.dart';
 import '../screens/vaccine_form_screen.dart';
 import '../screens/water_form_screen.dart';
 import '../screens/weight_form_screen.dart';
+import '../screens/welcome_screen.dart';
 import '../widgets/app_shell.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -139,6 +145,36 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: rootKey,
         path: '/settings',
         builder: (context, state) => const ReminderSettingsScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootKey,
+        path: '/welcome',
+        builder: (context, state) => const WelcomeScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootKey,
+        path: '/sign-in',
+        builder: (context, state) => const SignInScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootKey,
+        path: '/sign-up',
+        builder: (context, state) => const SignUpScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootKey,
+        path: '/account',
+        builder: (context, state) => const AccountScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootKey,
+        path: '/family',
+        builder: (context, state) => const FamilyScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootKey,
+        path: '/family-join',
+        builder: (context, state) => const JoinFamilyScreen(),
       ),
       GoRoute(
         parentNavigatorKey: rootKey,
