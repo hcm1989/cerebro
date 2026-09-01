@@ -7,13 +7,9 @@ import '../l10n/app_localizations.dart';
 import '../models/diaper.dart';
 import '../models/feeding.dart';
 import '../models/medication.dart';
-import '../models/mother_sleep.dart';
-import '../models/mother_walk.dart';
 import '../models/note.dart';
-import '../models/sleep_session.dart';
 import '../models/symptom.dart';
 import '../models/timeline_entry.dart';
-import '../models/weight_entry.dart';
 import '../providers/auth_provider.dart';
 import '../providers/daily_summary_provider.dart';
 import '../providers/diaper_provider.dart';
@@ -162,8 +158,8 @@ class DailyHistoryScreen extends ConsumerWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: DailySummaryCard(summary: summary, title: dateLabel),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            child: DailySummaryCard(summary: summary),
           ),
           Expanded(
             child: entries.isEmpty && notes.isEmpty
@@ -243,25 +239,30 @@ class _TimelineTile extends ConsumerWidget {
     final locale = Localizations.localeOf(context).toString();
     final visual = _visualFor(l10n, entry);
     final author = _authorFor(ref, l10n, _recordIdFor(entry));
-    final subtitle = author == null
-        ? visual.value
-        : '${visual.value} · $author';
+    final subtitle = visual.value.isNotEmpty ? visual.value : author;
     return ListTile(
       minTileHeight: minTileHeight,
       onTap: onOpen,
-      leading: Icon(visual.icon, color: visual.color),
-      title: Text(visual.label),
-      subtitle: Text(subtitle),
+      leading: Icon(visual.icon, color: visual.color, size: 22),
+      title: Text(
+        visual.label,
+        style: const TextStyle(fontSize: 15, letterSpacing: 0.15),
+      ),
+      subtitle: subtitle == null || subtitle.isEmpty
+          ? null
+          : Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(DateFormat.Hm(locale).format(entry.at.toLocal())),
+          Text(
+            DateFormat.Hm(locale).format(entry.at.toLocal()),
+            style: const TextStyle(fontSize: 13, letterSpacing: 0.1),
+          ),
           IconButton(
             tooltip: l10n.edit,
-            style: IconButton.styleFrom(
-              minimumSize: Size(minTileHeight, minTileHeight),
-            ),
-            icon: const Icon(Icons.edit),
+            visualDensity: VisualDensity.compact,
+            iconSize: 18,
+            icon: const Icon(Icons.edit_outlined),
             onPressed: onOpen,
           ),
         ],
@@ -368,14 +369,14 @@ String _editPathFor(TimelineEntry entry) {
 _TileVisual _visualFor(AppLocalizations l10n, TimelineEntry entry) {
   return switch (entry) {
     FeedingTimelineEntry(:final feeding) => _TileVisual(
-      icon: Icons.restaurant,
+      icon: Icons.restaurant_outlined,
       label: l10n.feeding,
-      value: _feedingValue(l10n, feeding),
+      value: feeding.kind == FeedingKind.bottle ? l10n.bottle : l10n.breast,
     ),
     SleepTimelineEntry(:final session) => _TileVisual(
-      icon: Icons.bedtime,
+      icon: Icons.bedtime_outlined,
       label: l10n.sleep,
-      value: _sleepValue(l10n, session),
+      value: formatHoursMinutes(session.duration),
     ),
     DiaperTimelineEntry(:final diaper) => _TileVisual(
       icon: Icons.baby_changing_station,
@@ -383,14 +384,14 @@ _TileVisual _visualFor(AppLocalizations l10n, TimelineEntry entry) {
       value: _diaperValue(l10n, diaper),
     ),
     WeightTimelineEntry(:final entry) => _TileVisual(
-      icon: Icons.monitor_weight,
+      icon: Icons.monitor_weight_outlined,
       label: l10n.weight,
-      value: _weightValue(l10n, entry),
+      value: entry.kg.toStringAsFixed(1),
     ),
     WaterTimelineEntry(:final entry) => _TileVisual(
-      icon: Icons.water_drop,
+      icon: Icons.water_drop_outlined,
       label: l10n.water,
-      value: l10n.milliliters(entry.ml),
+      value: '${entry.ml}',
     ),
     SymptomTimelineEntry(:final symptom) => _TileVisual(
       icon: Icons.thermostat,
@@ -407,30 +408,15 @@ _TileVisual _visualFor(AppLocalizations l10n, TimelineEntry entry) {
     MotherWalkTimelineEntry(:final walk) => _TileVisual(
       icon: Icons.directions_walk,
       label: l10n.walk,
-      value: _walkValue(l10n, walk),
+      value: walk.distanceKm.toStringAsFixed(1),
     ),
     MotherSleepTimelineEntry(:final session) => _TileVisual(
       icon: Icons.nightlight,
       label: l10n.motherSleep,
-      value: _motherSleepValue(l10n, session),
+      value: formatHoursMinutes(session.duration),
       color: const Color(0xFF9575CD),
     ),
   };
-}
-
-String _feedingValue(AppLocalizations l10n, Feeding feeding) {
-  if (feeding.kind == FeedingKind.bottle && feeding.quantityMl != null) {
-    return l10n.milliliters(feeding.quantityMl!);
-  }
-  return formatHoursMinutes(Duration(seconds: feeding.durationSeconds));
-}
-
-String _sleepValue(AppLocalizations l10n, SleepSession session) {
-  final duration = formatHoursMinutes(session.duration);
-  if (session.isInProgress) {
-    return l10n.inProgressDuration(duration);
-  }
-  return duration;
 }
 
 String _diaperValue(AppLocalizations l10n, Diaper diaper) {
@@ -439,14 +425,6 @@ String _diaperValue(AppLocalizations l10n, Diaper diaper) {
     DiaperKind.dirty => l10n.dirty,
     DiaperKind.both => l10n.wetAndDirty,
   };
-}
-
-String _weightValue(AppLocalizations l10n, WeightEntry entry) {
-  final subject = switch (entry.subject) {
-    WeightSubject.baby => l10n.baby,
-    WeightSubject.mother => l10n.mother,
-  };
-  return l10n.weightSubjectValue(subject, entry.kg.toStringAsFixed(2));
 }
 
 String _symptomValue(AppLocalizations l10n, Symptom symptom) {
@@ -467,22 +445,6 @@ String _medicationValue(AppLocalizations l10n, Medication medication) {
     DoseUnit.drops => l10n.unitDrops,
   };
   return '${medication.name} · ${_decimalText(medication.dose)} $unit';
-}
-
-String _motherSleepValue(AppLocalizations l10n, MotherSleep session) {
-  final duration = formatHoursMinutes(session.duration);
-  if (session.isInProgress) {
-    return l10n.inProgressDuration(duration);
-  }
-  return duration;
-}
-
-String _walkValue(AppLocalizations l10n, MotherWalk walk) {
-  final source = walk.source == WalkSource.gps
-      ? l10n.walkSourceGps
-      : l10n.walkSourceManual;
-  final km = walk.distanceKm.toStringAsFixed(2);
-  return '${l10n.kilometers(km)} · ${formatHoursMinutes(walk.duration)} · $source';
 }
 
 String _decimalText(double value) {

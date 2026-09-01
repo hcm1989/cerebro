@@ -288,6 +288,26 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tabNotes => 'Notas';
 
   @override
+  String get tabMore => 'Mais';
+
+  @override
+  String get noteLabel => 'Nota';
+
+  @override
+  String get moreSectionBaby => 'Bebé';
+
+  @override
+  String get moreSectionMother => 'Mãe';
+
+  @override
+  String get moreSectionAccount => 'Conta';
+
+  @override
+  String sleepStatusLate(String time) {
+    return 'Atrasado · prevista $time';
+  }
+
+  @override
   String get addNote => 'Adicionar nota';
 
   @override
@@ -319,6 +339,21 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get monthly => 'Mensal';
+
+  @override
+  String get periodDay => 'Dia';
+
+  @override
+  String get periodWeek => 'Semana';
+
+  @override
+  String get periodMonth => 'Mês';
+
+  @override
+  String get tapBarHint => 'Toca numa barra';
+
+  @override
+  String get noData => 'Sem dados';
 
   @override
   String get periodTotals => 'Totais do período';
@@ -362,6 +397,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get feedingCountChart => 'Número de alimentações';
+
+  @override
+  String get sleepChartSubtitle => 'horas por dia';
+
+  @override
+  String get feedingChartSubtitle => 'por dia';
 
   @override
   String get babyWeightChart => 'Peso do bebé';
@@ -1434,6 +1475,26 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get tabNotes => 'Notas';
 
   @override
+  String get tabMore => 'Mais';
+
+  @override
+  String get noteLabel => 'Nota';
+
+  @override
+  String get moreSectionBaby => 'Bebé';
+
+  @override
+  String get moreSectionMother => 'Mãe';
+
+  @override
+  String get moreSectionAccount => 'Conta';
+
+  @override
+  String sleepStatusLate(String time) {
+    return 'Atrasado · prevista $time';
+  }
+
+  @override
   String get addNote => 'Adicionar nota';
 
   @override
@@ -1465,6 +1526,21 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get monthly => 'Mensal';
+
+  @override
+  String get periodDay => 'Dia';
+
+  @override
+  String get periodWeek => 'Semana';
+
+  @override
+  String get periodMonth => 'Mês';
+
+  @override
+  String get tapBarHint => 'Toca numa barra';
+
+  @override
+  String get noData => 'Sem dados';
 
   @override
   String get periodTotals => 'Totais do período';
@@ -1508,6 +1584,12 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get feedingCountChart => 'Número de alimentações';
+
+  @override
+  String get sleepChartSubtitle => 'horas por dia';
+
+  @override
+  String get feedingChartSubtitle => 'por dia';
 
   @override
   String get babyWeightChart => 'Peso do bebé';

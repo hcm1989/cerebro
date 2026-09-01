@@ -146,6 +146,19 @@
   "tabHistory": "History",
   "tabStats": "Stats",
   "tabNotes": "Notes",
+  "tabMore": "More",
+  "noteLabel": "Note",
+  "moreSectionBaby": "Baby",
+  "moreSectionMother": "Mother",
+  "moreSectionAccount": "Account",
+  "sleepStatusLate": "Late · due {time}",
+  "@sleepStatusLate": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "addNote": "Add note",
   "noNotesToday": "No notes today",
   "noteHint": "Write a note",
@@ -157,6 +170,11 @@
   "daily": "Daily",
   "weekly": "Weekly",
   "monthly": "Monthly",
+  "periodDay": "Day",
+  "periodWeek": "Week",
+  "periodMonth": "Month",
+  "tapBarHint": "Tap a bar",
+  "noData": "No data",
   "periodTotals": "Period totals",
   "periodAverages": "Period averages",
   "medianFeedingInterval": "Median interval between feedings",
@@ -184,6 +202,8 @@
   },
   "sleepHoursChart": "Sleep hours",
   "feedingCountChart": "Feeding count",
+  "sleepChartSubtitle": "hours per day",
+  "feedingChartSubtitle": "per day",
   "babyWeightChart": "Baby weight",
   "motherWeightChart": "Mother weight",
   "nextFeeding": "Next feeding",

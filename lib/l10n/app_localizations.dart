@@ -621,6 +621,42 @@ abstract class AppLocalizations {
   /// **'Notes'**
   String get tabNotes;
 
+  /// No description provided for @tabMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get tabMore;
+
+  /// No description provided for @noteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get noteLabel;
+
+  /// No description provided for @moreSectionBaby.
+  ///
+  /// In en, this message translates to:
+  /// **'Baby'**
+  String get moreSectionBaby;
+
+  /// No description provided for @moreSectionMother.
+  ///
+  /// In en, this message translates to:
+  /// **'Mother'**
+  String get moreSectionMother;
+
+  /// No description provided for @moreSectionAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get moreSectionAccount;
+
+  /// No description provided for @sleepStatusLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Late · due {time}'**
+  String sleepStatusLate(String time);
+
   /// No description provided for @addNote.
   ///
   /// In en, this message translates to:
@@ -686,6 +722,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Monthly'**
   String get monthly;
+
+  /// No description provided for @periodDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get periodDay;
+
+  /// No description provided for @periodWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get periodWeek;
+
+  /// No description provided for @periodMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get periodMonth;
+
+  /// No description provided for @tapBarHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a bar'**
+  String get tapBarHint;
+
+  /// No description provided for @noData.
+  ///
+  /// In en, this message translates to:
+  /// **'No data'**
+  String get noData;
 
   /// No description provided for @periodTotals.
   ///
@@ -764,6 +830,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Feeding count'**
   String get feedingCountChart;
+
+  /// No description provided for @sleepChartSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'hours per day'**
+  String get sleepChartSubtitle;
+
+  /// No description provided for @feedingChartSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'per day'**
+  String get feedingChartSubtitle;
 
   /// No description provided for @babyWeightChart.
   ///

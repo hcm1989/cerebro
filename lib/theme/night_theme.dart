@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
+import 'app_colors.dart';
+
 class NightTheme {
-  static const Color _seed = Color(0xFF80CBC4);
-  static const Color _background = Color(0xFF050505);
-  static const Color _surface = Color(0xFF101010);
-  static const Color _onSurface = Color(0xFFF5F5F5);
-  static const Color _divider = Color(0xFF2A2A2A);
-  static const Size _minTap = Size(64, 64);
+  static const Color _seed = AppColors.accent;
+  static const Color _background = AppColors.background;
+  static const Color _surface = AppColors.surface;
+  static const Color _onSurface = AppColors.onSurface;
+  static const Size _minTap = Size(48, 48);
 
   static ThemeData get data {
     final colorScheme = ColorScheme.fromSeed(
@@ -15,10 +16,10 @@ class NightTheme {
     ).copyWith(
       surface: _surface,
       onSurface: _onSurface,
-      onSurfaceVariant: const Color(0xFFE6E6E6),
-      primary: _seed,
-      onPrimary: const Color(0xFF00332E),
-      outline: const Color(0xFFB8B8B8),
+      onSurfaceVariant: AppColors.muted,
+      primary: AppColors.accent,
+      onPrimary: AppColors.onAccent,
+      outline: AppColors.border,
     );
 
     final base = ThemeData(
@@ -28,7 +29,7 @@ class NightTheme {
       scaffoldBackgroundColor: _background,
       visualDensity: VisualDensity.comfortable,
       splashFactory: NoSplash.splashFactory,
-      dividerColor: _divider,
+      dividerColor: AppColors.border,
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
           TargetPlatform.android: FadeUpwardsPageTransitionsBuilder(),
@@ -43,30 +44,55 @@ class NightTheme {
     return base.copyWith(
       textTheme: base.textTheme.copyWith(
         bodyLarge: base.textTheme.bodyLarge?.copyWith(
-          fontSize: 18,
-          height: 1.4,
+          fontSize: 16,
+          height: 1.35,
+          letterSpacing: 0.15,
           color: _onSurface,
         ),
         titleLarge: base.textTheme.titleLarge?.copyWith(
-          fontSize: 22,
+          fontSize: 20,
           fontWeight: FontWeight.w600,
+          letterSpacing: 0.2,
           color: _onSurface,
         ),
       ),
       appBarTheme: const AppBarTheme(
-        backgroundColor: _surface,
+        backgroundColor: _background,
         foregroundColor: _onSurface,
         elevation: 0,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
       ),
-      cardTheme: const CardThemeData(
-        color: Color(0xFF161616),
+      cardTheme: CardThemeData(
+        color: _surface,
         elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: AppColors.border),
+        ),
       ),
-      dividerTheme: const DividerThemeData(color: _divider),
-      navigationBarTheme: const NavigationBarThemeData(
-        height: 72,
-        backgroundColor: _surface,
-        labelTextStyle: WidgetStatePropertyAll(TextStyle(fontSize: 16)),
+      dividerTheme: DividerThemeData(color: AppColors.border),
+      navigationBarTheme: NavigationBarThemeData(
+        height: 68,
+        backgroundColor: AppColors.navBar,
+        indicatorColor: AppColors.accent.withValues(alpha: 0.16),
+        surfaceTintColor: Colors.transparent,
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return TextStyle(
+            fontSize: 12,
+            letterSpacing: 0.2,
+            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+            color: selected ? AppColors.accent : AppColors.muted,
+          );
+        }),
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return IconThemeData(
+            size: 22,
+            color: selected ? AppColors.accent : AppColors.muted,
+          );
+        }),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(minimumSize: _minTap),

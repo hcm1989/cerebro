@@ -23,6 +23,7 @@ import '../screens/mother_screen.dart';
 import '../screens/mother_sleep_form_screen.dart';
 import '../screens/mother_walk_form_screen.dart';
 import '../screens/mother_walk_track_screen.dart';
+import '../screens/more_screen.dart';
 import '../screens/mother_water_form_screen.dart';
 import '../screens/note_form_screen.dart';
 import '../screens/notes_list_screen.dart';
@@ -75,8 +76,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: '/notes',
-                builder: (context, state) => const NotesListScreen(),
+                path: '/more',
+                builder: (context, state) => const MoreScreen(),
               ),
             ],
           ),
@@ -116,6 +117,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => WaterFormScreen(
           entryId: state.uri.queryParameters['id'],
         ),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootKey,
+        path: '/notes',
+        builder: (context, state) => const NotesListScreen(),
       ),
       GoRoute(
         parentNavigatorKey: rootKey,

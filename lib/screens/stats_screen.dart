@@ -1,21 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/period_stats.dart';
-import '../models/weight_entry.dart';
-import '../providers/baby_profile_provider.dart';
 import '../providers/stats_provider.dart';
-import '../providers/weight_provider.dart';
+import '../theme/app_colors.dart';
 import '../utils/duration_format.dart';
-import '../widgets/charts/baby_weight_chart.dart';
 import '../widgets/charts/chart_day_value.dart';
 import '../widgets/charts/feeding_count_chart.dart';
-import '../widgets/charts/mother_weight_chart.dart';
 import '../widgets/charts/sleep_hours_chart.dart';
+import '../widgets/compact_ui.dart';
 import '../widgets/day_entries_sheet.dart';
-import '../widgets/empty_state.dart';
 
 class StatsScreen extends ConsumerStatefulWidget {
   const StatsScreen({super.key});
@@ -45,188 +40,134 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     final l10n = AppLocalizations.of(context);
     final period = ref.watch(statsPeriodProvider);
     final stats = ref.watch(periodStatsProvider);
-    final weights = ref.watch(weightListProvider);
-    final hasBirthDate = ref.watch(babyProfileProvider) != null;
-    final babyWeights = [
-      for (final entry in weights)
-        if (entry.subject == WeightSubject.baby) entry,
-    ]..sort((a, b) => a.date.compareTo(b.date));
-    final motherWeights = [
-      for (final entry in weights)
-        if (entry.subject == WeightSubject.mother) entry,
-    ]..sort((a, b) => a.date.compareTo(b.date));
-    final titleStyle = Theme.of(context).textTheme.titleLarge;
-    final hasData =
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final sleepPoints = _toChartDays(stats.sleepHoursByDay);
+    final feedingPoints = _toChartDays(stats.feedingCountByDay);
+    final hasChart =
+        sleepPoints.any((p) => p.value > 0) ||
+        feedingPoints.any((p) => p.value > 0) ||
         stats.feedingCount > 0 ||
         stats.sleepTotal > Duration.zero ||
         stats.diaperCount > 0 ||
-        stats.waterMl > 0 ||
-        stats.motherSleepTotal > Duration.zero ||
-        babyWeights.isNotEmpty ||
-        motherWeights.isNotEmpty;
+        stats.waterMl > 0;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.stats)),
-      body: RefreshIndicator(
-        onRefresh: () => Future<void>.delayed(const Duration(milliseconds: 400)),
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(16),
-          children: [
-            SegmentedButton<StatsPeriod>(
-              showSelectedIcon: false,
-              segments: [
-                ButtonSegment(
-                  value: StatsPeriod.day,
-                  label: Text(l10n.daily),
-                ),
-                ButtonSegment(
-                  value: StatsPeriod.week,
-                  label: Text(l10n.weekly),
-                ),
-                ButtonSegment(
-                  value: StatsPeriod.month,
-                  label: Text(l10n.monthly),
-                ),
-              ],
-              selected: {period},
-              onSelectionChanged: (next) {
-                if (next.isEmpty) return;
-                ref.read(statsPeriodProvider.notifier).setPeriod(next.single);
-              },
-            ),
-            const SizedBox(height: 24),
-            if (!hasData)
-              SizedBox(
-                height: 280,
-                child: EmptyState(
-                  icon: Icons.bar_chart,
-                  message: l10n.emptyStatsHint,
-                ),
-              )
-            else ...[
-              Text(l10n.periodTotals, style: titleStyle),
-              const SizedBox(height: 8),
-              _MetricRow(
-                label: l10n.feedings,
-                value: '${stats.feedingCount}',
+      appBar: AppBar(
+        title: Text(
+          l10n.stats,
+          style: const TextStyle(
+            letterSpacing: 0.2,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        children: [
+          SegmentedButton<StatsPeriod>(
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(
+                value: StatsPeriod.day,
+                label: Text(l10n.periodDay),
               ),
-              _MetricRow(
-                label: l10n.sleep,
-                value: formatHoursMinutes(stats.sleepTotal),
+              ButtonSegment(
+                value: StatsPeriod.week,
+                label: Text(l10n.periodWeek),
               ),
-              _MetricRow(
-                label: l10n.motherSleep,
-                value: formatHoursMinutes(stats.motherSleepTotal),
-              ),
-              _MetricRow(
-                label: l10n.diapers,
-                value: '${stats.diaperCount}',
-              ),
-              _MetricRow(
-                label: l10n.water,
-                value: l10n.milliliters(stats.waterMl),
-              ),
-              const SizedBox(height: 24),
-              Text(l10n.periodAverages, style: titleStyle),
-              const SizedBox(height: 8),
-              _MetricRow(
-                label: l10n.averageSleepDuration,
-                value: formatHoursMinutes(stats.avgSleepDuration),
-              ),
-              _MetricRow(
-                label: l10n.averageMotherSleepDuration,
-                value: formatHoursMinutes(stats.avgMotherSleepDuration),
-              ),
-              _MetricRow(
-                label: l10n.averageFeedingInterval,
-                value: formatHoursMinutes(stats.avgFeedingInterval),
-              ),
-              _MetricRow(
-                label: l10n.medianFeedingInterval,
-                value: formatHoursMinutes(stats.medianFeedingInterval),
-              ),
-              const SizedBox(height: 24),
-              Text(l10n.weight, style: titleStyle),
-              const SizedBox(height: 8),
-              if (!hasBirthDate) ...[
-                Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.info_outline),
-                    title: Text(l10n.growthNeedsBirthDate),
-                    onTap: () => context.push('/baby'),
-                  ),
-                ),
-                const SizedBox(height: 8),
-              ],
-              _MetricRow(
-                label: l10n.overallGain,
-                value: _formatGain(l10n, stats.babyGainGPerDay),
-              ),
-              _MetricRow(
-                label: l10n.weeklyGain,
-                value: stats.babyGainGPerWeek == null
-                    ? l10n.emDash
-                    : l10n.gramsPerWeek(
-                        stats.babyGainGPerWeek!.toStringAsFixed(1),
-                      ),
-              ),
-              _MetricRow(
-                label: l10n.trendLabel,
-                value: _trendLabel(l10n, stats.babyTrend),
-              ),
-              _MetricRow(
-                label: l10n.motherWeight,
-                value: stats.motherDeltaKg == null
-                    ? l10n.emDash
-                    : l10n.motherDelta(
-                        stats.motherDeltaKg!.toStringAsFixed(2),
-                      ),
-              ),
-              const SizedBox(height: 24),
-              Text(l10n.babyWeightChart, style: titleStyle),
-              const SizedBox(height: 8),
-              BabyWeightChart(
-                entries: babyWeights,
-                emptyLabel: l10n.noBabyWeightChart,
-              ),
-              const SizedBox(height: 24),
-              Text(l10n.sleepHoursChart, style: titleStyle),
-              const SizedBox(height: 8),
-              SleepHoursChart(
-                points: _toChartDays(stats.sleepHoursByDay),
-                emptyLabel: l10n.emptyChartHint,
-                selectedDay: _selectedDay,
-                onDaySelected: _openDay,
-              ),
-              const SizedBox(height: 24),
-              Text(l10n.motherSleepHoursChart, style: titleStyle),
-              const SizedBox(height: 8),
-              SleepHoursChart(
-                points: _toChartDays(stats.motherSleepHoursByDay),
-                emptyLabel: l10n.emptyChartHint,
-                selectedDay: _selectedDay,
-                onDaySelected: _openDay,
-              ),
-              const SizedBox(height: 24),
-              Text(l10n.feedingCountChart, style: titleStyle),
-              const SizedBox(height: 8),
-              FeedingCountChart(
-                points: _toChartDays(stats.feedingCountByDay),
-                emptyLabel: l10n.emptyChartHint,
-                selectedDay: _selectedDay,
-                onDaySelected: _openDay,
-              ),
-              const SizedBox(height: 24),
-              Text(l10n.motherWeightChart, style: titleStyle),
-              const SizedBox(height: 8),
-              MotherWeightChart(
-                entries: motherWeights,
-                emptyLabel: l10n.emptyChartHint,
+              ButtonSegment(
+                value: StatsPeriod.month,
+                label: Text(l10n.periodMonth),
               ),
             ],
+            selected: {period},
+            onSelectionChanged: (next) {
+              if (next.isEmpty) return;
+              ref.read(statsPeriodProvider.notifier).setPeriod(next.single);
+            },
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: MetricChip(
+                  value: '${stats.feedingCount}',
+                  label: l10n.feedings,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: MetricChip(
+                  value: formatHoursMinutes(stats.sleepTotal),
+                  label: l10n.sleep,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: MetricChip(
+                  value: '${stats.diaperCount}',
+                  label: l10n.diapers,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: MetricChip(value: '${stats.waterMl}', label: l10n.water),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          if (!hasChart)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 48),
+              child: Text(
+                l10n.noData,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: dark
+                      ? AppColors.muted
+                      : Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            )
+          else ...[
+            _ChartHeading(title: l10n.sleep, subtitle: l10n.sleepChartSubtitle),
+            SleepHoursChart(
+              points: sleepPoints,
+              emptyLabel: l10n.noData,
+              selectedDay: _selectedDay,
+              onDaySelected: _openDay,
+              height: 216,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              l10n.tapBarHint,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 12,
+                letterSpacing: 0.15,
+                color: dark
+                    ? AppColors.muted
+                    : Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 16),
+            _ChartHeading(
+              title: l10n.feedings,
+              subtitle: l10n.feedingChartSubtitle,
+            ),
+            FeedingCountChart(
+              points: feedingPoints,
+              emptyLabel: l10n.noData,
+              selectedDay: _selectedDay,
+              onDaySelected: _openDay,
+              height: 144,
+            ),
           ],
-        ),
+        ],
       ),
     );
   }
@@ -239,35 +180,42 @@ List<ChartDayValue> _toChartDays(List<DailyMetric> metrics) {
   ];
 }
 
-String _formatGain(AppLocalizations l10n, double? gramsPerDay) {
-  if (gramsPerDay == null) return l10n.emDash;
-  return l10n.gramsPerDay(gramsPerDay.toStringAsFixed(1));
-}
+class _ChartHeading extends StatelessWidget {
+  const _ChartHeading({required this.title, required this.subtitle});
 
-String _trendLabel(AppLocalizations l10n, WeightTrend trend) {
-  return switch (trend) {
-    WeightTrend.rising => l10n.trendRising,
-    WeightTrend.falling => l10n.trendFalling,
-    WeightTrend.stable => l10n.trendStable,
-    WeightTrend.unknown => l10n.trendUnknown,
-  };
-}
-
-class _MetricRow extends StatelessWidget {
-  const _MetricRow({required this.label, required this.value});
-
-  final String label;
-  final String value;
+  final String title;
+  final String subtitle;
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.bodyLarge;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(child: Text(label, style: style)),
-          Text(value, style: style),
+          Text(
+            title,
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.2,
+              color: dark
+                  ? AppColors.onSurface
+                  : Theme.of(context).colorScheme.onSurface,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            subtitle,
+            style: TextStyle(
+              fontSize: 12,
+              letterSpacing: 0.15,
+              color: dark
+                  ? AppColors.muted
+                  : Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
         ],
       ),
     );

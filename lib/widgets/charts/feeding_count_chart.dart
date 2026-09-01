@@ -1,10 +1,10 @@
-import 'dart:math' as math;
-
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
+import '../../theme/app_colors.dart';
 import '../../utils/date_utils.dart';
+import '../../utils/weekday_letter.dart';
+import 'bar_value_label.dart';
 import 'chart_day_value.dart';
 import 'day_bar_touch.dart';
 
@@ -15,58 +15,66 @@ class FeedingCountChart extends StatelessWidget {
     this.emptyLabel = 'No feeding data to chart.',
     this.onDaySelected,
     this.selectedDay,
+    this.height = 140,
   });
 
   final List<ChartDayValue> points;
   final String emptyLabel;
   final ValueChanged<DateTime>? onDaySelected;
   final DateTime? selectedDay;
+  final double height;
 
   @override
   Widget build(BuildContext context) {
     if (points.isEmpty) {
-      return SizedBox(height: 220, child: Center(child: Text(emptyLabel)));
+      return SizedBox(
+        height: height,
+        child: Center(child: Text(emptyLabel)),
+      );
     }
 
-    final colorScheme = Theme.of(context).colorScheme;
-    final origin = startOfLocalDay(points.first.day);
-    var maxY = points.map((p) => p.value).reduce(math.max);
-    if (maxY <= 0) {
-      maxY = 1;
-    } else {
-      maxY *= 1.15;
-    }
+    final languageCode = Localizations.localeOf(context).languageCode;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final accent = dark
+        ? AppColors.accent.withValues(alpha: 0.75)
+        : Theme.of(context).colorScheme.tertiary;
+    final labelColor = dark
+        ? AppColors.accent
+        : Theme.of(context).colorScheme.onSurface;
+    final fontSize = barValueFontSize(points.length);
+    final maxY = barChartMaxY(points.map((p) => p.value), chartHeight: height);
     final groups = [
-      for (final point in points)
+      for (var i = 0; i < points.length; i++)
         BarChartGroupData(
-          x: startOfLocalDay(point.day).difference(origin).inDays,
+          x: i,
           barRods: [
             BarChartRodData(
-              toY: point.value,
+              toY: points[i].value,
               color: dayBarColor(
-                base: colorScheme.tertiary,
-                point: point,
+                base: accent,
+                point: points[i],
                 selectedDay: selectedDay,
               ),
               width: _barWidth(points.length),
               borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(4),
+                top: Radius.circular(3),
               ),
               backDrawRodData: dayBarHitTarget(maxY),
+              label: barValueRodLabel(
+                text: formatChartCount(points[i].value),
+                color: labelColor,
+                selected:
+                    selectedDay != null &&
+                    isSameLocalDay(points[i].day, selectedDay!),
+                fontSize: fontSize,
+              ),
             ),
           ],
         ),
     ];
 
-    final gridColor = colorScheme.onSurface.withValues(alpha: 0.2);
-    final titleStyle = TextStyle(fontSize: 10, color: colorScheme.onSurface);
-    final dateFormat = DateFormat.Md(
-      Localizations.localeOf(context).toString(),
-    );
-    final bottomInterval = points.length > 10 ? 2.0 : 1.0;
-
     return SizedBox(
-      height: 220,
+      height: height,
       child: BarChart(
         BarChartData(
           minY: 0,
@@ -77,17 +85,8 @@ class FeedingCountChart extends StatelessWidget {
             points: points,
             onDaySelected: onDaySelected,
           ),
-          gridData: FlGridData(
-            show: true,
-            getDrawingHorizontalLine: (_) =>
-                FlLine(color: gridColor, strokeWidth: 1),
-            getDrawingVerticalLine: (_) =>
-                FlLine(color: gridColor, strokeWidth: 1),
-          ),
-          borderData: FlBorderData(
-            show: true,
-            border: Border.all(color: gridColor),
-          ),
+          gridData: const FlGridData(show: false),
+          borderData: FlBorderData(show: false),
           titlesData: FlTitlesData(
             topTitles: const AxisTitles(
               sideTitles: SideTitles(showTitles: false),
@@ -95,37 +94,38 @@ class FeedingCountChart extends StatelessWidget {
             rightTitles: const AxisTitles(
               sideTitles: SideTitles(showTitles: false),
             ),
-            leftTitles: AxisTitles(
-              sideTitles: SideTitles(
-                showTitles: true,
-                reservedSize: 36,
-                getTitlesWidget: (value, meta) {
-                  if ((value - value.round()).abs() > 0.05) {
-                    return const SizedBox.shrink();
-                  }
-                  return SideTitleWidget(
-                    meta: meta,
-                    space: 6,
-                    child: Text('${value.round()}', style: titleStyle),
-                  );
-                },
-              ),
+            leftTitles: const AxisTitles(
+              sideTitles: SideTitles(showTitles: false),
             ),
             bottomTitles: AxisTitles(
               sideTitles: SideTitles(
                 showTitles: true,
-                reservedSize: 28,
-                interval: bottomInterval,
+                reservedSize: 22,
+                interval: points.length > 14 ? 2 : 1,
                 getTitlesWidget: (value, meta) {
-                  final days = value.round();
-                  if ((value - days).abs() > 0.05) {
+                  final index = value.round();
+                  if ((value - index).abs() > 0.05) {
                     return const SizedBox.shrink();
                   }
-                  final date = origin.add(Duration(days: days));
+                  if (index < 0 || index >= points.length) {
+                    return const SizedBox.shrink();
+                  }
                   return SideTitleWidget(
                     meta: meta,
                     space: 4,
-                    child: Text(dateFormat.format(date), style: titleStyle),
+                    child: Text(
+                      weekdayLetter(
+                        startOfLocalDay(points[index].day),
+                        languageCode: languageCode,
+                      ),
+                      style: TextStyle(
+                        fontSize: 10,
+                        letterSpacing: 0.4,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? AppColors.muted
+                            : Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
                   );
                 },
               ),
@@ -138,7 +138,7 @@ class FeedingCountChart extends StatelessWidget {
 }
 
 double _barWidth(int count) {
-  if (count <= 7) return 16;
-  if (count <= 14) return 12;
-  return 8;
+  if (count <= 7) return 12;
+  if (count <= 14) return 7;
+  return 4;
 }

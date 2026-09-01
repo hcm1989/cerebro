@@ -46,9 +46,28 @@ void main() {
     await tester.pumpWidget(const ProviderScope(child: CerebroApp()));
     await tester.pump();
     expect(find.text('Cerebro'), findsWidgets);
-    expect(find.text('Ainda não há registos hoje'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Alimentação'), 80);
     expect(find.text('Alimentação'), findsOneWidget);
+    expect(find.text('Sono'), findsWidgets);
+    expect(find.text('Água'), findsOneWidget);
+  });
+
+  testWidgets('Home 2x2 grid fits a 360px phone', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(360, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    tester.platformDispatcher.localeTestValue = const Locale('pt', 'PT');
+    addTearDown(tester.platformDispatcher.clearLocaleTestValue);
+
+    await tester.pumpWidget(const ProviderScope(child: CerebroApp()));
+    await tester.pump();
+
+    expect(find.text('Alimentação'), findsOneWidget);
+    expect(find.text('Sono'), findsWidgets);
+    expect(find.text('Fralda'), findsOneWidget);
+    expect(find.text('Peso'), findsOneWidget);
+    expect(find.text('Água'), findsOneWidget);
+    expect(find.text('Nota'), findsOneWidget);
+    expect(find.text('Saúde'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('baby profile banner wraps as a paragraph on a 360px phone', (

@@ -287,6 +287,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabNotes => 'Notes';
 
   @override
+  String get tabMore => 'More';
+
+  @override
+  String get noteLabel => 'Note';
+
+  @override
+  String get moreSectionBaby => 'Baby';
+
+  @override
+  String get moreSectionMother => 'Mother';
+
+  @override
+  String get moreSectionAccount => 'Account';
+
+  @override
+  String sleepStatusLate(String time) {
+    return 'Late · due $time';
+  }
+
+  @override
   String get addNote => 'Add note';
 
   @override
@@ -318,6 +338,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get monthly => 'Monthly';
+
+  @override
+  String get periodDay => 'Day';
+
+  @override
+  String get periodWeek => 'Week';
+
+  @override
+  String get periodMonth => 'Month';
+
+  @override
+  String get tapBarHint => 'Tap a bar';
+
+  @override
+  String get noData => 'No data';
 
   @override
   String get periodTotals => 'Period totals';
@@ -361,6 +396,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get feedingCountChart => 'Feeding count';
+
+  @override
+  String get sleepChartSubtitle => 'hours per day';
+
+  @override
+  String get feedingChartSubtitle => 'per day';
 
   @override
   String get babyWeightChart => 'Baby weight';

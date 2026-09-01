@@ -6,13 +6,22 @@ import '../l10n/app_localizations.dart';
 import '../providers/locale_settings_provider.dart';
 
 class LanguageButton extends ConsumerWidget {
-  const LanguageButton({super.key});
+  const LanguageButton({
+    super.key,
+    this.iconSize,
+    this.visualDensity,
+  });
+
+  final double? iconSize;
+  final VisualDensity? visualDensity;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     return IconButton(
       tooltip: l10n.languageTooltip,
+      iconSize: iconSize,
+      visualDensity: visualDensity,
       icon: const Icon(Icons.language),
       onPressed: () => _showPicker(context, ref),
     );
