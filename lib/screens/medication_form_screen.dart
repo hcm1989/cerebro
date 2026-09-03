@@ -6,7 +6,9 @@ import 'package:go_router/go_router.dart';
 import '../l10n/app_localizations.dart';
 import '../models/medication.dart';
 import '../providers/medication_provider.dart';
+import '../providers/notification_provider.dart';
 import '../providers/theme_settings_provider.dart';
+import '../utils/medication_reminder.dart';
 import '../widgets/date_time_picker_field.dart';
 import '../widgets/large_action_button.dart';
 
@@ -31,6 +33,8 @@ class _MedicationFormScreenState extends ConsumerState<MedicationFormScreen> {
   DoseUnit _unit = DoseUnit.ml;
   DateTime _at = DateTime.now();
   DateTime? _nextDoseAt;
+  bool _reminderEnabled = false;
+  late int _reminderMinutes;
   bool _missingEntry = false;
 
   bool get _isEditing {
@@ -41,6 +45,7 @@ class _MedicationFormScreenState extends ConsumerState<MedicationFormScreen> {
   @override
   void initState() {
     super.initState();
+    _reminderMinutes = reminderMinutesFromClock(_at.hour, _at.minute);
     if (!_isEditing) return;
     final id = widget.entryId!;
     Medication? found;
@@ -64,6 +69,10 @@ class _MedicationFormScreenState extends ConsumerState<MedicationFormScreen> {
     _at = found.at;
     _nextDoseAt = found.nextDoseAt;
     _notesController.text = found.notes;
+    _reminderEnabled = found.reminderEnabled;
+    _reminderMinutes =
+        found.reminderMinutes ??
+        reminderMinutesFromClock(found.at.hour, found.at.minute);
   }
 
   String _decimalText(double value) {
@@ -95,6 +104,38 @@ class _MedicationFormScreenState extends ConsumerState<MedicationFormScreen> {
         .showSnackBar(SnackBar(content: Text(message)));
   }
 
+  Future<void> _toggleReminder(bool enabled) async {
+    if (!enabled) {
+      setState(() => _reminderEnabled = false);
+      return;
+    }
+    var granted = false;
+    try {
+      granted = await ref.read(notificationServiceProvider).requestPermission();
+    } catch (_) {
+      granted = false;
+    }
+    if (!mounted) return;
+    if (!granted) {
+      setState(() => _reminderEnabled = false);
+      _showError(AppLocalizations.of(context).notificationPermissionDenied);
+      return;
+    }
+    setState(() => _reminderEnabled = true);
+  }
+
+  Future<void> _pickReminderTime() async {
+    final clock = reminderClock(_reminderMinutes);
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: clock.hour, minute: clock.minute),
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _reminderMinutes = reminderMinutesFromClock(picked.hour, picked.minute);
+    });
+  }
+
   void _save() {
     final name = _nameController.text.trim();
     if (name.isEmpty) {
@@ -118,6 +159,9 @@ class _MedicationFormScreenState extends ConsumerState<MedicationFormScreen> {
       at: _at,
       nextDoseAt: _nextDoseAt,
       notes: _notesController.text.trim(),
+      reminderEnabled: _reminderEnabled,
+      reminderMinutes: _reminderEnabled ? _reminderMinutes : null,
+      repeatDaily: _reminderEnabled,
     );
     final notifier = ref.read(medicationListProvider.notifier);
     if (_isEditing) {
@@ -171,10 +215,7 @@ class _MedicationFormScreenState extends ConsumerState<MedicationFormScreen> {
               onPressed: _confirmDelete,
               icon: const Icon(Icons.delete),
             ),
-          TextButton(
-            onPressed: _leave,
-            child: Text(l10n.cancel),
-          ),
+          TextButton(onPressed: _leave, child: Text(l10n.cancel)),
         ],
       ),
       body: SafeArea(
@@ -274,9 +315,7 @@ class _MedicationFormScreenState extends ConsumerState<MedicationFormScreen> {
                 height: chipMin,
                 child: OutlinedButton(
                   onPressed: () => setState(() {
-                    _nextDoseAt = DateTime.now().add(
-                      const Duration(hours: 4),
-                    );
+                    _nextDoseAt = DateTime.now().add(const Duration(hours: 4));
                   }),
                   child: Text(l10n.setNextDose),
                 ),
@@ -295,6 +334,42 @@ class _MedicationFormScreenState extends ConsumerState<MedicationFormScreen> {
                 child: OutlinedButton(
                   onPressed: () => setState(() => _nextDoseAt = null),
                   child: Text(l10n.clearNextDose),
+                ),
+              ),
+            ],
+            const SizedBox(height: 24),
+            ConstrainedBox(
+              constraints: BoxConstraints(minHeight: chipMin),
+              child: SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.reminderOn, style: _labelStyle),
+                value: _reminderEnabled,
+                onChanged: _toggleReminder,
+              ),
+            ),
+            if (_reminderEnabled) ...[
+              const SizedBox(height: 8),
+              ConstrainedBox(
+                constraints: BoxConstraints(minHeight: chipMin),
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l10n.reminderTime, style: _labelStyle),
+                  trailing: Text(
+                    TimeOfDay(
+                      hour: reminderClock(_reminderMinutes).hour,
+                      minute: reminderClock(_reminderMinutes).minute,
+                    ).format(context),
+                    style: _labelStyle,
+                  ),
+                  onTap: _pickReminderTime,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                l10n.reminderDailyHint,
+                style: TextStyle(
+                  fontSize: 16,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ],

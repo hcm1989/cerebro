@@ -45,15 +45,15 @@ class SyncService {
     Future<List<ConnectivityResult>> Function()? checkConnectivity,
     Stream<List<ConnectivityResult>>? connectivityChanges,
     Duration debounce = const Duration(milliseconds: 500),
-  })  : _clientOverride = client,
-        _authOverride = auth,
-        _familyOverride = family,
-        _recordSyncOverride = recordSyncBox,
-        _settingsOverride = settingsBox,
-        _currentUserFn = currentUser,
-        _checkConnectivityFn = checkConnectivity,
-        _connectivityChangesOverride = connectivityChanges,
-        _debounceDuration = debounce;
+  }) : _clientOverride = client,
+       _authOverride = auth,
+       _familyOverride = family,
+       _recordSyncOverride = recordSyncBox,
+       _settingsOverride = settingsBox,
+       _currentUserFn = currentUser,
+       _checkConnectivityFn = checkConnectivity,
+       _connectivityChangesOverride = connectivityChanges,
+       _debounceDuration = debounce;
 
   static const lastPullKey = 'syncLastPull';
   static const lastPullFamilyKey = 'syncLastPullFamilyId';
@@ -189,8 +189,7 @@ class SyncService {
     unawaited(_statusController.close());
   }
 
-  AuthService get _authService =>
-      _authOverride ?? AuthService(client: _client);
+  AuthService get _authService => _authOverride ?? AuthService(client: _client);
 
   AuthUser? get _user {
     final fn = _currentUserFn;
@@ -209,12 +208,7 @@ class SyncService {
 
   SupabaseClient? get _client {
     if (_clientOverride != null) return _clientOverride;
-    if (!SupabaseConfig.isConfigured) return null;
-    try {
-      return Supabase.instance.client;
-    } catch (_) {
-      return null;
-    }
+    return SupabaseConfig.clientOrNull();
   }
 
   String? get _familyId {
@@ -253,33 +247,24 @@ class SyncService {
 
   void _listenAuth() {
     try {
-      _authSub = _authService.authStateChanges.listen(
-        (_) {
-          unawaited(_refreshStatusAndSync());
-        },
-        onError: (_, _) {},
-      );
+      _authSub = _authService.authStateChanges.listen((_) {
+        unawaited(_refreshStatusAndSync());
+      }, onError: (_, _) {});
     } catch (_) {}
   }
 
   void _listenConnectivity() {
     final injected = _connectivityChangesOverride;
     if (injected != null) {
-      _connectivitySub = injected.listen(
-        (_) {
-          unawaited(_refreshStatusAndSync());
-        },
-        onError: (_, _) {},
-      );
+      _connectivitySub = injected.listen((_) {
+        unawaited(_refreshStatusAndSync());
+      }, onError: (_, _) {});
       return;
     }
     try {
-      _connectivitySub = Connectivity().onConnectivityChanged.listen(
-        (_) {
-          unawaited(_refreshStatusAndSync());
-        },
-        onError: (_, _) {},
-      );
+      _connectivitySub = Connectivity().onConnectivityChanged.listen((_) {
+        unawaited(_refreshStatusAndSync());
+      }, onError: (_, _) {});
     } catch (_) {}
   }
 
@@ -299,8 +284,8 @@ class SyncService {
         _familySub = HiveBoxes.families
             .watch(key: HiveService.currentFamilyKey)
             .listen((_) {
-          unawaited(_refreshStatusAndSync());
-        });
+              unawaited(_refreshStatusAndSync());
+            });
       }
     } catch (_) {}
   }
@@ -399,23 +384,17 @@ class SyncService {
       final payload = local == null
           ? <String, dynamic>{}
           : RemoteMappers.payloadToJson(local);
-      await client.from('records').upsert(
-        {
-          'family_id': familyId,
-          'collection': meta.collection,
-          'record_id': meta.id,
-          'updated_at': meta.updatedAt.toUtc().toIso8601String(),
-          'created_by': meta.createdById,
-          'created_by_name': meta.createdByName,
-          'payload': payload,
-          'deleted': deleted,
-        },
-        onConflict: 'family_id,collection,record_id',
-      );
-      metas.put(
-        meta.id,
-        meta.copyWith(dirty: false, deleted: deleted),
-      );
+      await client.from('records').upsert({
+        'family_id': familyId,
+        'collection': meta.collection,
+        'record_id': meta.id,
+        'updated_at': meta.updatedAt.toUtc().toIso8601String(),
+        'created_by': meta.createdById,
+        'created_by_name': meta.createdByName,
+        'payload': payload,
+        'deleted': deleted,
+      }, onConflict: 'family_id,collection,record_id');
+      metas.put(meta.id, meta.copyWith(dirty: false, deleted: deleted));
       maxAt = _maxTime(maxAt, meta.updatedAt);
     }
     return maxAt;
@@ -644,10 +623,7 @@ class SyncService {
         if (record is BabyProfile &&
             Hive.isBoxOpen(HiveService.babyProfilesBox)) {
           final value = record.copyWith(id: HiveService.currentBabyProfileKey);
-          HiveBoxes.babyProfiles.put(
-            HiveService.currentBabyProfileKey,
-            value,
-          );
+          HiveBoxes.babyProfiles.put(HiveService.currentBabyProfileKey, value);
         }
     }
   }

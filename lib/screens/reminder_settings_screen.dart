@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/auth_provider.dart';
 import '../providers/baby_profile_provider.dart';
+import '../providers/notification_provider.dart';
 import '../providers/reminder_provider.dart';
 import '../providers/reminder_settings_provider.dart';
 import '../providers/theme_settings_provider.dart';

@@ -1,7 +1,13 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
+
+import '../utils/medication_reminder.dart';
+
+/// Last notification payload that launched or was tapped. UI consumes it.
+final ValueNotifier<String?> notificationLaunchPayload = ValueNotifier(null);
 
 class NotificationService {
   NotificationService({FlutterLocalNotificationsPlugin? plugin})
@@ -13,8 +19,13 @@ class NotificationService {
   static const feedingNotificationId = 1001;
   static const weighNotificationId = 1002;
   static const _medicationIdBase = 200000;
+  static const _dailyMedicationIdBase = 500000;
   static const _vaccineIdBase = 300000;
   static const _appointmentIdBase = 400000;
+
+  /// Recurring daily match so the OS keeps the alarm after the app is killed.
+  static const DateTimeComponents dailyMatchComponents =
+      DateTimeComponents.time;
 
   static const _androidChannel = AndroidNotificationDetails(
     'cerebro_reminders',
@@ -44,15 +55,41 @@ class NotificationService {
       requestSoundPermission: false,
     );
     const linux = LinuxInitializationSettings(defaultActionName: 'Open');
-    await _plugin.initialize(
-      const InitializationSettings(
-        android: android,
-        iOS: darwin,
-        macOS: darwin,
-        linux: linux,
-      ),
-    );
+    try {
+      await _plugin.initialize(
+        const InitializationSettings(
+          android: android,
+          iOS: darwin,
+          macOS: darwin,
+          linux: linux,
+        ),
+        onDidReceiveNotificationResponse: _onNotificationResponse,
+      );
+      await _captureLaunchPayload();
+    } catch (_) {
+      // Tests and hosts without the plugin still start.
+    }
     _initialized = true;
+  }
+
+  Future<void> _captureLaunchPayload() async {
+    try {
+      final details = await _plugin.getNotificationAppLaunchDetails();
+      if (details?.didNotificationLaunchApp == true) {
+        _storePayload(details?.notificationResponse?.payload);
+      }
+    } catch (_) {
+      // Plugin missing in tests / unsupported hosts.
+    }
+  }
+
+  static void _onNotificationResponse(NotificationResponse response) {
+    _storePayload(response.payload);
+  }
+
+  static void _storePayload(String? payload) {
+    if (payload == null || payload.isEmpty) return;
+    notificationLaunchPayload.value = payload;
   }
 
   Future<bool> requestPermission() async {
@@ -122,6 +159,47 @@ class NotificationService {
     await _schedule(idForMedication(id), title, body, at);
   }
 
+  /// Repeats every day at [minutesFromMidnight]. Does not use quiet hours —
+  /// night doses still need a reminder.
+  Future<void> scheduleDailyMedication({
+    required String id,
+    required String title,
+    required String body,
+    required int minutesFromMidnight,
+  }) async {
+    try {
+      await init();
+      final notificationId = idForDailyMedication(id);
+      final at = nextDailyOccurrence(minutesFromMidnight);
+      const details = NotificationDetails(
+        android: _androidChannel,
+        iOS: DarwinNotificationDetails(),
+      );
+      await _plugin.zonedSchedule(
+        notificationId,
+        title,
+        body,
+        _toTz(at),
+        details,
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        matchDateTimeComponents: dailyMatchComponents,
+        payload: medicationReminderPayload(id),
+      );
+    } on UnimplementedError {
+      return;
+    } catch (_) {
+      return;
+    }
+  }
+
+  Future<void> cancelDailyMedication(String id) async {
+    try {
+      await cancel(idForDailyMedication(id));
+    } catch (_) {
+      return;
+    }
+  }
+
   Future<void> scheduleVaccine(
     String id,
     String title,
@@ -164,6 +242,10 @@ class NotificationService {
     return _medicationIdBase + (id.hashCode & 0x3fffffff) % 100000;
   }
 
+  static int idForDailyMedication(String id) {
+    return _dailyMedicationIdBase + (id.hashCode & 0x3fffffff) % 100000;
+  }
+
   static int idForVaccine(String id) {
     return _vaccineIdBase + (id.hashCode & 0x3fffffff) % 100000;
   }
@@ -173,23 +255,14 @@ class NotificationService {
   }
 
   /// Quiet hours wrap midnight: [start, 24) U [0, end).
-  static bool isQuietHour(
-    DateTime at, {
-    int start = 22,
-    int end = 7,
-  }) {
+  static bool isQuietHour(DateTime at, {int start = 22, int end = 7}) {
     final hour = at.hour;
     if (start == end) return false;
     if (start > end) return hour >= start || hour < end;
     return hour >= start && hour < end;
   }
 
-  Future<void> _schedule(
-    int id,
-    String title,
-    String body,
-    DateTime at,
-  ) async {
+  Future<void> _schedule(int id, String title, String body, DateTime at) async {
     await init();
     if (!at.isAfter(DateTime.now())) return;
     const details = NotificationDetails(

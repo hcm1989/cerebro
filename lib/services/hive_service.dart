@@ -6,6 +6,7 @@ import '../models/diaper.dart';
 import '../models/family.dart';
 import '../models/feeding.dart';
 import '../models/height_entry.dart';
+import '../models/inventory_item.dart';
 import '../models/medication.dart';
 import '../models/milestone.dart';
 import '../models/mother_meal.dart';
@@ -41,6 +42,7 @@ class HiveService {
   static const motherSleepsBox = 'mother_sleeps';
   static const recordSyncBox = 'record_sync';
   static const familiesBox = 'families';
+  static const inventoryBox = 'inventory';
   static const currentBabyProfileKey = 'current';
   static const currentFamilyKey = 'current';
   static const walkDraftKey = 'walkDraft';
@@ -86,6 +88,7 @@ class HiveService {
     motherSleepsBox,
     recordSyncBox,
     familiesBox,
+    inventoryBox,
   ];
 
   static Future<void> init() async {
@@ -162,6 +165,9 @@ class HiveService {
     if (!Hive.isAdapterRegistered(18)) {
       Hive.registerAdapter(FamilyCacheAdapter());
     }
+    if (!Hive.isAdapterRegistered(19)) {
+      Hive.registerAdapter(InventoryItemAdapter());
+    }
   }
 
   static Future<void> _openBoxes() async {
@@ -186,6 +192,7 @@ class HiveService {
       Hive.openBox<MotherSleep>(motherSleepsBox),
       Hive.openBox<SyncMeta>(recordSyncBox),
       Hive.openBox<FamilyCache>(familiesBox),
+      Hive.openBox<InventoryItem>(inventoryBox),
     ]);
   }
 }

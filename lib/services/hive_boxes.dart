@@ -6,6 +6,7 @@ import '../models/diaper.dart';
 import '../models/family.dart';
 import '../models/feeding.dart';
 import '../models/height_entry.dart';
+import '../models/inventory_item.dart';
 import '../models/medication.dart';
 import '../models/milestone.dart';
 import '../models/mother_meal.dart';
@@ -78,4 +79,7 @@ class HiveBoxes {
 
   static Box<FamilyCache> get families =>
       Hive.box<FamilyCache>(HiveService.familiesBox);
+
+  static Box<InventoryItem> get inventory =>
+      Hive.box<InventoryItem>(HiveService.inventoryBox);
 }

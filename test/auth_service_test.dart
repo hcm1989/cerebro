@@ -8,7 +8,25 @@ void main() {
   test('empty dart-defines leave Supabase unconfigured', () {
     expect(SupabaseConfig.url, isEmpty);
     expect(SupabaseConfig.anonKey, isEmpty);
+    expect(SupabaseConfig.supabaseUrl, isEmpty);
+    expect(SupabaseConfig.supabaseAnonKey, isEmpty);
     expect(SupabaseConfig.isConfigured, isFalse);
+  });
+
+  test('isConfigured passes only when URL and anon key are both present', () {
+    expect(SupabaseConfig.isConfiguredFor('', ''), isFalse);
+    expect(
+      SupabaseConfig.isConfiguredFor('https://x.supabase.co', ''),
+      isFalse,
+    );
+    expect(SupabaseConfig.isConfiguredFor('', 'anon-key'), isFalse);
+    expect(
+      SupabaseConfig.isConfiguredFor(
+        '  https://x.supabase.co  ',
+        '  eyJanon  ',
+      ),
+      isTrue,
+    );
   });
 
   test('AuthService stays local-only when unconfigured', () async {

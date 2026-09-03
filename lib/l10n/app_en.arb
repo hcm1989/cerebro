@@ -465,6 +465,9 @@
   "upcoming": "Upcoming",
   "place": "Place",
   "reminderOn": "Reminder",
+  "reminderTime": "Reminder time",
+  "reminderDailyHint": "Notification every day at this time",
+  "notificationPermissionDenied": "Notifications are off. Enable them in system settings to get a daily reminder.",
   "photo": "Photo",
   "takePhoto": "Camera",
   "pickPhoto": "Gallery",
@@ -637,5 +640,17 @@
   "errorSignOut": "Could not sign out.",
   "codeCopied": "Code copied.",
   "accountLocalHint": "Using this device only. Sign in to share with family.",
-  "familyAskOwner": "Ask the family owner for the invite code."
+  "familyAskOwner": "Ask the family owner for the invite code.",
+  "stock": "Stock",
+  "diapersStock": "Diapers",
+  "wipesStock": "Wipes",
+  "stockLow": "Low stock",
+  "stockEmpty": "Stock is not set yet",
+  "setStock": "Set stock",
+  "addPack": "+ Pack",
+  "adjustStock": "Adjust",
+  "deductFromStock": "Deduct from stock",
+  "usedWipes": "Wipes",
+  "packAmount": "Pack quantity",
+  "initialStock": "Quantity"
 }

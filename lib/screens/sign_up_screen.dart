@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/auth_provider.dart';
 import '../providers/family_provider.dart';
+import '../providers/sync_status_provider.dart';
 import '../providers/theme_settings_provider.dart';
 import '../services/auth_service.dart';
 import '../widgets/large_action_button.dart';
@@ -57,13 +58,15 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
 
     setState(() => _busy = true);
     try {
-      await ref.read(authSessionProvider.notifier).signUp(
-        email,
-        password,
-        _nameController.text,
-      );
+      await ref
+          .read(authSessionProvider.notifier)
+          .signUp(email, password, _nameController.text);
       if (!mounted) return;
       await ref.read(familyProvider.notifier).refresh();
+      if (!mounted) return;
+      try {
+        await ref.read(syncServiceProvider).syncNow();
+      } catch (_) {}
       if (!mounted) return;
       context.go('/');
     } catch (error) {

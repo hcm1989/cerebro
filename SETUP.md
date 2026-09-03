@@ -151,10 +151,16 @@ Ignore the error if `records` is already in the publication.
 
 ## 4. Run the app with dart-define
 
-Never hardcode keys. From the repo root:
+Never hardcode the service_role key. Anon/publishable key only. From the repo root:
 
 ```bash
 flutter run --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co --dart-define=SUPABASE_ANON_KEY=YOUR_ANON_KEY
+```
+
+Gitignored file (same keys): copy `supabase.env.json.example` to `supabase.env.json`, then:
+
+```bash
+flutter run --dart-define-from-file=supabase.env.json
 ```
 
 On this machine the SDK may be `D:\Users\develop\flutter\bin\flutter.bat`.

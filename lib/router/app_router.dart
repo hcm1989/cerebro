@@ -32,6 +32,7 @@ import '../screens/sign_in_screen.dart';
 import '../screens/sign_up_screen.dart';
 import '../screens/sleep_form_screen.dart';
 import '../screens/stats_screen.dart';
+import '../screens/stock_screen.dart';
 import '../screens/symptom_form_screen.dart';
 import '../screens/vaccine_form_screen.dart';
 import '../screens/water_form_screen.dart';
@@ -132,6 +133,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: rootKey,
         path: '/health',
         builder: (context, state) => const HealthListScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootKey,
+        path: '/stock',
+        builder: (context, state) => const StockScreen(),
       ),
       GoRoute(
         parentNavigatorKey: rootKey,

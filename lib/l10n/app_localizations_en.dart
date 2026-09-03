@@ -821,6 +821,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderOn => 'Reminder';
 
   @override
+  String get reminderTime => 'Reminder time';
+
+  @override
+  String get reminderDailyHint => 'Notification every day at this time';
+
+  @override
+  String get notificationPermissionDenied =>
+      'Notifications are off. Enable them in system settings to get a daily reminder.';
+
+  @override
   String get photo => 'Photo';
 
   @override
@@ -1184,4 +1194,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get familyAskOwner => 'Ask the family owner for the invite code.';
+
+  @override
+  String get stock => 'Stock';
+
+  @override
+  String get diapersStock => 'Diapers';
+
+  @override
+  String get wipesStock => 'Wipes';
+
+  @override
+  String get stockLow => 'Low stock';
+
+  @override
+  String get stockEmpty => 'Stock is not set yet';
+
+  @override
+  String get setStock => 'Set stock';
+
+  @override
+  String get addPack => '+ Pack';
+
+  @override
+  String get adjustStock => 'Adjust';
+
+  @override
+  String get deductFromStock => 'Deduct from stock';
+
+  @override
+  String get usedWipes => 'Wipes';
+
+  @override
+  String get packAmount => 'Pack quantity';
+
+  @override
+  String get initialStock => 'Quantity';
 }

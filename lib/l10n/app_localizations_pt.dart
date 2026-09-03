@@ -824,6 +824,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get reminderOn => 'Lembrete';
 
   @override
+  String get reminderTime => 'Hora do lembrete';
+
+  @override
+  String get reminderDailyHint => 'Notificação todos os dias a esta hora';
+
+  @override
+  String get notificationPermissionDenied =>
+      'As notificações estão desativadas. Ative-as nas definições do sistema para receber um lembrete diário.';
+
+  @override
   String get photo => 'Foto';
 
   @override
@@ -1190,6 +1200,42 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get familyAskOwner => 'Peça o código de convite ao dono da família.';
+
+  @override
+  String get stock => 'Stock';
+
+  @override
+  String get diapersStock => 'Fraldas';
+
+  @override
+  String get wipesStock => 'Toalhitas';
+
+  @override
+  String get stockLow => 'Stock baixo';
+
+  @override
+  String get stockEmpty => 'Ainda não definiu stock';
+
+  @override
+  String get setStock => 'Definir stock';
+
+  @override
+  String get addPack => '+ Pack';
+
+  @override
+  String get adjustStock => 'Ajustar';
+
+  @override
+  String get deductFromStock => 'Descontar do stock';
+
+  @override
+  String get usedWipes => 'Toalhitas';
+
+  @override
+  String get packAmount => 'Quantidade da embalagem';
+
+  @override
+  String get initialStock => 'Quantidade';
 }
 
 /// The translations for Portuguese, as used in Portugal (`pt_PT`).
@@ -2011,6 +2057,16 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get reminderOn => 'Lembrete';
 
   @override
+  String get reminderTime => 'Hora do lembrete';
+
+  @override
+  String get reminderDailyHint => 'Notificação todos os dias a esta hora';
+
+  @override
+  String get notificationPermissionDenied =>
+      'As notificações estão desativadas. Ative-as nas definições do sistema para receber um lembrete diário.';
+
+  @override
   String get photo => 'Foto';
 
   @override
@@ -2377,4 +2433,40 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get familyAskOwner => 'Peça o código de convite ao dono da família.';
+
+  @override
+  String get stock => 'Stock';
+
+  @override
+  String get diapersStock => 'Fraldas';
+
+  @override
+  String get wipesStock => 'Toalhitas';
+
+  @override
+  String get stockLow => 'Stock baixo';
+
+  @override
+  String get stockEmpty => 'Ainda não definiu stock';
+
+  @override
+  String get setStock => 'Definir stock';
+
+  @override
+  String get addPack => '+ Pack';
+
+  @override
+  String get adjustStock => 'Ajustar';
+
+  @override
+  String get deductFromStock => 'Descontar do stock';
+
+  @override
+  String get usedWipes => 'Toalhitas';
+
+  @override
+  String get packAmount => 'Quantidade da embalagem';
+
+  @override
+  String get initialStock => 'Quantidade';
 }

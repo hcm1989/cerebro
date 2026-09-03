@@ -10,11 +10,7 @@ class AuthNotConfiguredException implements Exception {
 }
 
 class AuthUser {
-  const AuthUser({
-    required this.id,
-    required this.email,
-    this.displayName,
-  });
+  const AuthUser({required this.id, required this.email, this.displayName});
 
   final String id;
   final String email;
@@ -39,12 +35,7 @@ class AuthService {
 
   SupabaseClient? get _client {
     if (_clientOverride != null) return _clientOverride;
-    if (!SupabaseConfig.isConfigured) return null;
-    try {
-      return Supabase.instance.client;
-    } catch (_) {
-      return null;
-    }
+    return SupabaseConfig.clientOrNull();
   }
 
   AuthUser? get currentUser => _mapUser(_client?.auth.currentUser);
@@ -66,7 +57,7 @@ class AuthService {
     String password,
     String displayName,
   ) async {
-    final client = _requireClient();
+    final client = await _requireClient();
     final name = displayName.trim();
     final response = await client.auth.signUp(
       email: email.trim(),
@@ -77,7 +68,7 @@ class AuthService {
   }
 
   Future<AuthUser?> signIn(String email, String password) async {
-    final client = _requireClient();
+    final client = await _requireClient();
     final response = await client.auth.signInWithPassword(
       email: email.trim(),
       password: password,
@@ -91,8 +82,14 @@ class AuthService {
     await client.auth.signOut();
   }
 
-  SupabaseClient _requireClient() {
-    final client = _client;
+  Future<SupabaseClient> _requireClient() async {
+    final override = _clientOverride;
+    if (override != null) return override;
+    if (!SupabaseConfig.isConfigured) {
+      throw const AuthNotConfiguredException();
+    }
+    await SupabaseConfig.ensureInitialized();
+    final client = SupabaseConfig.clientOrNull();
     if (client == null) {
       throw const AuthNotConfiguredException();
     }

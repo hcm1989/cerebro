@@ -314,11 +314,7 @@ class RemoteMappers {
   }
 
   static Map<String, dynamic> heightToJson(HeightEntry value) {
-    return {
-      'id': value.id,
-      'cm': value.cm,
-      'date': _dateToJson(value.date),
-    };
+    return {'id': value.id, 'cm': value.cm, 'date': _dateToJson(value.date)};
   }
 
   static HeightEntry heightFromJson(dynamic raw) {
@@ -331,11 +327,7 @@ class RemoteMappers {
   }
 
   static Map<String, dynamic> waterToJson(WaterEntry value) {
-    return {
-      'id': value.id,
-      'ml': value.ml,
-      'at': _dateToJson(value.at),
-    };
+    return {'id': value.id, 'ml': value.ml, 'at': _dateToJson(value.at)};
   }
 
   static WaterEntry waterFromJson(dynamic raw) {
@@ -401,6 +393,10 @@ class RemoteMappers {
       'at': _dateToJson(value.at),
       'nextDoseAt': _dateToJsonOrNull(value.nextDoseAt),
       'notes': value.notes,
+      'reminderEnabled': value.reminderEnabled,
+      'reminderMinutes': value.reminderMinutes,
+      'repeatDaily': value.repeatDaily,
+      'reminderId': value.reminderId,
     };
   }
 
@@ -415,6 +411,10 @@ class RemoteMappers {
       at: _dateTime(json['at']),
       nextDoseAt: _dateTimeOrNull(json['nextDoseAt']),
       notes: _stringOrEmpty(json['notes']),
+      reminderEnabled: _bool(json['reminderEnabled']),
+      reminderMinutes: _intOrNull(json['reminderMinutes']),
+      repeatDaily: _bool(json['repeatDaily'], orElse: true),
+      reminderId: _intOrNull(json['reminderId']),
     );
   }
 
@@ -509,11 +509,7 @@ class RemoteMappers {
   }
 
   static Map<String, dynamic> motherWaterToJson(MotherWater value) {
-    return {
-      'id': value.id,
-      'ml': value.ml,
-      'at': _dateToJson(value.at),
-    };
+    return {'id': value.id, 'ml': value.ml, 'at': _dateToJson(value.at)};
   }
 
   static MotherWater motherWaterFromJson(dynamic raw) {
@@ -638,9 +634,7 @@ class RemoteMappers {
 Map<String, dynamic> _asJsonMap(dynamic raw) {
   if (raw is Map<String, dynamic>) return raw;
   if (raw is Map) {
-    return {
-      for (final entry in raw.entries) entry.key.toString(): entry.value,
-    };
+    return {for (final entry in raw.entries) entry.key.toString(): entry.value};
   }
   throw FormatException('Expected JSON object, got ${raw.runtimeType}');
 }

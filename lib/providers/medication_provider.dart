@@ -1,12 +1,18 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive/hive.dart';
 import 'package:uuid/uuid.dart';
 
 import '../models/medication.dart';
 import '../services/attribution.dart';
+import '../services/hive_service.dart';
+import '../services/notification_service.dart';
 import '../services/remote_mappers.dart';
+import '../utils/medication_reminder.dart';
 import 'auth_provider.dart';
 import 'hive_providers.dart';
+import 'notification_provider.dart';
 
 const _uuid = Uuid();
 
@@ -25,28 +31,71 @@ class MedicationListNotifier extends Notifier<List<Medication>> {
 
   void add(Medication medication) {
     final id = medication.id.isEmpty ? _uuid.v4() : medication.id;
-    final value = medication.id == id
-        ? medication
-        : medication.copyWith(id: id);
+    var value = medication.id == id ? medication : medication.copyWith(id: id);
+    value = _withReminderId(value);
     _box.put(id, value);
     Attribution.touch(
       id,
       SyncCollections.medication,
       user: ref.read(authSessionProvider),
     );
+    unawaited(_syncDailyReminder(value));
   }
 
   void update(Medication medication) {
     if (medication.id.isEmpty || !_box.containsKey(medication.id)) {
       return;
     }
-    _box.put(medication.id, medication);
+    final value = _withReminderId(medication);
+    _box.put(medication.id, value);
     Attribution.touch(medication.id, SyncCollections.medication);
+    unawaited(_syncDailyReminder(value));
   }
 
   void remove(String id) {
+    unawaited(ref.read(notificationServiceProvider).cancelDailyMedication(id));
     _box.delete(id);
     Attribution.markDeleted(id, SyncCollections.medication);
+  }
+
+  Medication _withReminderId(Medication medication) {
+    if (!medication.reminderEnabled) {
+      return medication.copyWith(reminderId: null);
+    }
+    final id = NotificationService.idForDailyMedication(medication.id);
+    if (medication.reminderId == id) return medication;
+    return medication.copyWith(reminderId: id);
+  }
+
+  bool _portuguese() {
+    try {
+      if (!Hive.isBoxOpen(HiveService.settingsBox)) return false;
+      final raw = Hive.box<dynamic>(HiveService.settingsBox)
+          .get(HiveService.localeKey);
+      return raw == 'pt_PT' || raw == 'pt';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> _syncDailyReminder(Medication medication) async {
+    try {
+      final service = ref.read(notificationServiceProvider);
+      final portuguese = _portuguese();
+      if (!medication.reminderEnabled || medication.reminderMinutes == null) {
+        await service.cancelDailyMedication(medication.id);
+        return;
+      }
+      await service.cancelDailyMedication(medication.id);
+      await service.scheduleDailyMedication(
+        id: medication.id,
+        title: portuguese ? 'Medicamento' : 'Medication',
+        body: medicationReminderBody(medication, portuguese: portuguese),
+        minutesFromMidnight: medication.reminderMinutes!,
+      );
+    } catch (_) {
+      return;
+    }
   }
 
   List<Medication> _sorted(Iterable<Medication> values) {

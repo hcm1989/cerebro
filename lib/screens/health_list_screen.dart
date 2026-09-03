@@ -12,6 +12,7 @@ import '../providers/symptom_provider.dart';
 import '../providers/theme_settings_provider.dart';
 import '../utils/date_utils.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/inventory_stock_row.dart';
 import '../widgets/large_action_button.dart';
 
 class _SelectedHealthDayNotifier extends Notifier<DateTime> {
@@ -58,6 +59,10 @@ class HealthListScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(l10n.health)),
       body: Column(
         children: [
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
+            child: InventoryStockRow(),
+          ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Row(

@@ -8,12 +8,9 @@ class AuthSessionNotifier extends Notifier<AuthUser?> {
   @override
   AuthUser? build() {
     final service = ref.watch(authServiceProvider);
-    final sub = service.authStateChanges.listen(
-      (user) {
-        state = user;
-      },
-      onError: (_, _) {},
-    );
+    final sub = service.authStateChanges.listen((user) {
+      state = user;
+    }, onError: (_, _) {});
     ref.onDispose(sub.cancel);
     return service.currentUser;
   }
@@ -29,11 +26,9 @@ class AuthSessionNotifier extends Notifier<AuthUser?> {
     String password,
     String displayName,
   ) async {
-    final user = await ref.read(authServiceProvider).signUp(
-      email,
-      password,
-      displayName,
-    );
+    final user = await ref
+        .read(authServiceProvider)
+        .signUp(email, password, displayName);
     state = user ?? ref.read(authServiceProvider).currentUser;
     return state;
   }

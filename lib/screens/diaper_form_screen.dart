@@ -4,7 +4,10 @@ import 'package:go_router/go_router.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/diaper.dart';
+import '../models/inventory_item.dart';
 import '../providers/diaper_provider.dart';
+import '../providers/inventory_provider.dart';
+import '../providers/theme_settings_provider.dart';
 import '../widgets/date_time_picker_field.dart';
 import '../widgets/large_action_button.dart';
 
@@ -22,6 +25,8 @@ class _DiaperFormScreenState extends ConsumerState<DiaperFormScreen> {
 
   DiaperKind _kind = DiaperKind.wet;
   DateTime _at = DateTime.now();
+  bool _deductFromStock = true;
+  bool _usedWipes = true;
   bool _missingEntry = false;
 
   bool get _isEditing {
@@ -64,7 +69,17 @@ class _DiaperFormScreenState extends ConsumerState<DiaperFormScreen> {
     ref
         .read(diaperListProvider.notifier)
         .add(Diaper(id: '', kind: kind, at: DateTime.now()));
+    _applyStock();
     _leave();
+  }
+
+  void _applyStock() {
+    if (!_deductFromStock) return;
+    final inventory = ref.read(inventoryListProvider.notifier);
+    inventory.consume(InventoryKind.diaper);
+    if (_usedWipes) {
+      inventory.consume(InventoryKind.wipes);
+    }
   }
 
   void _saveEdit() {
@@ -97,37 +112,68 @@ class _DiaperFormScreenState extends ConsumerState<DiaperFormScreen> {
   }
 
   Widget _buildCreate(AppLocalizations l10n) {
-    return Padding(
+    final night = ref.watch(themeSettingsProvider).nightMode;
+    final tapSize = night ? 64.0 : 56.0;
+    return ListView(
       padding: const EdgeInsets.all(16),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            l10n.tapToSaveNow,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 18),
+      children: [
+        _stockToggles(l10n, tapSize),
+        const SizedBox(height: 24),
+        Text(
+          l10n.tapToSaveNow,
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 18),
+        ),
+        const SizedBox(height: 24),
+        LargeActionButton(
+          icon: Icons.water_drop,
+          label: l10n.wet,
+          onPressed: () => _saveNow(DiaperKind.wet),
+        ),
+        const SizedBox(height: 12),
+        LargeActionButton(
+          icon: Icons.baby_changing_station,
+          label: l10n.dirty,
+          onPressed: () => _saveNow(DiaperKind.dirty),
+        ),
+        const SizedBox(height: 12),
+        LargeActionButton(
+          icon: Icons.layers,
+          label: l10n.both,
+          onPressed: () => _saveNow(DiaperKind.both),
+        ),
+      ],
+    );
+  }
+
+  Widget _stockToggles(AppLocalizations l10n, double tapSize) {
+    return Column(
+      children: [
+        ConstrainedBox(
+          constraints: BoxConstraints(minHeight: tapSize),
+          child: CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.deductFromStock, style: _labelStyle),
+            value: _deductFromStock,
+            onChanged: (value) {
+              setState(() => _deductFromStock = value ?? false);
+            },
           ),
-          const SizedBox(height: 24),
-          LargeActionButton(
-            icon: Icons.water_drop,
-            label: l10n.wet,
-            onPressed: () => _saveNow(DiaperKind.wet),
+        ),
+        ConstrainedBox(
+          constraints: BoxConstraints(minHeight: tapSize),
+          child: CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.usedWipes, style: _labelStyle),
+            value: _usedWipes,
+            onChanged: !_deductFromStock
+                ? null
+                : (value) {
+                    setState(() => _usedWipes = value ?? false);
+                  },
           ),
-          const SizedBox(height: 12),
-          LargeActionButton(
-            icon: Icons.baby_changing_station,
-            label: l10n.dirty,
-            onPressed: () => _saveNow(DiaperKind.dirty),
-          ),
-          const SizedBox(height: 12),
-          LargeActionButton(
-            icon: Icons.layers,
-            label: l10n.both,
-            onPressed: () => _saveNow(DiaperKind.both),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 

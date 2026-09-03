@@ -2,14 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/reminder.dart';
 import '../models/weight_entry.dart';
-import '../services/notification_service.dart';
 import '../utils/date_utils.dart';
+import '../utils/medication_reminder.dart';
 import '../utils/reminder_engine.dart';
 import '../l10n/app_locale.dart';
 import 'appointment_provider.dart';
 import 'feeding_provider.dart';
 import 'locale_settings_provider.dart';
 import 'medication_provider.dart';
+import 'notification_provider.dart';
 import 'reminder_settings_provider.dart';
 import 'vaccine_provider.dart';
 import 'weight_provider.dart';
@@ -42,11 +43,6 @@ final reminderListProvider = Provider<List<AppReminder>>((ref) {
   ];
 });
 
-/// Plugin wrapper only. Call [NotificationService.init] explicitly — never from build.
-final notificationServiceProvider = Provider<NotificationService>((ref) {
-  return NotificationService();
-});
-
 final reminderSyncProvider = Provider<ReminderSync>((ref) {
   return ReminderSync(ref);
 });
@@ -66,9 +62,23 @@ class ReminderSync {
     final appointments = _ref.read(appointmentListProvider);
 
     await service.cancelAll();
-    if (!settings.notificationsEnabled) return;
 
     final pt = _ref.read(localeSettingsProvider) == AppLocale.ptPT;
+    final medicationTitle = pt ? 'Medicamento' : 'Medication';
+    for (final medication in medications) {
+      if (!medication.reminderEnabled || medication.reminderMinutes == null) {
+        continue;
+      }
+      await service.scheduleDailyMedication(
+        id: medication.id,
+        title: medicationTitle,
+        body: medicationReminderBody(medication, portuguese: pt),
+        minutesFromMidnight: medication.reminderMinutes!,
+      );
+    }
+
+    if (!settings.notificationsEnabled) return;
+
     final appTitle = 'Cerebro';
     final feedingBody = pt ? 'Hora de alimentar' : 'Time to feed';
     final weighBody = pt ? 'Hora de pesar o bebé' : 'Time to weigh the baby';
@@ -105,9 +115,8 @@ class ReminderSync {
         for (final entry in babies) {
           if (entry.date.isAfter(last.date)) last = entry;
         }
-        final dueDay = startOfLocalDay(
-          last.date,
-        ).add(Duration(days: settings.weighReminderDays));
+        final dueDay = startOfLocalDay(last.date)
+            .add(Duration(days: settings.weighReminderDays));
         final when = DateTime(dueDay.year, dueDay.month, dueDay.day, 10);
         await service.scheduleWeighReminder(
           when,

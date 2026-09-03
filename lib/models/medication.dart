@@ -14,6 +14,10 @@ class Medication {
     required this.at,
     this.nextDoseAt,
     this.notes = '',
+    this.reminderEnabled = false,
+    this.reminderMinutes,
+    this.repeatDaily = true,
+    this.reminderId,
   });
 
   final String id;
@@ -25,6 +29,14 @@ class Medication {
   final DateTime? nextDoseAt;
   final String notes;
 
+  /// Daily reminder is independent of the logged [at] dose time.
+  final bool reminderEnabled;
+
+  /// Minutes from local midnight. Null when the reminder is off.
+  final int? reminderMinutes;
+  final bool repeatDaily;
+  final int? reminderId;
+
   Medication copyWith({
     String? id,
     String? name,
@@ -34,6 +46,10 @@ class Medication {
     DateTime? at,
     Object? nextDoseAt = _unset,
     String? notes,
+    bool? reminderEnabled,
+    Object? reminderMinutes = _unset,
+    bool? repeatDaily,
+    Object? reminderId = _unset,
   }) {
     return Medication(
       id: id ?? this.id,
@@ -46,6 +62,14 @@ class Medication {
           ? this.nextDoseAt
           : nextDoseAt as DateTime?,
       notes: notes ?? this.notes,
+      reminderEnabled: reminderEnabled ?? this.reminderEnabled,
+      reminderMinutes: identical(reminderMinutes, _unset)
+          ? this.reminderMinutes
+          : reminderMinutes as int?,
+      repeatDaily: repeatDaily ?? this.repeatDaily,
+      reminderId: identical(reminderId, _unset)
+          ? this.reminderId
+          : reminderId as int?,
     );
   }
 
@@ -60,7 +84,11 @@ class Medication {
             reason == other.reason &&
             at == other.at &&
             nextDoseAt == other.nextDoseAt &&
-            notes == other.notes;
+            notes == other.notes &&
+            reminderEnabled == other.reminderEnabled &&
+            reminderMinutes == other.reminderMinutes &&
+            repeatDaily == other.repeatDaily &&
+            reminderId == other.reminderId;
   }
 
   @override
@@ -73,6 +101,10 @@ class Medication {
     at,
     nextDoseAt,
     notes,
+    reminderEnabled,
+    reminderMinutes,
+    repeatDaily,
+    reminderId,
   );
 }
 
@@ -82,15 +114,37 @@ class MedicationAdapter extends TypeAdapter<Medication> {
 
   @override
   Medication read(BinaryReader reader) {
+    final id = reader.readString();
+    final name = reader.readString();
+    final dose = reader.readDouble();
+    final unit = DoseUnit.values[reader.readByte()];
+    final reason = reader.readString();
+    final at = reader.read() as DateTime;
+    final nextDoseAt = reader.read() as DateTime?;
+    final notes = reader.readString();
+    var reminderEnabled = false;
+    int? reminderMinutes;
+    var repeatDaily = true;
+    int? reminderId;
+    if (reader.availableBytes > 0) {
+      reminderEnabled = reader.readBool();
+      reminderMinutes = reader.read() as int?;
+      repeatDaily = reader.readBool();
+      reminderId = reader.read() as int?;
+    }
     return Medication(
-      id: reader.readString(),
-      name: reader.readString(),
-      dose: reader.readDouble(),
-      unit: DoseUnit.values[reader.readByte()],
-      reason: reader.readString(),
-      at: reader.read() as DateTime,
-      nextDoseAt: reader.read() as DateTime?,
-      notes: reader.readString(),
+      id: id,
+      name: name,
+      dose: dose,
+      unit: unit,
+      reason: reason,
+      at: at,
+      nextDoseAt: nextDoseAt,
+      notes: notes,
+      reminderEnabled: reminderEnabled,
+      reminderMinutes: reminderMinutes,
+      repeatDaily: repeatDaily,
+      reminderId: reminderId,
     );
   }
 
@@ -104,7 +158,11 @@ class MedicationAdapter extends TypeAdapter<Medication> {
       ..writeString(obj.reason)
       ..write(obj.at)
       ..write(obj.nextDoseAt)
-      ..writeString(obj.notes);
+      ..writeString(obj.notes)
+      ..writeBool(obj.reminderEnabled)
+      ..write(obj.reminderMinutes)
+      ..writeBool(obj.repeatDaily)
+      ..write(obj.reminderId);
   }
 
   @override

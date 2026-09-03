@@ -19,6 +19,7 @@ import '../theme/app_colors.dart';
 import '../utils/duration_format.dart';
 import '../widgets/health_actions_sheet.dart';
 import '../widgets/home_action_tile.dart';
+import '../widgets/inventory_stock_row.dart';
 import '../widgets/language_button.dart';
 import '../widgets/next_sleep_status_card.dart';
 import '../widgets/reminder_banner.dart';
@@ -147,7 +148,9 @@ class HomeScreen extends ConsumerWidget {
               ReminderBanner(reminder: reminders[i]),
             ],
           ],
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
+          const InventoryStockRow(),
+          const SizedBox(height: 16),
           Row(
             children: [
               Expanded(

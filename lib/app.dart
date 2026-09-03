@@ -7,6 +7,7 @@ import 'providers/theme_settings_provider.dart';
 import 'router/app_router.dart';
 import 'theme/app_theme.dart';
 import 'theme/night_theme.dart';
+import 'widgets/notification_tap_binder.dart';
 
 class CerebroApp extends ConsumerWidget {
   const CerebroApp({super.key});
@@ -29,11 +30,14 @@ class CerebroApp extends ConsumerWidget {
       routerConfig: router,
       builder: (context, child) {
         final media = MediaQuery.of(context);
-        return MediaQuery(
-          data: media.copyWith(
-            disableAnimations: night || media.disableAnimations,
+        return NotificationTapBinder(
+          router: router,
+          child: MediaQuery(
+            data: media.copyWith(
+              disableAnimations: night || media.disableAnimations,
+            ),
+            child: child ?? const SizedBox.shrink(),
           ),
-          child: child ?? const SizedBox.shrink(),
         );
       },
     );

@@ -46,6 +46,11 @@ class MoreScreen extends ConsumerWidget {
                 label: l10n.milestones,
                 onTap: () => context.push('/milestones'),
               ),
+              _Row(
+                icon: Icons.inventory_2_outlined,
+                label: l10n.stock,
+                onTap: () => context.push('/stock'),
+              ),
             ],
           ),
           const SizedBox(height: 16),

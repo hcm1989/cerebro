@@ -7,6 +7,7 @@ import '../models/diaper.dart';
 import '../models/family.dart';
 import '../models/feeding.dart';
 import '../models/height_entry.dart';
+import '../models/inventory_item.dart';
 import '../models/medication.dart';
 import '../models/milestone.dart';
 import '../models/mother_meal.dart';
@@ -75,3 +76,6 @@ final recordSyncBoxProvider =
 
 final familiesBoxProvider =
     Provider<Box<FamilyCache>>((ref) => HiveBoxes.families);
+
+final inventoryBoxProvider =
+    Provider<Box<InventoryItem>>((ref) => HiveBoxes.inventory);

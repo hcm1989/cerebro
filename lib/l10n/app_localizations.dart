@@ -1551,6 +1551,24 @@ abstract class AppLocalizations {
   /// **'Reminder'**
   String get reminderOn;
 
+  /// No description provided for @reminderTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder time'**
+  String get reminderTime;
+
+  /// No description provided for @reminderDailyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification every day at this time'**
+  String get reminderDailyHint;
+
+  /// No description provided for @notificationPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off. Enable them in system settings to get a daily reminder.'**
+  String get notificationPermissionDenied;
+
   /// No description provided for @photo.
   ///
   /// In en, this message translates to:
@@ -2234,6 +2252,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ask the family owner for the invite code.'**
   String get familyAskOwner;
+
+  /// No description provided for @stock.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock'**
+  String get stock;
+
+  /// No description provided for @diapersStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Diapers'**
+  String get diapersStock;
+
+  /// No description provided for @wipesStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Wipes'**
+  String get wipesStock;
+
+  /// No description provided for @stockLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low stock'**
+  String get stockLow;
+
+  /// No description provided for @stockEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock is not set yet'**
+  String get stockEmpty;
+
+  /// No description provided for @setStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Set stock'**
+  String get setStock;
+
+  /// No description provided for @addPack.
+  ///
+  /// In en, this message translates to:
+  /// **'+ Pack'**
+  String get addPack;
+
+  /// No description provided for @adjustStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust'**
+  String get adjustStock;
+
+  /// No description provided for @deductFromStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Deduct from stock'**
+  String get deductFromStock;
+
+  /// No description provided for @usedWipes.
+  ///
+  /// In en, this message translates to:
+  /// **'Wipes'**
+  String get usedWipes;
+
+  /// No description provided for @packAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Pack quantity'**
+  String get packAmount;
+
+  /// No description provided for @initialStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get initialStock;
 }
 
 class _AppLocalizationsDelegate

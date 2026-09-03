@@ -242,6 +242,9 @@
   "upcoming": "Próximas",
   "place": "Local",
   "reminderOn": "Lembrete",
+  "reminderTime": "Hora do lembrete",
+  "reminderDailyHint": "Notificação todos os dias a esta hora",
+  "notificationPermissionDenied": "As notificações estão desativadas. Ative-as nas definições do sistema para receber um lembrete diário.",
   "photo": "Foto",
   "takePhoto": "Câmara",
   "pickPhoto": "Galeria",
@@ -355,5 +358,17 @@
   "errorSignOut": "Não foi possível sair.",
   "codeCopied": "Código copiado.",
   "accountLocalHint": "A usar só neste dispositivo. Entre para partilhar com a família.",
-  "familyAskOwner": "Peça o código de convite ao dono da família."
+  "familyAskOwner": "Peça o código de convite ao dono da família.",
+  "stock": "Stock",
+  "diapersStock": "Fraldas",
+  "wipesStock": "Toalhitas",
+  "stockLow": "Stock baixo",
+  "stockEmpty": "Ainda não definiu stock",
+  "setStock": "Definir stock",
+  "addPack": "+ Pack",
+  "adjustStock": "Ajustar",
+  "deductFromStock": "Descontar do stock",
+  "usedWipes": "Toalhitas",
+  "packAmount": "Quantidade da embalagem",
+  "initialStock": "Quantidade"
 }

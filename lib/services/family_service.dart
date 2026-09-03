@@ -48,11 +48,11 @@ class FamilyService {
     Box<dynamic>? settingsBox,
     AuthUser? Function()? currentUser,
     Random? random,
-  })  : _clientOverride = client,
-        _familyBoxOverride = familyBox,
-        _settingsBoxOverride = settingsBox,
-        _currentUserFn = currentUser,
-        _rng = random;
+  }) : _clientOverride = client,
+       _familyBoxOverride = familyBox,
+       _settingsBoxOverride = settingsBox,
+       _currentUserFn = currentUser,
+       _rng = random;
 
   final SupabaseClient? _clientOverride;
   final Box<FamilyCache>? _familyBoxOverride;
@@ -65,12 +65,7 @@ class FamilyService {
 
   SupabaseClient? get _client {
     if (_clientOverride != null) return _clientOverride;
-    if (!SupabaseConfig.isConfigured) return null;
-    try {
-      return Supabase.instance.client;
-    } catch (_) {
-      return null;
-    }
+    return SupabaseConfig.clientOrNull();
   }
 
   Box<FamilyCache>? get _familyBox {
@@ -257,8 +252,10 @@ class FamilyService {
       return List.unmodifiable(_members);
     }
 
-    final rows =
-        await client.from('family_members').select().eq('family_id', id);
+    final rows = await client
+        .from('family_members')
+        .select()
+        .eq('family_id', id);
     final members = <FamilyMember>[];
     for (final row in rows) {
       members.add(_memberFromRow(row));
@@ -316,8 +313,11 @@ class FamilyService {
     final familyId = '${rows.first['family_id'] ?? ''}';
     if (familyId.isEmpty) return cachedFamily;
 
-    final familyRow =
-        await client.from('families').select().eq('id', familyId).maybeSingle();
+    final familyRow = await client
+        .from('families')
+        .select()
+        .eq('id', familyId)
+        .maybeSingle();
     if (familyRow == null) return cachedFamily;
 
     final family = _familyFromRow(familyRow);
