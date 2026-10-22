@@ -161,7 +161,7 @@
   "nextDoseOptional": "Próxima dose (opcional)",
   "addSymptom": "Adicionar sintoma",
   "addMedication": "Adicionar medicamento",
-  "hoursSinceLastFeeding": "Passaram {hours} desde a última alimentação",
+  "hoursSinceLastFeeding": "{hours} sem mama",
   "timeToWeighBaby": "Hora de pesar o bebé",
   "medicationDue": "Medicamento devido",
   "dismiss": "Dispensar",
@@ -169,12 +169,44 @@
   "snoozeThirtyMin": "Adiar 30 min",
   "reminders": "Lembretes",
   "reminderSettings": "Definições de lembretes",
+  "settingsTitle": "Definições",
+  "settingsNight": "Noite",
+  "settingsAbout": "Sobre",
+  "notifyAfter": "Avisar após",
   "feedingReminder": "Lembrete de alimentação",
   "feedingReminderHours": "Lembrete de alimentação após (horas)",
   "weighReminder": "Lembrete de peso",
   "weighReminderDays": "Lembrete de peso após (dias)",
-  "enableNotifications": "Notificações locais",
-  "quietHours": "Horas de silêncio (22:00–07:00)",
+  "enableNotifications": "Notificações no telemóvel",
+  "monthiversary": "Mêsversário",
+  "birthdayReminder": "Aniversário",
+  "birthdayTitle": "Aniversário do {name}",
+  "birthdayBody": "{count, plural, =1{Faz 1 ano hoje} other{Faz {count} anos hoje}}",
+  "monthiversaryBody": "{name} faz {count, plural, =1{1 mês hoje} other{{count} meses hoje}}",
+  "homeBirthday": "Aniversário — {count, plural, =1{1 ano} other{{count} anos}}",
+  "homeMonthiversary": "{name} faz {count, plural, =1{1 mês hoje} other{{count} meses hoje}}",
+  "nextMonthiversary": "Próximo mêsversário {date}",
+  "quietHours": "Horas de silêncio",
+  "quietHoursAuto": "Automático",
+  "quietHoursManual": "Manual",
+  "suppressNightFeedingReminders": "Não lembrar mamadas no sono da noite",
+  "hiddenFeedingNightWindow": "Oculto: janela noturna",
+  "hiddenFeedingNightSleep": "Oculto: sono da noite",
+  "hiddenFeedingSnoozed": "Oculto: adiado",
+  "hiddenFeedingDismissed": "Oculto: dispensado",
+  "hiddenFeedingLastFeed": "Oculto: última mama há {hours}",
+  "@hiddenFeedingLastFeed": {
+    "placeholders": {
+      "hours": { "type": "String" }
+    }
+  },
+  "currentSleepPattern": "Padrão {start}–{end}",
+  "@currentSleepPattern": {
+    "placeholders": {
+      "start": { "type": "String" },
+      "end": { "type": "String" }
+    }
+  },
   "aroundTime": "Por volta das {time}",
   "emptyHealthHint": "Sem sintomas nem medicamentos neste dia.",
   "delete": "Eliminar",
@@ -205,9 +237,14 @@
   "sexFemale": "Rapariga",
   "dueDateOptional": "Data prevista do parto (opcional)",
   "gestationalWeeksOptional": "Semanas de gestação ao nascer (opcional)",
+  "gestationalWeeksLabel": "Semanas de gestação",
+  "dueDateShort": "Prevista",
+  "dueDateTapToSet": "Prevista  ·  tocar para definir",
   "setDueDate": "Definir data prevista",
   "clearDueDate": "Limpar data prevista",
   "addBabyProfile": "Adicionar perfil do bebé",
+  "addBaby": "Adicionar bebé",
+  "stockShared": "Stock partilhado na família",
   "editBabyProfile": "Editar perfil do bebé",
   "errorBirthDateRequired": "Introduza a data de nascimento",
   "errorBirthDateFuture": "A data de nascimento não pode ser no futuro",
@@ -312,6 +349,7 @@
   "todayWalkKm": "{km} km caminhados hoje",
   "motherSleep": "Sono da mãe",
   "sleepingNow": "A dormir",
+  "woke": "Acordou",
   "wakeUp": "Acordar",
   "logMotherSleep": "Registar sono",
   "qualityBad": "Má",
@@ -320,6 +358,12 @@
   "lastNightSleep": "Noite passada · {duration}",
   "todayMotherSleep": "Hoje · {duration}",
   "typicalBedtime": "A mãe costuma deitar-se por volta das {time}",
+  "typicalBabyBedtime": "Hora típica de deitar ~{time}",
+  "@typicalBabyBedtime": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
   "averageMotherSleepDuration": "Duração média do sono da mãe",
   "motherSleepHoursChart": "Horas de sono da mãe",
   "signIn": "Entrar",
@@ -335,6 +379,10 @@
   "family": "Família",
   "createFamily": "Criar família",
   "joinFamily": "Juntar-se à família",
+  "createFamilyShort": "Criar",
+  "joinFamilyShort": "Juntar-se",
+  "leaveFamily": "Sair",
+  "useStock": "Usar",
   "inviteCode": "Código de convite",
   "copyCode": "Copiar código",
   "members": "Membros",
@@ -352,6 +400,10 @@
   "familyMember": "Membro",
   "errorNotConfigured": "Supabase não está configurado. Continue só neste dispositivo.",
   "errorFamilySignIn": "Entre para criar ou juntar-se a uma família.",
+  "errorFamilyCreateSignIn": "Inicie sessão para criar família",
+  "errorFamilyJoinSignIn": "Inicie sessão para juntar-se a uma família",
+  "familyNameHint": "Nome da família",
+  "confirm": "Confirmar",
   "errorFamilyPermission": "Só o dono pode remover membros.",
   "errorAlreadyInFamily": "Já tem uma família.",
   "errorFamilyUpdate": "Não foi possível atualizar a família.",
@@ -365,10 +417,237 @@
   "stockLow": "Stock baixo",
   "stockEmpty": "Ainda não definiu stock",
   "setStock": "Definir stock",
-  "addPack": "+ Pack",
+  "addPack": "+Pacote",
   "adjustStock": "Ajustar",
   "deductFromStock": "Descontar do stock",
   "usedWipes": "Toalhitas",
+  "wipesStockAtZero": "Stock de toalhitas a 0",
+  "milkStock": "Leite",
+  "closedCans": "Latas fechadas",
+  "openCan": "Lata aberta",
+  "canWeight": "Peso da lata",
+  "scoop": "Colher",
+  "mlPerScoop": "ml por colher",
+  "approxPreparedMl": "≈ {ml} ml",
+  "formulaStockAtZero": "Stock de leite a 0",
+  "milkStockCans": "{count, plural, =1{1 lata} other{{count} latas}}",
+  "wipesPerChange": "Toalhitas por troca",
   "packAmount": "Quantidade da embalagem",
-  "initialStock": "Quantidade"
+  "initialStock": "Quantidade",
+  "sleepCues": "Sinais de sono",
+  "sleepCuesShort": "Sinais",
+  "sleepCueHint": "Toque num sinal e depois no que se seguiu.",
+  "cueYawn": "Bocejo",
+  "cueEyeRub": "Olhos",
+  "cueStare": "Olhar parado",
+  "cueFuss": "Agitação",
+  "cueArch": "Arquear as costas",
+  "cueLateCry": "Choro tarde",
+  "followedByLabel": "Seguiu-se",
+  "followedBySleep": "Sono",
+  "followedByFeeding": "Alimentação",
+  "followedByNothing": "Nada",
+  "typicalCueVsSleep": "Sinais típicos: {cue} · Início do sono: {sleep}",
+  "@typicalCueVsSleep": {
+    "placeholders": {
+      "cue": { "type": "String" },
+      "sleep": { "type": "String" }
+    }
+  },
+  "errorSleepCueRequired": "Escolha pelo menos um sinal",
+  "apagar": "Apagar",
+  "confirmApagarRecord": "Apagar este registo?",
+  "recordDeleted": "Registo apagado",
+  "undo": "Desfazer",
+  "appVersion": "Versão {version} ({build})",
+  "@appVersion": {
+    "placeholders": {
+      "version": { "type": "String" },
+      "build": { "type": "String" }
+    }
+  },
+  "report": "Relatório",
+  "reportTitle": "Relatório · {date}",
+  "@reportTitle": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "todaySummary": "Resumo de hoje",
+  "shareReport": "Partilhar",
+  "reportEmptyDay": "Sem registos neste dia.",
+  "reportFeedCount": "{count} mamadas",
+  "@reportFeedCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "reportLastFeed": "Última às {time}",
+  "@reportLastFeed": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "reportAvgGap": "Intervalo médio {duration}",
+  "@reportAvgGap": {
+    "placeholders": {
+      "duration": { "type": "String" }
+    }
+  },
+  "reportBedtime": "Deitar {time}",
+  "@reportBedtime": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "reportWake": "Acordar {time}",
+  "@reportWake": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "reportWetCount": "{count} molhadas",
+  "@reportWetCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "reportDirtyCount": "{count} sujas",
+  "@reportDirtyCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "reportBothCount": "{count} ambos",
+  "@reportBothCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "reportWipesUsed": "{count} toalhitas",
+  "@reportWipesUsed": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "reportHealthCount": "{count}",
+  "@reportHealthCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "reportCuesCount": "{count}",
+  "@reportCuesCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "reportNotesCount": "{count}",
+  "@reportNotesCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "reportLessSleep": "Menos sono que ontem ({delta})",
+  "@reportLessSleep": {
+    "placeholders": {
+      "delta": { "type": "String" }
+    }
+  },
+  "reportMoreSleep": "Mais sono que ontem ({delta})",
+  "@reportMoreSleep": {
+    "placeholders": {
+      "delta": { "type": "String" }
+    }
+  },
+  "reportMoreFeeds": "Mais mamadas que ontem",
+  "reportFewerFeeds": "Menos mamadas que ontem",
+  "reportSimilarDay": "Dia semelhante ao de ontem",
+  "weeklyReport": "Relatório semanal",
+  "weeklyReportTitle": "Relatório semanal · {range}",
+  "@weeklyReportTitle": {
+    "placeholders": {
+      "range": { "type": "String" }
+    }
+  },
+  "weeklyReportEmpty": "Ainda não há dados nesta semana",
+  "weeklyNoWeigh": "Sem pesagem esta semana",
+  "weeklyAvgPerDay": "Média {value} por dia",
+  "@weeklyAvgPerDay": {
+    "placeholders": {
+      "value": { "type": "String" }
+    }
+  },
+  "weeklyWeightDelta": "{delta} vs semana anterior",
+  "@weeklyWeightDelta": {
+    "placeholders": {
+      "delta": { "type": "String" }
+    }
+  },
+  "weeklyShortSleep": "Sono mais curto {when}.",
+  "@weeklyShortSleep": {
+    "placeholders": {
+      "when": { "type": "String" }
+    }
+  },
+  "weeklyMostFeeds": "{count} mamas {when}.",
+  "@weeklyMostFeeds": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "when": { "type": "String" }
+    }
+  },
+  "weeklySummaryFallback": "{feeds} mamadas. {sleep} de sono.",
+  "@weeklySummaryFallback": {
+    "placeholders": {
+      "feeds": { "type": "int" },
+      "sleep": { "type": "String" }
+    }
+  },
+  "weeklyWhenMon": "à segunda",
+  "weeklyWhenTue": "à terça",
+  "weeklyWhenWed": "à quarta",
+  "weeklyWhenThu": "à quinta",
+  "weeklyWhenFri": "à sexta",
+  "weeklyWhenSat": "no sábado",
+  "weeklyWhenSun": "no domingo",
+  "weeklyReportNotification": "Relatório da semana",
+  "historyFilterAll": "Tudo",
+  "historyFilterEmpty": "Sem registos deste tipo neste dia",
+  "sleepOverlapImpossible": "Não é possível. Já existe um sono das {start} às {end}.",
+  "@sleepOverlapImpossible": {
+    "placeholders": {
+      "start": { "type": "String" },
+      "end": { "type": "String" }
+    }
+  },
+  "sleepOverlapEditSleep": "Editar o sono",
+  "insideSleep": "Dentro do sono",
+  "solids": "Sólidos",
+  "solidFood": "Alimento",
+  "solidGroup": "Grupo",
+  "solidTexture": "Textura",
+  "solidReaction": "Reação",
+  "solidGroupVegetables": "Legumes",
+  "solidGroupFruit": "Fruta",
+  "solidGroupCereal": "Cereais",
+  "solidGroupProtein": "Carne/Peixe/Ovo",
+  "solidGroupYogurt": "Iogurte",
+  "solidGroupOther": "Outro",
+  "solidTexturePuree": "Puré",
+  "solidTextureThicker": "Mais consistente",
+  "solidTexturePieces": "Pedaços",
+  "solidAmount": "Quantidade aproximada",
+  "solidUnitSpoons": "Colheres",
+  "solidReactionAccepted": "Aceitou",
+  "solidReactionRefused": "Recusou",
+  "solidReactionReaction": "Reação",
+  "solidTipsTitle": "Sugestões",
+  "solidTipStartAge": "Iniciar aos 6 meses, nunca antes dos 4",
+  "solidTipNewGroup": "Intervalo de 2–3 dias entre grupos novos",
+  "solidTipHoney": "Evitar mel antes dos 12 meses",
+  "solidTipAllergens": "Não atrasar alergénicos (ovo, peixe, glúten) para depois dos 7 meses",
+  "solidDisclaimer": "Valores aproximados, não são aconselhamento médico.",
+  "errorSolidFood": "Indique o alimento",
+  "errorSolidAmount": "Indique uma quantidade maior que 0"
 }

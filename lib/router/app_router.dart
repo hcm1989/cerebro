@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../models/weight_entry.dart';
+
 import '../screens/account_screen.dart';
 import '../screens/appointment_form_screen.dart';
+import '../screens/baby_list_screen.dart';
 import '../screens/baby_profile_screen.dart';
 import '../screens/care_list_screen.dart';
 import '../screens/daily_history_screen.dart';
@@ -30,6 +33,8 @@ import '../screens/notes_list_screen.dart';
 import '../screens/reminder_settings_screen.dart';
 import '../screens/sign_in_screen.dart';
 import '../screens/sign_up_screen.dart';
+import '../screens/sleep_cue_form_screen.dart';
+import '../screens/solid_food_form_screen.dart';
 import '../screens/sleep_form_screen.dart';
 import '../screens/stats_screen.dart';
 import '../screens/stock_screen.dart';
@@ -37,6 +42,7 @@ import '../screens/symptom_form_screen.dart';
 import '../screens/vaccine_form_screen.dart';
 import '../screens/water_form_screen.dart';
 import '../screens/weight_form_screen.dart';
+import '../screens/weekly_report_screen.dart';
 import '../screens/welcome_screen.dart';
 import '../widgets/app_shell.dart';
 
@@ -93,10 +99,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         parentNavigatorKey: rootKey,
+        path: '/solid',
+        builder: (context, state) => SolidFoodFormScreen(
+          entryId: state.uri.queryParameters['id'],
+        ),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootKey,
         path: '/sleep',
         builder: (context, state) => SleepFormScreen(
           entryId: state.uri.queryParameters['id'],
         ),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootKey,
+        path: '/sleep-cue',
+        builder: (context, state) => const SleepCueFormScreen(),
       ),
       GoRoute(
         parentNavigatorKey: rootKey,
@@ -110,6 +128,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/weight',
         builder: (context, state) => WeightFormScreen(
           entryId: state.uri.queryParameters['id'],
+          initialSubject: state.uri.queryParameters['subject'] == 'mother'
+              ? WeightSubject.mother
+              : null,
         ),
       ),
       GoRoute(
@@ -127,7 +148,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         parentNavigatorKey: rootKey,
         path: '/notes/new',
-        builder: (context, state) => const NoteFormScreen(),
+        builder: (context, state) => NoteFormScreen(
+          entryId: state.uri.queryParameters['id'],
+        ),
       ),
       GoRoute(
         parentNavigatorKey: rootKey,
@@ -190,8 +213,28 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         parentNavigatorKey: rootKey,
+        path: '/weekly-report',
+        builder: (context, state) {
+          final raw = state.uri.queryParameters['monday'];
+          DateTime? monday;
+          if (raw != null && raw.isNotEmpty) {
+            monday = DateTime.tryParse(raw);
+          }
+          return WeeklyReportScreen(initialMonday: monday);
+        },
+      ),
+      GoRoute(
+        parentNavigatorKey: rootKey,
         path: '/baby',
-        builder: (context, state) => const BabyProfileScreen(),
+        builder: (context, state) => const BabyListScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootKey,
+        path: '/baby/edit',
+        builder: (context, state) => BabyProfileScreen(
+          babyId: state.uri.queryParameters['id'],
+          isNew: state.uri.queryParameters['new'] == '1',
+        ),
       ),
       GoRoute(
         parentNavigatorKey: rootKey,

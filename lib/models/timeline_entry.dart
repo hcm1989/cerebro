@@ -5,6 +5,7 @@ import 'medication.dart';
 import 'mother_sleep.dart';
 import 'mother_walk.dart';
 import 'sleep_session.dart';
+import 'solid_food.dart';
 import 'symptom.dart';
 import 'water_entry.dart';
 import 'weight_entry.dart';
@@ -96,6 +97,15 @@ final class MotherSleepTimelineEntry extends TimelineEntry {
   DateTime get at => session.startAt;
 }
 
+final class SolidFoodTimelineEntry extends TimelineEntry {
+  const SolidFoodTimelineEntry(this.food);
+
+  final SolidFood food;
+
+  @override
+  DateTime get at => food.at;
+}
+
 /// Merges logged events for [day] (local calendar), newest first.
 List<TimelineEntry> timelineForLocalDay(
   DateTime day, {
@@ -108,6 +118,7 @@ List<TimelineEntry> timelineForLocalDay(
   Iterable<Medication> medications = const [],
   Iterable<MotherWalk> walks = const [],
   Iterable<MotherSleep> motherSleeps = const [],
+  Iterable<SolidFood> solids = const [],
 }) {
   final entries = <TimelineEntry>[
     for (final feeding in feedings)
@@ -130,6 +141,8 @@ List<TimelineEntry> timelineForLocalDay(
     for (final session in motherSleeps)
       if (isInLocalDayRange(session.startAt, day))
         MotherSleepTimelineEntry(session),
+    for (final food in solids)
+      if (isInLocalDayRange(food.at, day)) SolidFoodTimelineEntry(food),
   ];
   entries.sort((a, b) => b.at.compareTo(a.at));
   return entries;

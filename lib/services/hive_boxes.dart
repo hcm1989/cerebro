@@ -5,6 +5,7 @@ import '../models/baby_profile.dart';
 import '../models/diaper.dart';
 import '../models/family.dart';
 import '../models/feeding.dart';
+import '../models/formula_stock.dart';
 import '../models/height_entry.dart';
 import '../models/inventory_item.dart';
 import '../models/medication.dart';
@@ -14,6 +15,8 @@ import '../models/mother_sleep.dart';
 import '../models/mother_walk.dart';
 import '../models/mother_water.dart';
 import '../models/note.dart';
+import '../models/sleep_cue.dart';
+import '../models/solid_food.dart';
 import '../models/sleep_session.dart';
 import '../models/symptom.dart';
 import '../models/sync_meta.dart';
@@ -82,4 +85,13 @@ class HiveBoxes {
 
   static Box<InventoryItem> get inventory =>
       Hive.box<InventoryItem>(HiveService.inventoryBox);
+
+  static Box<FormulaStock> get formulaStock =>
+      Hive.box<FormulaStock>(HiveService.formulaStockBox);
+
+  static Box<SleepCue> get sleepCues =>
+      Hive.box<SleepCue>(HiveService.sleepCuesBox);
+
+  static Box<SolidFood> get solidFoods =>
+      Hive.box<SolidFood>(HiveService.solidFoodsBox);
 }

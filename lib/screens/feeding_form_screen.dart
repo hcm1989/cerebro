@@ -6,9 +6,10 @@ import 'package:go_router/go_router.dart';
 import '../l10n/app_localizations.dart';
 import '../models/feeding.dart';
 import '../providers/feeding_provider.dart';
-import '../theme/app_colors.dart';
+import '../providers/formula_stock_provider.dart';
 import '../widgets/compact_ui.dart';
 import '../widgets/date_time_picker_field.dart';
+import '../widgets/sleep_overlap_dialog.dart';
 
 class FeedingFormScreen extends ConsumerStatefulWidget {
   const FeedingFormScreen({super.key, this.entryId});
@@ -28,6 +29,10 @@ class _FeedingFormScreenState extends ConsumerState<FeedingFormScreen> {
   int _minutes = 10;
   DateTime _at = DateTime.now();
   bool _missingEntry = false;
+  bool _saving = false;
+  String _babyId = '';
+  FeedingKind _originalKind = FeedingKind.breast;
+  int? _originalQuantityMl;
 
   bool get _isEditing {
     final id = widget.entryId;
@@ -54,12 +59,15 @@ class _FeedingFormScreenState extends ConsumerState<FeedingFormScreen> {
       return;
     }
     _kind = found.kind;
+    _babyId = found.babyId;
+    _originalKind = found.kind;
     _side = found.side == BreastSide.none ? BreastSide.left : found.side;
     _minutes = found.durationSeconds ~/ 60;
     _at = found.at;
     if (found.quantityMl != null) {
       _mlController.text = '${found.quantityMl}';
     }
+    _originalQuantityMl = found.quantityMl;
     _notesController.text = found.notes;
   }
 
@@ -83,17 +91,36 @@ class _FeedingFormScreenState extends ConsumerState<FeedingFormScreen> {
         .showSnackBar(SnackBar(content: Text(message)));
   }
 
-  void _save() {
+  int _formulaMlOf(FeedingKind kind, int? quantityMl) {
+    if (kind != FeedingKind.bottle) return 0;
+    if (quantityMl == null || quantityMl <= 0) return 0;
+    return quantityMl;
+  }
+
+  Future<void> _save() async {
+    if (_saving) return;
+    _saving = true;
+    try {
+      await _saveBody();
+    } finally {
+      _saving = false;
+    }
+  }
+
+  Future<void> _saveBody() async {
     final l10n = AppLocalizations.of(context);
-    final mlText = _mlController.text.trim();
+    final messenger = ScaffoldMessenger.of(context);
     int? quantityMl;
-    if (mlText.isNotEmpty) {
-      final parsed = int.tryParse(mlText);
-      if (parsed == null || parsed <= 0) {
-        _showError(l10n.errorAmountMl);
-        return;
+    if (_kind == FeedingKind.bottle) {
+      final mlText = _mlController.text.trim();
+      if (mlText.isNotEmpty) {
+        final parsed = int.tryParse(mlText);
+        if (parsed == null || parsed <= 0) {
+          _showError(l10n.errorAmountMl);
+          return;
+        }
+        quantityMl = parsed;
       }
-      quantityMl = parsed;
     }
 
     final feeding = Feeding(
@@ -104,12 +131,36 @@ class _FeedingFormScreenState extends ConsumerState<FeedingFormScreen> {
       quantityMl: quantityMl,
       at: _at,
       notes: _notesController.text.trim(),
+      babyId: _babyId,
     );
+    final allowed = await allowEventOutsideSleep(
+      context: context,
+      ref: ref,
+      at: feeding.at,
+      babyId: _babyId,
+    );
+    if (!allowed || !mounted) return;
     final notifier = ref.read(feedingListProvider.notifier);
     if (_isEditing) {
       notifier.update(feeding);
     } else {
       notifier.add(feeding);
+    }
+
+    final oldMl = _isEditing
+        ? _formulaMlOf(_originalKind, _originalQuantityMl)
+        : 0;
+    final newMl = _formulaMlOf(_kind, quantityMl);
+    final delta = newMl - oldMl;
+    final formula = ref.read(formulaStockProvider.notifier);
+    var formulaInsufficient = false;
+    if (delta > 0) {
+      formulaInsufficient = formula.consume(delta);
+    } else if (delta < 0) {
+      formula.restore(-delta);
+    }
+    if (formulaInsufficient) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.formulaStockAtZero)));
     }
     _leave();
   }
@@ -124,166 +175,84 @@ class _FeedingFormScreenState extends ConsumerState<FeedingFormScreen> {
     if (_missingEntry) {
       return const Scaffold(body: SizedBox.shrink());
     }
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          _isEditing ? l10n.editEntry : l10n.feeding,
-          style: const TextStyle(letterSpacing: 0.2, fontWeight: FontWeight.w600),
+    return CompactRecordScaffold(
+      title: _isEditing ? l10n.editEntry : l10n.feeding,
+      cancelLabel: l10n.cancel,
+      onCancel: _leave,
+      saveLabel: l10n.save,
+      onSave: () {
+        _save();
+      },
+      children: [
+        CompactSegmented<FeedingKind>(
+          segments: [
+            ButtonSegment(value: FeedingKind.breast, label: Text(l10n.breast)),
+            ButtonSegment(value: FeedingKind.bottle, label: Text(l10n.bottle)),
+          ],
+          selected: _kind,
+          onChanged: (next) => setState(() => _kind = next),
         ),
-        actions: [
-          TextButton(
-            onPressed: _leave,
-            child: Text(l10n.cancel),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(
+            onPressed: () => context.push('/solid'),
+            child: Text(l10n.solids),
           ),
-        ],
-      ),
-      body: Column(
-        children: [
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-              children: [
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    CompactChoiceChip(
-                      label: l10n.breast,
-                      selected: _kind == FeedingKind.breast,
-                      onSelected: () =>
-                          setState(() => _kind = FeedingKind.breast),
-                    ),
-                    CompactChoiceChip(
-                      label: l10n.bottle,
-                      selected: _kind == FeedingKind.bottle,
-                      onSelected: () =>
-                          setState(() => _kind = FeedingKind.bottle),
-                    ),
-                  ],
-                ),
-                if (_kind == FeedingKind.breast) ...[
-                  const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      CompactChoiceChip(
-                        label: l10n.left,
-                        selected: _side == BreastSide.left,
-                        onSelected: () =>
-                            setState(() => _side = BreastSide.left),
-                      ),
-                      CompactChoiceChip(
-                        label: l10n.right,
-                        selected: _side == BreastSide.right,
-                        onSelected: () =>
-                            setState(() => _side = BreastSide.right),
-                      ),
-                      CompactChoiceChip(
-                        label: l10n.both,
-                        selected: _side == BreastSide.both,
-                        onSelected: () =>
-                            setState(() => _side = BreastSide.both),
-                      ),
-                    ],
-                  ),
-                ],
-                const SizedBox(height: 28),
-                Row(
-                  children: [
-                    CircleStepButton(
-                      icon: Icons.remove,
-                      onPressed: _minutes > 0
-                          ? () => _setMinutes(_minutes - 1)
-                          : null,
-                    ),
-                    Expanded(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          l10n.minutesValue(_minutes),
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 36,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.2,
-                            color: dark
-                                ? AppColors.onSurface
-                                : Theme.of(context).colorScheme.onSurface,
-                          ),
-                        ),
-                      ),
-                    ),
-                    CircleStepButton(
-                      icon: Icons.add,
-                      onPressed: () => _setMinutes(_minutes + 1),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    CompactChoiceChip(
-                      label: l10n.minusFiveMin,
-                      selected: false,
-                      onSelected: () => _setMinutes(_minutes - 5),
-                    ),
-                    CompactChoiceChip(
-                      label: l10n.plusFiveMin,
-                      selected: false,
-                      onSelected: () => _setMinutes(_minutes + 5),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 24),
-                CompactField(
-                  controller: _mlController,
-                  hint: l10n.hintMl,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                ),
-                const SizedBox(height: 10),
-                CompactField(
-                  controller: _notesController,
-                  hint: l10n.notes,
-                ),
-                const SizedBox(height: 10),
-                DateTimePickerField(
-                  label: l10n.dateAndTime,
-                  value: _at,
-                  compact: true,
-                  onChanged: (value) => setState(() => _at = value),
-                ),
-              ],
-            ),
-          ),
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-              child: SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: FilledButton(
-                  onPressed: _save,
-                  child: Text(
-                    l10n.save,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.2,
-                    ),
-                  ),
-                ),
+        ),
+        if (_kind == FeedingKind.breast) ...[
+          const SizedBox(height: 8),
+          CompactEqualChips(
+            children: [
+              CompactChoiceChip(
+                label: l10n.left,
+                selected: _side == BreastSide.left,
+                fillWidth: true,
+                onSelected: () => setState(() => _side = BreastSide.left),
               ),
-            ),
+              CompactChoiceChip(
+                label: l10n.right,
+                selected: _side == BreastSide.right,
+                fillWidth: true,
+                onSelected: () => setState(() => _side = BreastSide.right),
+              ),
+              CompactChoiceChip(
+                label: l10n.both,
+                selected: _side == BreastSide.both,
+                fillWidth: true,
+                onSelected: () => setState(() => _side = BreastSide.both),
+              ),
+            ],
           ),
         ],
-      ),
+        const SizedBox(height: 12),
+        CompactStepperRow(
+          label: l10n.minutesValue(_minutes),
+          onMinus: _minutes > 0 ? () => _setMinutes(_minutes - 1) : null,
+          onMinusLongPress: _minutes > 0
+              ? () => _setMinutes(_minutes - 5)
+              : null,
+          onPlus: () => _setMinutes(_minutes + 1),
+          onPlusLongPress: () => _setMinutes(_minutes + 5),
+        ),
+        if (_kind == FeedingKind.bottle) ...[
+          const SizedBox(height: 10),
+          CompactField(
+            controller: _mlController,
+            hint: l10n.hintMl,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          ),
+        ],
+        const SizedBox(height: 10),
+        CompactField(controller: _notesController, hint: l10n.notes),
+        const SizedBox(height: 10),
+        DateTimePickerField(
+          label: l10n.dateAndTime,
+          value: _at,
+          compact: true,
+          onChanged: (value) => setState(() => _at = value),
+        ),
+      ],
     );
   }
 }

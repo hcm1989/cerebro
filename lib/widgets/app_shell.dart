@@ -14,6 +14,9 @@ class AppShell extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final index = navigationShell.currentIndex;
     final dark = Theme.of(context).brightness == Brightness.dark;
+    final accent = dark
+        ? AppColors.accent
+        : Theme.of(context).colorScheme.primary;
     return Scaffold(
       body: navigationShell,
       bottomNavigationBar: Stack(
@@ -21,10 +24,7 @@ class AppShell extends StatelessWidget {
           NavigationBar(
             selectedIndex: index,
             onDestinationSelected: (next) {
-              navigationShell.goBranch(
-                next,
-                initialLocation: next == index,
-              );
+              navigationShell.goBranch(next, initialLocation: next == index);
             },
             destinations: [
               NavigationDestination(
@@ -66,9 +66,16 @@ class AppShell extends StatelessWidget {
                     child: Container(
                       width: lineWidth,
                       height: AppColors.hairline,
-                      color: dark
-                          ? AppColors.accent
-                          : Theme.of(context).colorScheme.primary,
+                      decoration: BoxDecoration(
+                        color: accent,
+                        borderRadius: BorderRadius.circular(2),
+                        boxShadow: [
+                          BoxShadow(
+                            color: accent.withValues(alpha: dark ? 0.9 : 0.35),
+                            blurRadius: 8,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 );

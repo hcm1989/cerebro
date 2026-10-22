@@ -19,6 +19,7 @@ import '../providers/mother_sleep_provider.dart';
 import '../providers/mother_walk_provider.dart';
 import '../providers/note_provider.dart';
 import '../providers/sleep_provider.dart';
+import '../providers/solid_food_provider.dart';
 import '../providers/symptom_provider.dart';
 import '../providers/sync_meta_provider.dart';
 import '../providers/theme_settings_provider.dart';
@@ -27,6 +28,11 @@ import '../providers/weight_provider.dart';
 import '../services/attribution.dart';
 import '../utils/date_utils.dart';
 import '../utils/duration_format.dart';
+import '../utils/feeding_split.dart';
+import '../utils/history_actions.dart';
+import '../utils/sleep_overlap.dart';
+import '../utils/solid_food_labels.dart';
+import '../widgets/compact_ui.dart';
 import '../widgets/daily_summary_card.dart';
 import '../widgets/empty_state.dart';
 
@@ -59,6 +65,20 @@ final _selectedHistoryDayProvider =
       _SelectedHistoryDayNotifier.new,
     );
 
+enum _HistoryFeedFilter { all, breast, bottle, solids }
+
+class _HistoryFeedFilterNotifier extends Notifier<_HistoryFeedFilter> {
+  @override
+  _HistoryFeedFilter build() => _HistoryFeedFilter.all;
+
+  void select(_HistoryFeedFilter filter) => state = filter;
+}
+
+final _historyFeedFilterProvider =
+    NotifierProvider<_HistoryFeedFilterNotifier, _HistoryFeedFilter>(
+      _HistoryFeedFilterNotifier.new,
+    );
+
 class DailyHistoryScreen extends ConsumerWidget {
   const DailyHistoryScreen({super.key});
 
@@ -78,6 +98,7 @@ class DailyHistoryScreen extends ConsumerWidget {
       medications: ref.watch(medicationListProvider),
       walks: ref.watch(motherWalkListProvider),
       motherSleeps: ref.watch(motherSleepListProvider),
+      solids: ref.watch(solidFoodListProvider),
     );
     final notes = [
       for (final note in ref.watch(noteListProvider))
@@ -93,6 +114,15 @@ class DailyHistoryScreen extends ConsumerWidget {
         ? l10n.today
         : DateFormat.yMMMd(locale).format(day.toLocal());
     final summary = ref.watch(dailySummaryForDayProvider(day));
+    final filter = ref.watch(_historyFeedFilterProvider);
+    final chipHeight = night ? 56.0 : 44.0;
+    final visibleEntries = [
+      for (final entry in entries)
+        if (_matchesFeedFilter(entry, filter)) entry,
+    ];
+    final visibleNotes = filter == _HistoryFeedFilter.all
+        ? notes
+        : const <Note>[];
 
     return Scaffold(
       appBar: AppBar(
@@ -106,78 +136,104 @@ class DailyHistoryScreen extends ConsumerWidget {
         ],
       ),
       body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Row(
+          ColoredBox(
+            color: Theme.of(context).scaffoldBackgroundColor,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                IconButton(
-                  style: IconButton.styleFrom(
-                    minimumSize: Size(tapSize, tapSize),
-                  ),
-                  onPressed: atMin
-                      ? null
-                      : () => ref
-                            .read(_selectedHistoryDayProvider.notifier)
-                            .previous(),
-                  icon: const Icon(Icons.chevron_left),
-                ),
-                Expanded(
-                  child: Tooltip(
-                    message: l10n.selectDay,
-                    child: InkWell(
-                      onTap: () => _pickHistoryDay(context, ref, day, today),
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(minHeight: tapSize),
-                        child: Center(
-                          child: Text(
-                            dateLabel,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w600,
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Row(
+                    children: [
+                      IconButton(
+                        style: IconButton.styleFrom(
+                          minimumSize: Size(tapSize, tapSize),
+                        ),
+                        onPressed: atMin
+                            ? null
+                            : () => ref
+                                  .read(_selectedHistoryDayProvider.notifier)
+                                  .previous(),
+                        icon: const Icon(Icons.chevron_left),
+                      ),
+                      Expanded(
+                        child: Tooltip(
+                          message: l10n.selectDay,
+                          child: InkWell(
+                            onTap: () =>
+                                _pickHistoryDay(context, ref, day, today),
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(minHeight: tapSize),
+                              child: Center(
+                                child: Text(
+                                  dateLabel,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
+                      IconButton(
+                        style: IconButton.styleFrom(
+                          minimumSize: Size(tapSize, tapSize),
+                        ),
+                        onPressed: isToday
+                            ? null
+                            : () => ref
+                                  .read(_selectedHistoryDayProvider.notifier)
+                                  .next(),
+                        icon: const Icon(Icons.chevron_right),
+                      ),
+                    ],
                   ),
                 ),
-                IconButton(
-                  style: IconButton.styleFrom(
-                    minimumSize: Size(tapSize, tapSize),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: DailySummaryCard(summary: summary),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: _FeedFilterBar(
+                    filter: filter,
+                    minHeight: chipHeight,
+                    onSelected: (next) => ref
+                        .read(_historyFeedFilterProvider.notifier)
+                        .select(next),
                   ),
-                  onPressed: isToday
-                      ? null
-                      : () => ref
-                            .read(_selectedHistoryDayProvider.notifier)
-                            .next(),
-                  icon: const Icon(Icons.chevron_right),
                 ),
               ],
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-            child: DailySummaryCard(summary: summary),
-          ),
           Expanded(
-            child: entries.isEmpty && notes.isEmpty
+            child: visibleEntries.isEmpty && visibleNotes.isEmpty
                 ? EmptyState(
                     icon: Icons.inbox_outlined,
-                    message: l10n.emptyRecordsThisDay,
+                    message: filter == _HistoryFeedFilter.all
+                        ? l10n.emptyRecordsThisDay
+                        : l10n.historyFilterEmpty,
                   )
                 : ListView(
+                    primary: false,
+                    padding: EdgeInsets.zero,
                     children: [
-                      for (final entry in entries) ...[
+                      for (final entry in visibleEntries) ...[
                         _TimelineTile(
                           entry: entry,
                           minTileHeight: minTileHeight,
+                          tapSize: tapSize,
                           onOpen: () => context.push(_editPathFor(entry)),
                         ),
                         const Divider(height: 1),
                       ],
-                      if (notes.isNotEmpty) ...[
+                      if (visibleNotes.isNotEmpty) ...[
                         Padding(
                           padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
                           child: Text(
@@ -185,10 +241,11 @@ class DailyHistoryScreen extends ConsumerWidget {
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
                         ),
-                        for (final note in notes)
+                        for (final note in visibleNotes)
                           _HistoryNoteTile(
                             note: note,
                             minTileHeight: minTileHeight,
+                            tapSize: tapSize,
                           ),
                       ],
                     ],
@@ -222,15 +279,59 @@ class DailyHistoryScreen extends ConsumerWidget {
   }
 }
 
+bool _rowInsideSleep(WidgetRef ref, TimelineEntry entry) {
+  if (entry is MotherWalkTimelineEntry || entry is MotherSleepTimelineEntry) {
+    return false;
+  }
+  final ignoreId = entry is SleepTimelineEntry ? entry.session.id : null;
+  return sleepContaining(
+        entry.at,
+        ref.watch(sleepListProvider),
+        DateTime.now(),
+        ignoreId: ignoreId,
+      ) !=
+      null;
+}
+
+Widget? _historySubtitle(
+  BuildContext context, {
+  required String? text,
+  required bool insideSleep,
+  required String insideLabel,
+}) {
+  final line = text == null || text.isEmpty
+      ? null
+      : Text(text, maxLines: 1, overflow: TextOverflow.ellipsis);
+  if (!insideSleep) return line;
+  final dark = Theme.of(context).brightness == Brightness.dark;
+  final warning = Text(
+    insideLabel,
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    style: TextStyle(
+      fontSize: 12,
+      fontWeight: FontWeight.w600,
+      color: dark ? const Color(0xFFFFC46B) : const Color(0xFF9A3412),
+    ),
+  );
+  if (line == null) return warning;
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [line, warning],
+  );
+}
+
 class _TimelineTile extends ConsumerWidget {
   const _TimelineTile({
     required this.entry,
     required this.minTileHeight,
+    required this.tapSize,
     required this.onOpen,
   });
 
   final TimelineEntry entry;
   final double minTileHeight;
+  final double tapSize;
   final VoidCallback onOpen;
 
   @override
@@ -240,42 +341,102 @@ class _TimelineTile extends ConsumerWidget {
     final visual = _visualFor(l10n, entry);
     final author = _authorFor(ref, l10n, _recordIdFor(entry));
     final subtitle = visual.value.isNotEmpty ? visual.value : author;
-    return ListTile(
-      minTileHeight: minTileHeight,
-      onTap: onOpen,
-      leading: Icon(visual.icon, color: visual.color, size: 22),
-      title: Text(
-        visual.label,
-        style: const TextStyle(fontSize: 15, letterSpacing: 0.15),
-      ),
-      subtitle: subtitle == null || subtitle.isEmpty
-          ? null
-          : Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            DateFormat.Hm(locale).format(entry.at.toLocal()),
-            style: const TextStyle(fontSize: 13, letterSpacing: 0.1),
+    final insideSleep = _rowInsideSleep(ref, entry);
+    final id = _recordIdFor(entry);
+    return Dismissible(
+      key: ValueKey('history-$id'),
+      direction: DismissDirection.endToStart,
+      confirmDismiss: (_) => confirmApagarRecord(context, tapSize: tapSize),
+      onDismissed: (_) {
+        deleteTimelineEntry(ref, entry);
+        showRecordDeletedSnackBar(
+          context,
+          onUndo: () => restoreTimelineEntry(ref, entry),
+        );
+      },
+      background: ColoredBox(
+        color: Theme.of(context).colorScheme.error,
+        child: Align(
+          alignment: Alignment.centerRight,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Text(
+              l10n.apagar,
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onError,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
-          IconButton(
-            tooltip: l10n.edit,
-            visualDensity: VisualDensity.compact,
-            iconSize: 18,
-            icon: const Icon(Icons.edit_outlined),
-            onPressed: onOpen,
-          ),
-        ],
+        ),
       ),
+      child: ListTile(
+        minTileHeight: minTileHeight,
+        leading: Icon(visual.icon, color: visual.color, size: 22),
+        title: Text(
+          visual.label,
+          style: const TextStyle(fontSize: 15, letterSpacing: 0.15),
+        ),
+        subtitle: _historySubtitle(
+          context,
+          text: subtitle,
+          insideSleep: insideSleep,
+          insideLabel: l10n.insideSleep,
+        ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              DateFormat.Hm(locale).format(entry.at.toLocal()),
+              style: const TextStyle(fontSize: 13, letterSpacing: 0.1),
+            ),
+            IconButton(
+              tooltip: l10n.edit,
+              style: IconButton.styleFrom(minimumSize: Size(tapSize, tapSize)),
+              icon: Icon(
+                Icons.edit_outlined,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+              onPressed: onOpen,
+            ),
+            IconButton(
+              tooltip: l10n.apagar,
+              style: IconButton.styleFrom(minimumSize: Size(tapSize, tapSize)),
+              icon: Icon(
+                Icons.delete_outline,
+                color: Theme.of(context).colorScheme.error
+                    .withValues(alpha: 0.85),
+              ),
+              onPressed: () => _deleteEntry(context, ref),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _deleteEntry(BuildContext context, WidgetRef ref) async {
+    final ok = await confirmApagarRecord(context, tapSize: tapSize);
+    if (!ok || !context.mounted) return;
+    deleteTimelineEntry(ref, entry);
+    showRecordDeletedSnackBar(
+      context,
+      onUndo: () => restoreTimelineEntry(ref, entry),
     );
   }
 }
 
 class _HistoryNoteTile extends ConsumerWidget {
-  const _HistoryNoteTile({required this.note, required this.minTileHeight});
+  const _HistoryNoteTile({
+    required this.note,
+    required this.minTileHeight,
+    required this.tapSize,
+  });
 
   final Note note;
   final double minTileHeight;
+  final double tapSize;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -287,18 +448,84 @@ class _HistoryNoteTile extends ConsumerWidget {
       NoteLinkKind.sleep => l10n.sleep,
     };
     final author = _authorFor(ref, l10n, note.id);
+    final insideSleep =
+        sleepContaining(
+          note.at,
+          ref.watch(sleepListProvider),
+          DateTime.now(),
+        ) !=
+        null;
     final subtitle = switch ((linkLabel, author)) {
       (null, null) => null,
       (final link?, null) => link,
       (null, final who?) => who,
       (final link?, final who?) => '$link · $who',
     };
-    return ListTile(
-      minTileHeight: minTileHeight,
-      leading: const Icon(Icons.note),
-      title: Text(note.text, maxLines: 3, overflow: TextOverflow.ellipsis),
-      subtitle: subtitle == null ? null : Text(subtitle),
-      trailing: Text(DateFormat.Hm(locale).format(note.at.toLocal())),
+    return Dismissible(
+      key: ValueKey('history-note-${note.id}'),
+      direction: DismissDirection.endToStart,
+      confirmDismiss: (_) => confirmApagarRecord(context, tapSize: tapSize),
+      onDismissed: (_) {
+        deleteNoteRecord(ref, note);
+        showRecordDeletedSnackBar(
+          context,
+          onUndo: () => restoreNoteRecord(ref, note),
+        );
+      },
+      background: ColoredBox(
+        color: Theme.of(context).colorScheme.error,
+        child: Align(
+          alignment: Alignment.centerRight,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Text(
+              l10n.apagar,
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onError,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ),
+      ),
+      child: ListTile(
+        minTileHeight: minTileHeight,
+        leading: const Icon(Icons.note),
+        title: Text(note.text, maxLines: 3, overflow: TextOverflow.ellipsis),
+        subtitle: _historySubtitle(
+          context,
+          text: subtitle,
+          insideSleep: insideSleep,
+          insideLabel: l10n.insideSleep,
+        ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(DateFormat.Hm(locale).format(note.at.toLocal())),
+            IconButton(
+              tooltip: l10n.apagar,
+              style: IconButton.styleFrom(minimumSize: Size(tapSize, tapSize)),
+              icon: Icon(
+                Icons.delete_outline,
+                color: Theme.of(context).colorScheme.error
+                    .withValues(alpha: 0.85),
+              ),
+              onPressed: () => _deleteNote(context, ref),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _deleteNote(BuildContext context, WidgetRef ref) async {
+    final ok = await confirmApagarRecord(context, tapSize: tapSize);
+    if (!ok || !context.mounted) return;
+    deleteNoteRecord(ref, note);
+    showRecordDeletedSnackBar(
+      context,
+      onUndo: () => restoreNoteRecord(ref, note),
     );
   }
 }
@@ -328,6 +555,7 @@ String _recordIdFor(TimelineEntry entry) {
     MedicationTimelineEntry(:final medication) => medication.id,
     MotherWalkTimelineEntry(:final walk) => walk.id,
     MotherSleepTimelineEntry(:final session) => session.id,
+    SolidFoodTimelineEntry(:final food) => food.id,
   };
 }
 
@@ -363,16 +591,13 @@ String _editPathFor(TimelineEntry entry) {
     MotherWalkTimelineEntry(:final walk) => '/mother-walk?id=${walk.id}',
     MotherSleepTimelineEntry(:final session) =>
       '/mother-sleep?id=${session.id}',
+    SolidFoodTimelineEntry(:final food) => '/solid?id=${food.id}',
   };
 }
 
 _TileVisual _visualFor(AppLocalizations l10n, TimelineEntry entry) {
   return switch (entry) {
-    FeedingTimelineEntry(:final feeding) => _TileVisual(
-      icon: Icons.restaurant_outlined,
-      label: l10n.feeding,
-      value: feeding.kind == FeedingKind.bottle ? l10n.bottle : l10n.breast,
-    ),
+    FeedingTimelineEntry(:final feeding) => _feedingVisual(l10n, feeding),
     SleepTimelineEntry(:final session) => _TileVisual(
       icon: Icons.bedtime_outlined,
       label: l10n.sleep,
@@ -416,7 +641,96 @@ _TileVisual _visualFor(AppLocalizations l10n, TimelineEntry entry) {
       value: formatHoursMinutes(session.duration),
       color: const Color(0xFF9575CD),
     ),
+    SolidFoodTimelineEntry(:final food) => _TileVisual(
+      icon: Icons.rice_bowl_outlined,
+      label: food.food,
+      value: solidHistorySubtitle(l10n, food),
+    ),
   };
+}
+
+_TileVisual _feedingVisual(AppLocalizations l10n, Feeding feeding) {
+  final label = feedingHistoryLabel(feeding);
+  return _TileVisual(
+    icon: Icons.restaurant_outlined,
+    label: label.kind == FeedingKind.bottle ? l10n.bottle : l10n.breast,
+    value: _feedingSubtitle(l10n, label),
+  );
+}
+
+String _feedingSubtitle(AppLocalizations l10n, FeedingHistoryLabel label) {
+  final side = label.side;
+  if (side != null) {
+    return switch (side) {
+      BreastSide.left => l10n.left,
+      BreastSide.right => l10n.right,
+      BreastSide.both => l10n.both,
+      BreastSide.none => '',
+    };
+  }
+  final ml = label.milliliters;
+  if (ml == null) return '';
+  return l10n.milliliters(ml);
+}
+
+bool _matchesFeedFilter(TimelineEntry entry, _HistoryFeedFilter filter) {
+  return switch (filter) {
+    _HistoryFeedFilter.all => true,
+    _HistoryFeedFilter.breast =>
+      entry is FeedingTimelineEntry && entry.feeding.kind == FeedingKind.breast,
+    _HistoryFeedFilter.bottle =>
+      entry is FeedingTimelineEntry && entry.feeding.kind == FeedingKind.bottle,
+    _HistoryFeedFilter.solids => entry is SolidFoodTimelineEntry,
+  };
+}
+
+class _FeedFilterBar extends StatelessWidget {
+  const _FeedFilterBar({
+    required this.filter,
+    required this.minHeight,
+    required this.onSelected,
+  });
+
+  final _HistoryFeedFilter filter;
+  final double minHeight;
+  final ValueChanged<_HistoryFeedFilter> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return CompactEqualChips(
+      children: [
+        CompactChoiceChip(
+          label: l10n.historyFilterAll,
+          selected: filter == _HistoryFeedFilter.all,
+          fillWidth: true,
+          minHeight: minHeight,
+          onSelected: () => onSelected(_HistoryFeedFilter.all),
+        ),
+        CompactChoiceChip(
+          label: l10n.breast,
+          selected: filter == _HistoryFeedFilter.breast,
+          fillWidth: true,
+          minHeight: minHeight,
+          onSelected: () => onSelected(_HistoryFeedFilter.breast),
+        ),
+        CompactChoiceChip(
+          label: l10n.bottle,
+          selected: filter == _HistoryFeedFilter.bottle,
+          fillWidth: true,
+          minHeight: minHeight,
+          onSelected: () => onSelected(_HistoryFeedFilter.bottle),
+        ),
+        CompactChoiceChip(
+          label: l10n.solids,
+          selected: filter == _HistoryFeedFilter.solids,
+          fillWidth: true,
+          minHeight: minHeight,
+          onSelected: () => onSelected(_HistoryFeedFilter.solids),
+        ),
+      ],
+    );
+  }
 }
 
 String _diaperValue(AppLocalizations l10n, Diaper diaper) {

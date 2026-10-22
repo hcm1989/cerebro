@@ -10,17 +10,18 @@ class NightTheme {
   static const Size _minTap = Size(48, 48);
 
   static ThemeData get data {
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: _seed,
-      brightness: Brightness.dark,
-    ).copyWith(
-      surface: _surface,
-      onSurface: _onSurface,
-      onSurfaceVariant: AppColors.muted,
-      primary: AppColors.accent,
-      onPrimary: AppColors.onAccent,
-      outline: AppColors.border,
-    );
+    final colorScheme =
+        ColorScheme.fromSeed(
+          seedColor: _seed,
+          brightness: Brightness.dark,
+        ).copyWith(
+          surface: _surface,
+          onSurface: _onSurface,
+          onSurfaceVariant: AppColors.muted,
+          primary: AppColors.accent,
+          onPrimary: AppColors.onAccent,
+          outline: AppColors.border,
+        );
 
     final base = ThemeData(
       useMaterial3: true,
@@ -75,6 +76,7 @@ class NightTheme {
       navigationBarTheme: NavigationBarThemeData(
         height: 68,
         backgroundColor: AppColors.navBar,
+        elevation: 0,
         indicatorColor: AppColors.accent.withValues(alpha: 0.16),
         surfaceTintColor: Colors.transparent,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {

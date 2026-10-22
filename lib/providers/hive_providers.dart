@@ -6,6 +6,7 @@ import '../models/baby_profile.dart';
 import '../models/diaper.dart';
 import '../models/family.dart';
 import '../models/feeding.dart';
+import '../models/formula_stock.dart';
 import '../models/height_entry.dart';
 import '../models/inventory_item.dart';
 import '../models/medication.dart';
@@ -15,6 +16,8 @@ import '../models/mother_sleep.dart';
 import '../models/mother_walk.dart';
 import '../models/mother_water.dart';
 import '../models/note.dart';
+import '../models/sleep_cue.dart';
+import '../models/solid_food.dart';
 import '../models/sleep_session.dart';
 import '../models/symptom.dart';
 import '../models/sync_meta.dart';
@@ -79,3 +82,12 @@ final familiesBoxProvider =
 
 final inventoryBoxProvider =
     Provider<Box<InventoryItem>>((ref) => HiveBoxes.inventory);
+
+final formulaStockBoxProvider =
+    Provider<Box<FormulaStock>>((ref) => HiveBoxes.formulaStock);
+
+final sleepCueBoxProvider =
+    Provider<Box<SleepCue>>((ref) => HiveBoxes.sleepCues);
+
+final solidFoodBoxProvider =
+    Provider<Box<SolidFood>>((ref) => HiveBoxes.solidFoods);

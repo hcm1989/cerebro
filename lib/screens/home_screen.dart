@@ -5,25 +5,32 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../l10n/app_localizations.dart';
+import '../models/reminder.dart';
 import '../providers/appointment_provider.dart';
-import '../providers/clock_provider.dart';
 import '../providers/feeding_provider.dart';
 import '../providers/medication_provider.dart';
-import '../providers/mother_sleep_provider.dart';
 import '../providers/reminder_provider.dart';
 import '../providers/reminder_settings_provider.dart';
+import '../providers/sleep_provider.dart';
+import '../providers/clock_provider.dart';
+import '../providers/baby_profile_provider.dart';
 import '../providers/theme_settings_provider.dart';
 import '../providers/vaccine_provider.dart';
 import '../providers/weight_provider.dart';
 import '../theme/app_colors.dart';
-import '../utils/duration_format.dart';
-import '../widgets/health_actions_sheet.dart';
+import '../utils/age_format.dart';
+import '../utils/baby_scope.dart';
+import '../utils/date_utils.dart';
+import '../widgets/baby_avatar.dart';
+import '../widgets/baby_switcher_sheet.dart';
+import '../widgets/daily_report_sheet.dart';
+import '../widgets/anniversary_card.dart';
 import '../widgets/home_action_tile.dart';
+import '../widgets/home_sleep_status_card.dart';
 import '../widgets/inventory_stock_row.dart';
 import '../widgets/language_button.dart';
-import '../widgets/next_sleep_status_card.dart';
+import '../widgets/lumen_surface.dart';
 import '../widgets/reminder_banner.dart';
-import '../widgets/sync_status_chip.dart';
 
 /// One-shot + change listener; Home stays mounted in the shell indexed stack.
 final _homeNotificationSyncProvider = Provider<void>((ref) {
@@ -48,6 +55,12 @@ final _homeNotificationSyncProvider = Provider<void>((ref) {
   ref.listen(appointmentListProvider, (_, _) {
     _syncHomeNotifications(ref);
   });
+  ref.listen(sleepListProvider, (_, _) {
+    _syncHomeNotifications(ref);
+  });
+  ref.listen(babyListProvider, (_, _) {
+    _syncHomeNotifications(ref);
+  });
   Future<void>.microtask(() => _syncHomeNotifications(ref));
 });
 
@@ -68,35 +81,23 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(_homeNotificationSyncProvider);
     final l10n = AppLocalizations.of(context);
-    final settings = ref.watch(themeSettingsProvider);
-    final reminders = ref.watch(reminderListProvider);
-    final dark = Theme.of(context).brightness == Brightness.dark;
+    final feedingReminder = ref.watch(reminderListProvider).where((reminder) {
+      return reminder.kind == ReminderKind.feedingDue;
+    }).firstOrNull;
+    final dark = ref.watch(themeSettingsProvider).mode != ThemeMode.light;
+    final now = ref.watch(appClockProvider);
+
+    final profile = ref.watch(babyProfileProvider);
 
     return Scaffold(
       appBar: AppBar(
-        titleSpacing: 16,
-        title: Row(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: Image.asset(
-                'assets/logo/cerebro_icon.png',
-                width: 26,
-                height: 26,
-                filterQuality: FilterQuality.medium,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Text(
-              l10n.appTitle,
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 0.4,
-                color: dark ? AppColors.onSurface : null,
-              ),
-            ),
-          ],
+        titleSpacing: 12,
+        title: _HomeBabyTitle(
+          dark: dark,
+          name: babyFirstName(profile?.name ?? '', l10n.baby),
+          photoPath: profile?.photoPath,
+          appTitle: l10n.appTitle,
+          onTap: () => onHomeBabyTap(context, ref),
         ),
         actions: [
           _QuietIcon(
@@ -106,22 +107,12 @@ class HomeScreen extends ConsumerWidget {
             ),
           ),
           _QuietIcon(
-            tooltip: l10n.themeTooltip(_themeModeLabel(l10n, settings.mode)),
-            icon: _themeModeIcon(settings.mode),
+            tooltip: l10n.themeTooltip(
+              dark ? l10n.themeModeDark : l10n.themeModeLight,
+            ),
+            icon: dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
             onPressed: () {
-              ref.read(themeSettingsProvider.notifier).setMode(
-                _nextThemeMode(settings.mode),
-              );
-            },
-          ),
-          _QuietIcon(
-            tooltip: l10n.nightModeTooltip,
-            icon: settings.nightMode ? Icons.nightlight : Icons.dark_mode,
-            selected: settings.nightMode,
-            onPressed: () {
-              ref
-                  .read(themeSettingsProvider.notifier)
-                  .setNightMode(!settings.nightMode);
+              ref.read(themeSettingsProvider.notifier).toggleBrightness();
             },
           ),
           _QuietIcon(
@@ -131,90 +122,103 @@ class HomeScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+      body: Stack(
         children: [
-          const Align(
-            alignment: Alignment.centerLeft,
-            child: SyncStatusChip(),
-          ),
-          const SizedBox(height: 10),
-          const NextSleepStatusCard(),
-          const _MotherSleepHomeBanner(),
-          if (reminders.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            for (var i = 0; i < reminders.length; i++) ...[
-              if (i > 0) const SizedBox(height: 8),
-              ReminderBanner(reminder: reminders[i]),
-            ],
-          ],
-          const SizedBox(height: 16),
-          const InventoryStockRow(),
-          const SizedBox(height: 16),
-          Row(
+          const AmbientBloom(),
+          ListView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             children: [
-              Expanded(
-                child: HomeActionTile(
-                  icon: Icons.restaurant_outlined,
-                  label: l10n.feeding,
-                  onTap: () => context.push('/feeding'),
+              const _AgeFilament(),
+              const SizedBox(height: 14),
+              if (feedingReminder != null) ...[
+                ReminderBanner(reminder: feedingReminder),
+                const SizedBox(height: 10),
+              ],
+              const HomeSleepStatusCard(),
+              const AnniversaryCard(),
+              const InventoryStockRow(),
+              if (now.hour >= 20)
+                TodaySummaryCard(
+                  onTap: () => showDailyReportSheet(
+                    context: context,
+                    day: startOfLocalDay(now),
+                  ),
                 ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: HomeActionTile(
+                      icon: Icons.restaurant_outlined,
+                      label: l10n.feeding,
+                      onTap: () => context.push('/feeding'),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: HomeActionTile(
+                      icon: Icons.bedtime_outlined,
+                      label: l10n.sleep,
+                      onTap: () => context.push('/sleep'),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: HomeActionTile(
-                  icon: Icons.bedtime_outlined,
-                  label: l10n.sleep,
-                  onTap: () => context.push('/sleep'),
-                ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: HomeActionTile(
+                      icon: Icons.baby_changing_station,
+                      label: l10n.diaper,
+                      onTap: () => context.push('/diaper'),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: HomeActionTile(
+                      icon: Icons.monitor_weight_outlined,
+                      label: l10n.weight,
+                      onTap: () => context.push('/weight'),
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: HomeActionTile(
-                  icon: Icons.baby_changing_station,
-                  label: l10n.diaper,
-                  onTap: () => context.push('/diaper'),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: HomeActionTile(
-                  icon: Icons.monitor_weight_outlined,
-                  label: l10n.weight,
-                  onTap: () => context.push('/weight'),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: HomeSecondaryItem(
-                  icon: Icons.water_drop_outlined,
-                  label: l10n.water,
-                  onTap: () => context.push('/water'),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: HomeSecondaryItem(
-                  icon: Icons.note_add_outlined,
-                  label: l10n.noteLabel,
-                  onTap: () => context.push('/notes/new'),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: HomeSecondaryItem(
-                  icon: Icons.health_and_safety_outlined,
-                  label: l10n.health,
-                  onTap: () => showHealthActionsSheet(context),
-                ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: HomeSecondaryItem(
+                      icon: Icons.water_drop_outlined,
+                      label: l10n.water,
+                      onTap: () => context.push('/water'),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: HomeSecondaryItem(
+                      icon: Icons.note_add_outlined,
+                      label: l10n.noteLabel,
+                      onTap: () => context.push('/notes/new'),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: HomeSecondaryItem(
+                      icon: Icons.health_and_safety_outlined,
+                      label: l10n.health,
+                      onTap: () => context.push('/medication'),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: HomeSecondaryItem(
+                      icon: Icons.visibility_outlined,
+                      label: l10n.sleepCuesShort,
+                      onTap: () => context.push('/sleep-cue'),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -224,25 +228,143 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-class _QuietIcon extends StatelessWidget {
-  const _QuietIcon({
-    this.tooltip,
-    this.icon,
-    this.onPressed,
-    this.selected = false,
-    this.child,
+class _AgeFilament extends ConsumerWidget {
+  const _AgeFilament();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final age = ref.watch(babyAgeProvider);
+    final accent = dark ? AppColors.accent : AppColors.lightNavSelected;
+    final muted = dark ? AppColors.muted : AppColors.lightMuted;
+    final value = age == null
+        ? l10n.addBabyProfile
+        : formatChronologicalAge(l10n, age);
+    final corrected = age == null ? null : formatCorrectedAge(l10n, age);
+
+    return LumenSurface(
+      onTap: () => context.push('/baby'),
+      radius: 18,
+      padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+      child: Row(
+        children: [
+          Container(
+            width: 7,
+            height: 7,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: accent,
+              boxShadow: [
+                BoxShadow(
+                  color: accent.withValues(alpha: dark ? 0.85 : 0.35),
+                  blurRadius: 8,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          Text(
+            (age == null ? l10n.babyProfile : l10n.ageLabel).toUpperCase(),
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.4,
+              color: muted,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              corrected == null ? value : '$value · $corrected',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.2,
+                color: dark ? AppColors.onSurface : AppColors.lightText,
+              ),
+            ),
+          ),
+          Icon(Icons.chevron_right, size: 20, color: muted),
+        ],
+      ),
+    );
+  }
+}
+
+class _HomeBabyTitle extends StatelessWidget {
+  const _HomeBabyTitle({
+    required this.dark,
+    required this.name,
+    required this.photoPath,
+    required this.appTitle,
+    required this.onTap,
   });
+
+  final bool dark;
+  final String name;
+  final String? photoPath;
+  final String appTitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = dark ? AppColors.muted : AppColors.lightMuted;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Row(
+        children: [
+          BabyAvatar(name: name, photoPath: photoPath, radius: 16),
+          const SizedBox(width: 8),
+          Flexible(
+            flex: 2,
+            child: Text(
+              name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.2,
+                color: dark ? AppColors.onSurface : null,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              appTitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.3,
+                color: muted,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _QuietIcon extends StatelessWidget {
+  const _QuietIcon({this.tooltip, this.icon, this.onPressed, this.child});
 
   final String? tooltip;
   final IconData? icon;
   final VoidCallback? onPressed;
-  final bool selected;
   final Widget? child;
 
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final color = dark ? AppColors.muted : Theme.of(context).iconTheme.color;
+    final color = dark ? AppColors.muted : AppColors.lightMuted;
     if (child != null) {
       return IconTheme(
         data: IconThemeData(color: color, size: 20),
@@ -254,107 +376,8 @@ class _QuietIcon extends StatelessWidget {
       visualDensity: VisualDensity.compact,
       iconSize: 20,
       color: color,
-      isSelected: selected,
       onPressed: onPressed,
       icon: Icon(icon),
     );
-  }
-}
-
-class _MotherSleepHomeBanner extends ConsumerWidget {
-  const _MotherSleepHomeBanner();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    ref.watch(appClockProvider);
-    final session = inProgressMotherSleep(ref.watch(motherSleepListProvider));
-    if (session == null) return const SizedBox.shrink();
-    final l10n = AppLocalizations.of(context);
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    return Padding(
-      padding: const EdgeInsets.only(top: 10),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () => context.push('/mother'),
-          borderRadius: BorderRadius.circular(14),
-          child: Ink(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: dark
-                    ? AppColors.border
-                    : Theme.of(context).colorScheme.outline.withValues(
-                        alpha: 0.35,
-                      ),
-              ),
-              color: dark
-                  ? const Color(0xFF1B1630)
-                  : const Color(0xFF9575CD).withValues(alpha: 0.14),
-            ),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(14, 8, 4, 8),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.nightlight,
-                      size: 18,
-                      color: Color(0xFF9575CD),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        '${l10n.sleepingNow} · ${formatHoursMinutes(session.duration)}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 14, letterSpacing: 0.1),
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: () {
-                        ref.read(motherSleepListProvider.notifier).wake(session);
-                      },
-                      child: Text(l10n.wakeUp),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-String _themeModeLabel(AppLocalizations l10n, ThemeMode mode) {
-  return switch (mode) {
-    ThemeMode.system => l10n.themeModeSystem,
-    ThemeMode.light => l10n.themeModeLight,
-    ThemeMode.dark => l10n.themeModeDark,
-  };
-}
-
-ThemeMode _nextThemeMode(ThemeMode mode) {
-  switch (mode) {
-    case ThemeMode.system:
-      return ThemeMode.light;
-    case ThemeMode.light:
-      return ThemeMode.dark;
-    case ThemeMode.dark:
-      return ThemeMode.system;
-  }
-}
-
-IconData _themeModeIcon(ThemeMode mode) {
-  switch (mode) {
-    case ThemeMode.system:
-      return Icons.brightness_auto;
-    case ThemeMode.light:
-      return Icons.light_mode_outlined;
-    case ThemeMode.dark:
-      return Icons.dark_mode_outlined;
   }
 }

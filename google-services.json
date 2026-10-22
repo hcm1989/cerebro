@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "673459723812",
+    "project_id": "cerebro-2cf29",
+    "storage_bucket": "cerebro-2cf29.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:673459723812:android:c7d5330fe450e1965542b1",
+        "android_client_info": {
+          "package_name": "com.helderbuil.cerebro"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBFd4WaY3PlGkgWiPI8NdDvtxG9GJ-Qch4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

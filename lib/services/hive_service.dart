@@ -5,6 +5,7 @@ import '../models/baby_profile.dart';
 import '../models/diaper.dart';
 import '../models/family.dart';
 import '../models/feeding.dart';
+import '../models/formula_stock.dart';
 import '../models/height_entry.dart';
 import '../models/inventory_item.dart';
 import '../models/medication.dart';
@@ -14,12 +15,15 @@ import '../models/mother_sleep.dart';
 import '../models/mother_walk.dart';
 import '../models/mother_water.dart';
 import '../models/note.dart';
+import '../models/sleep_cue.dart';
+import '../models/solid_food.dart';
 import '../models/sleep_session.dart';
 import '../models/symptom.dart';
 import '../models/sync_meta.dart';
 import '../models/vaccine.dart';
 import '../models/water_entry.dart';
 import '../models/weight_entry.dart';
+import 'baby_migration.dart';
 
 class HiveService {
   static const feedingsBox = 'feedings';
@@ -43,6 +47,9 @@ class HiveService {
   static const recordSyncBox = 'record_sync';
   static const familiesBox = 'families';
   static const inventoryBox = 'inventory';
+  static const formulaStockBox = 'formula_stock';
+  static const sleepCuesBox = 'sleep_cues';
+  static const solidFoodsBox = 'solid_foods';
   static const currentBabyProfileKey = 'current';
   static const currentFamilyKey = 'current';
   static const walkDraftKey = 'walkDraft';
@@ -59,6 +66,13 @@ class HiveService {
   static const notificationsEnabledKey = 'notificationsEnabled';
   static const quietHoursStartKey = 'quietHoursStart';
   static const quietHoursEndKey = 'quietHoursEnd';
+  static const quietHoursModeKey = 'quietHoursMode';
+  static const quietHoursStartMinutesKey = 'quietHoursStartMinutes';
+  static const quietHoursEndMinutesKey = 'quietHoursEndMinutes';
+  static const learnedNightStartMinutesKey = 'learnedNightStartMinutes';
+  static const learnedNightEndMinutesKey = 'learnedNightEndMinutes';
+  static const suppressNightFeedingRemindersKey =
+      'suppressNightFeedingReminders';
   static const reminderSnoozeUntilKey = 'reminderSnoozeUntil';
   static const dismissedFeedingIdKey = 'dismissedFeedingId';
   static const dismissedWeightIdKey = 'dismissedWeightId';
@@ -66,6 +80,16 @@ class HiveService {
   static const dismissedWeightDateMillisKey = 'dismissedWeightDateMillis';
   static const dismissedMedicationIdKey = 'dismissedMedicationId';
   static const dismissedMedicationAtMillisKey = 'dismissedMedicationAtMillis';
+  static const monthiversaryEnabledKey = 'monthiversaryEnabled';
+  static const birthdayReminderEnabledKey = 'birthdayReminderEnabled';
+  static const dismissedAnniversaryBabyIdKey = 'dismissedAnniversaryBabyId';
+  static const dismissedAnniversaryDateMillisKey =
+      'dismissedAnniversaryDateMillis';
+  static const wipesDefaultWetKey = 'wipesDefaultWet';
+  static const wipesDefaultDirtyKey = 'wipesDefaultDirty';
+  static const wipesDefaultBothKey = 'wipesDefaultBoth';
+  static const activeBabyIdKey = 'activeBabyId';
+  static const stockSharedKey = 'stockShared';
 
   static const boxNames = [
     feedingsBox,
@@ -89,6 +113,9 @@ class HiveService {
     recordSyncBox,
     familiesBox,
     inventoryBox,
+    formulaStockBox,
+    sleepCuesBox,
+    solidFoodsBox,
   ];
 
   static Future<void> init() async {
@@ -168,6 +195,15 @@ class HiveService {
     if (!Hive.isAdapterRegistered(19)) {
       Hive.registerAdapter(InventoryItemAdapter());
     }
+    if (!Hive.isAdapterRegistered(20)) {
+      Hive.registerAdapter(SleepCueAdapter());
+    }
+    if (!Hive.isAdapterRegistered(21)) {
+      Hive.registerAdapter(FormulaStockAdapter());
+    }
+    if (!Hive.isAdapterRegistered(22)) {
+      Hive.registerAdapter(SolidFoodAdapter());
+    }
   }
 
   static Future<void> _openBoxes() async {
@@ -193,6 +229,10 @@ class HiveService {
       Hive.openBox<SyncMeta>(recordSyncBox),
       Hive.openBox<FamilyCache>(familiesBox),
       Hive.openBox<InventoryItem>(inventoryBox),
+      Hive.openBox<FormulaStock>(formulaStockBox),
+      Hive.openBox<SleepCue>(sleepCuesBox),
+      Hive.openBox<SolidFood>(solidFoodsBox),
     ]);
+    migrateExistingRowsToActiveBaby();
   }
 }

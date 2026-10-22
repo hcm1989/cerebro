@@ -255,7 +255,7 @@
   "nextDoseOptional": "Next dose (optional)",
   "addSymptom": "Add symptom",
   "addMedication": "Add medication",
-  "hoursSinceLastFeeding": "It has been {hours} since the last feeding",
+  "hoursSinceLastFeeding": "{hours} since last feed",
   "@hoursSinceLastFeeding": {
     "placeholders": {
       "hours": {
@@ -270,12 +270,76 @@
   "snoozeThirtyMin": "Snooze 30 min",
   "reminders": "Reminders",
   "reminderSettings": "Reminder settings",
+  "settingsTitle": "Settings",
+  "settingsNight": "Night",
+  "settingsAbout": "About",
+  "notifyAfter": "Notify after",
   "feedingReminder": "Feeding reminder",
   "feedingReminderHours": "Feeding reminder after (hours)",
   "weighReminder": "Weigh reminder",
   "weighReminderDays": "Weigh reminder after (days)",
-  "enableNotifications": "Local notifications",
-  "quietHours": "Quiet hours (22:00–07:00)",
+  "enableNotifications": "Phone notifications",
+  "monthiversary": "Monthiversary",
+  "birthdayReminder": "Birthday",
+  "birthdayTitle": "{name}'s birthday",
+  "@birthdayTitle": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "birthdayBody": "{count, plural, =1{Turns 1 today} other{Turns {count} today}}",
+  "@birthdayBody": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "monthiversaryBody": "{name} turns {count, plural, =1{1 month today} other{{count} months today}}",
+  "@monthiversaryBody": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "count": { "type": "int" }
+    }
+  },
+  "homeBirthday": "Birthday — {count, plural, =1{1 year} other{{count} years}}",
+  "@homeBirthday": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "homeMonthiversary": "{name} turns {count, plural, =1{1 month today} other{{count} months today}}",
+  "@homeMonthiversary": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "count": { "type": "int" }
+    }
+  },
+  "nextMonthiversary": "Next monthiversary {date}",
+  "@nextMonthiversary": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "quietHours": "Quiet hours",
+  "quietHoursAuto": "Automatic",
+  "quietHoursManual": "Manual",
+  "suppressNightFeedingReminders": "Don't remind feeds during night sleep",
+  "hiddenFeedingNightWindow": "Hidden: night window",
+  "hiddenFeedingNightSleep": "Hidden: night sleep",
+  "hiddenFeedingSnoozed": "Hidden: snoozed",
+  "hiddenFeedingDismissed": "Hidden: dismissed",
+  "hiddenFeedingLastFeed": "Hidden: last feed {hours} ago",
+  "@hiddenFeedingLastFeed": {
+    "placeholders": {
+      "hours": { "type": "String" }
+    }
+  },
+  "currentSleepPattern": "Pattern {start}–{end}",
+  "@currentSleepPattern": {
+    "placeholders": {
+      "start": { "type": "String" },
+      "end": { "type": "String" }
+    }
+  },
   "aroundTime": "Around {time}",
   "@aroundTime": {
     "placeholders": {
@@ -355,9 +419,14 @@
   "sexFemale": "Girl",
   "dueDateOptional": "Due date (optional)",
   "gestationalWeeksOptional": "Gestational age at birth in weeks (optional)",
+  "gestationalWeeksLabel": "Gestational weeks",
+  "dueDateShort": "Due",
+  "dueDateTapToSet": "Due  ·  tap to set",
   "setDueDate": "Set due date",
   "clearDueDate": "Clear due date",
   "addBabyProfile": "Add baby profile",
+  "addBaby": "Add baby",
+  "stockShared": "Shared family stock",
   "editBabyProfile": "Edit baby profile",
   "errorBirthDateRequired": "Enter the date of birth",
   "errorBirthDateFuture": "Date of birth cannot be in the future",
@@ -573,6 +642,7 @@
   },
   "motherSleep": "Mother sleep",
   "sleepingNow": "Sleeping",
+  "woke": "Woke",
   "wakeUp": "Wake up",
   "logMotherSleep": "Log sleep",
   "qualityBad": "Poor",
@@ -595,6 +665,12 @@
     }
   },
   "typicalBedtime": "Usually falls asleep around {time}",
+  "typicalBabyBedtime": "Typical bedtime ~{time}",
+  "@typicalBabyBedtime": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
   "@typicalBedtime": {
     "placeholders": {
       "time": {
@@ -617,6 +693,10 @@
   "family": "Family",
   "createFamily": "Create family",
   "joinFamily": "Join family",
+  "createFamilyShort": "Create",
+  "joinFamilyShort": "Join",
+  "leaveFamily": "Leave",
+  "useStock": "Use",
   "inviteCode": "Invite code",
   "copyCode": "Copy code",
   "members": "Members",
@@ -634,6 +714,10 @@
   "familyMember": "Member",
   "errorNotConfigured": "Supabase is not configured. Continue on this device only.",
   "errorFamilySignIn": "Sign in to create or join a family.",
+  "errorFamilyCreateSignIn": "Sign in to create a family",
+  "errorFamilyJoinSignIn": "Sign in to join a family",
+  "familyNameHint": "Family name",
+  "confirm": "Confirm",
   "errorFamilyPermission": "Only the owner can remove members.",
   "errorAlreadyInFamily": "Already in a family.",
   "errorFamilyUpdate": "Could not update the family.",
@@ -651,6 +735,247 @@
   "adjustStock": "Adjust",
   "deductFromStock": "Deduct from stock",
   "usedWipes": "Wipes",
+  "wipesStockAtZero": "Wipes stock is 0",
+  "milkStock": "Formula",
+  "closedCans": "Closed cans",
+  "openCan": "Open can",
+  "canWeight": "Can weight",
+  "scoop": "Scoop",
+  "mlPerScoop": "ml per scoop",
+  "approxPreparedMl": "≈ {ml} ml",
+  "@approxPreparedMl": {
+    "placeholders": {
+      "ml": {
+        "type": "int"
+      }
+    }
+  },
+  "formulaStockAtZero": "Formula stock is 0",
+  "milkStockCans": "{count, plural, =1{1 can} other{{count} cans}}",
+  "@milkStockCans": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wipesPerChange": "Wipes per change",
   "packAmount": "Pack quantity",
-  "initialStock": "Quantity"
+  "initialStock": "Quantity",
+  "sleepCues": "Sleep cues",
+  "sleepCuesShort": "Cues",
+  "sleepCueHint": "Tap a cue, then what followed.",
+  "cueYawn": "Yawn",
+  "cueEyeRub": "Eyes",
+  "cueStare": "Staring",
+  "cueFuss": "Fussing",
+  "cueArch": "Arching",
+  "cueLateCry": "Late cry",
+  "followedByLabel": "Followed by",
+  "followedBySleep": "Sleep",
+  "followedByFeeding": "Feeding",
+  "followedByNothing": "Nothing",
+  "typicalCueVsSleep": "Typical cues: {cue} · Typical sleep start: {sleep}",
+  "@typicalCueVsSleep": {
+    "placeholders": {
+      "cue": { "type": "String" },
+      "sleep": { "type": "String" }
+    }
+  },
+  "errorSleepCueRequired": "Choose at least one cue",
+  "apagar": "Delete",
+  "confirmApagarRecord": "Delete this entry?",
+  "recordDeleted": "Entry deleted",
+  "undo": "Undo",
+  "appVersion": "Version {version} ({build})",
+  "@appVersion": {
+    "placeholders": {
+      "version": { "type": "String" },
+      "build": { "type": "String" }
+    }
+  },
+  "report": "Report",
+  "reportTitle": "Report · {date}",
+  "@reportTitle": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "todaySummary": "Today's summary",
+  "shareReport": "Share",
+  "reportEmptyDay": "No records on this day.",
+  "reportFeedCount": "{count} feeds",
+  "@reportFeedCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "reportLastFeed": "Last at {time}",
+  "@reportLastFeed": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "reportAvgGap": "Average gap {duration}",
+  "@reportAvgGap": {
+    "placeholders": {
+      "duration": { "type": "String" }
+    }
+  },
+  "reportBedtime": "Bedtime {time}",
+  "@reportBedtime": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "reportWake": "Wake {time}",
+  "@reportWake": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "reportWetCount": "{count} wet",
+  "@reportWetCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "reportDirtyCount": "{count} dirty",
+  "@reportDirtyCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "reportBothCount": "{count} both",
+  "@reportBothCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "reportWipesUsed": "{count} wipes",
+  "@reportWipesUsed": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "reportHealthCount": "{count}",
+  "@reportHealthCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "reportCuesCount": "{count}",
+  "@reportCuesCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "reportNotesCount": "{count}",
+  "@reportNotesCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "reportLessSleep": "Less sleep than yesterday ({delta})",
+  "@reportLessSleep": {
+    "placeholders": {
+      "delta": { "type": "String" }
+    }
+  },
+  "reportMoreSleep": "More sleep than yesterday ({delta})",
+  "@reportMoreSleep": {
+    "placeholders": {
+      "delta": { "type": "String" }
+    }
+  },
+  "reportMoreFeeds": "More feeds than yesterday",
+  "reportFewerFeeds": "Fewer feeds than yesterday",
+  "reportSimilarDay": "Similar day to yesterday",
+  "weeklyReport": "Weekly report",
+  "weeklyReportTitle": "Weekly report · {range}",
+  "@weeklyReportTitle": {
+    "placeholders": {
+      "range": { "type": "String" }
+    }
+  },
+  "weeklyReportEmpty": "No data for this week yet",
+  "weeklyNoWeigh": "No weigh-in this week",
+  "weeklyAvgPerDay": "Average {value} per day",
+  "@weeklyAvgPerDay": {
+    "placeholders": {
+      "value": { "type": "String" }
+    }
+  },
+  "weeklyWeightDelta": "{delta} vs previous week",
+  "@weeklyWeightDelta": {
+    "placeholders": {
+      "delta": { "type": "String" }
+    }
+  },
+  "weeklyShortSleep": "Shorter sleep {when}.",
+  "@weeklyShortSleep": {
+    "placeholders": {
+      "when": { "type": "String" }
+    }
+  },
+  "weeklyMostFeeds": "{count} feeds {when}.",
+  "@weeklyMostFeeds": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "when": { "type": "String" }
+    }
+  },
+  "weeklySummaryFallback": "{feeds} feeds. {sleep} of sleep.",
+  "@weeklySummaryFallback": {
+    "placeholders": {
+      "feeds": { "type": "int" },
+      "sleep": { "type": "String" }
+    }
+  },
+  "weeklyWhenMon": "on Monday",
+  "weeklyWhenTue": "on Tuesday",
+  "weeklyWhenWed": "on Wednesday",
+  "weeklyWhenThu": "on Thursday",
+  "weeklyWhenFri": "on Friday",
+  "weeklyWhenSat": "on Saturday",
+  "weeklyWhenSun": "on Sunday",
+  "weeklyReportNotification": "Weekly report",
+  "historyFilterAll": "All",
+  "historyFilterEmpty": "No records of this type on this day",
+  "sleepOverlapImpossible": "Not possible. There is already a sleep from {start} to {end}.",
+  "@sleepOverlapImpossible": {
+    "placeholders": {
+      "start": { "type": "String" },
+      "end": { "type": "String" }
+    }
+  },
+  "sleepOverlapEditSleep": "Edit the sleep",
+  "insideSleep": "During sleep",
+  "solids": "Solids",
+  "solidFood": "Food",
+  "solidGroup": "Group",
+  "solidTexture": "Texture",
+  "solidReaction": "Reaction",
+  "solidGroupVegetables": "Vegetables",
+  "solidGroupFruit": "Fruit",
+  "solidGroupCereal": "Cereals",
+  "solidGroupProtein": "Meat/Fish/Egg",
+  "solidGroupYogurt": "Yogurt",
+  "solidGroupOther": "Other",
+  "solidTexturePuree": "Purée",
+  "solidTextureThicker": "Thicker",
+  "solidTexturePieces": "Pieces",
+  "solidAmount": "Approximate amount",
+  "solidUnitSpoons": "Spoons",
+  "solidReactionAccepted": "Accepted",
+  "solidReactionRefused": "Refused",
+  "solidReactionReaction": "Reaction",
+  "solidTipsTitle": "Tips",
+  "solidTipStartAge": "Start at 6 months, never before 4",
+  "solidTipNewGroup": "Wait 2–3 days between new groups",
+  "solidTipHoney": "Avoid honey before 12 months",
+  "solidTipAllergens": "Do not delay allergens (egg, fish, gluten) past 7 months",
+  "solidDisclaimer": "Approximate values, not medical advice.",
+  "errorSolidFood": "Enter the food",
+  "errorSolidAmount": "Enter an amount greater than 0"
 }
