@@ -5,28 +5,35 @@ import 'package:cerebro/models/diaper.dart';
 import 'package:cerebro/models/inventory_item.dart';
 import 'package:cerebro/providers/diaper_provider.dart';
 import 'package:cerebro/providers/inventory_provider.dart';
-import 'package:cerebro/screens/diaper_form_screen.dart';
+import 'package:cerebro/providers/wipes_defaults_provider.dart';
 import 'package:cerebro/screens/stock_screen.dart';
 import 'package:cerebro/services/hive_boxes.dart';
 import 'package:cerebro/services/hive_service.dart';
 import 'package:cerebro/theme/app_theme.dart';
-import 'package:cerebro/widgets/inventory_stock_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 import 'package:hive/hive.dart';
 
 void main() {
   late Directory tempDir;
 
-  setUp(() async {
+  setUpAll(() async {
     tempDir = await Directory.systemTemp.createTemp('cerebro_inv_');
     await HiveService.initForTest(tempDir.path);
   });
 
-  tearDown(() async {
-    await Hive.close();
+  setUp(() async {
+    await HiveBoxes.inventory.clear();
+    await HiveBoxes.diapers.clear();
+    await HiveBoxes.settings.clear();
+    await HiveBoxes.recordSync.clear();
+  });
+
+  tearDownAll(() async {
+    try {
+      await Hive.close().timeout(const Duration(seconds: 2));
+    } catch (_) {}
     try {
       if (await tempDir.exists()) {
         await tempDir.delete(recursive: true);
@@ -39,18 +46,13 @@ void main() {
   ProviderContainer container() => ProviderContainer();
 
   Widget wrap(Widget child) {
-    final router = GoRouter(
-      routes: [
-        GoRoute(path: '/', builder: (_, _) => child),
-      ],
-    );
     return ProviderScope(
-      child: MaterialApp.router(
+      child: MaterialApp(
         theme: AppTheme.dark,
         locale: const Locale('pt', 'PT'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        routerConfig: router,
+        home: child,
       ),
     );
   }
@@ -67,7 +69,7 @@ void main() {
     expect(HiveBoxes.inventory.length, 2);
   });
 
-  test('logging a diaper with both deducts drops 40/80 to 39/79', () {
+  test('logging a diaper with both deducts drops 40/80 to 39/76', () {
     final c = container();
     addTearDown(c.dispose);
     final inventory = c.read(inventoryListProvider.notifier);
@@ -75,14 +77,93 @@ void main() {
     inventory.setQuantity(InventoryKind.wipes, 80);
 
     c.read(diaperListProvider.notifier).add(
-      Diaper(id: 'd1', kind: DiaperKind.both, at: DateTime(2026, 9, 1, 10)),
+      Diaper(
+        id: 'd1',
+        kind: DiaperKind.both,
+        at: DateTime(2026, 9, 1, 10),
+        wipesUsed: 4,
+      ),
     );
-    inventory.consume(InventoryKind.diaper);
-    inventory.consume(InventoryKind.wipes);
+    inventory.consumeDiaperChange(wipesUsed: 4);
 
     expect(c.read(diaperListProvider), hasLength(1));
+    expect(c.read(diaperListProvider).single.wipesUsed, 4);
     expect(inventory.itemFor(InventoryKind.diaper)!.quantity, 39);
-    expect(inventory.itemFor(InventoryKind.wipes)!.quantity, 79);
+    expect(inventory.itemFor(InventoryKind.wipes)!.quantity, 76);
+  });
+
+  test('wet dirty both default wipe counts are 1 3 4', () {
+    final c = container();
+    addTearDown(c.dispose);
+    final defaults = c.read(wipesDefaultsProvider);
+    expect(defaults.forKind(DiaperKind.wet), 1);
+    expect(defaults.forKind(DiaperKind.dirty), 3);
+    expect(defaults.forKind(DiaperKind.both), 4);
+  });
+
+  test('diaper adapter persists wipesUsed', () {
+    final at = DateTime(2026, 9, 1, 10);
+    HiveBoxes.diapers.put(
+      'd-wipes',
+      Diaper(id: 'd-wipes', kind: DiaperKind.dirty, at: at, wipesUsed: 3),
+    );
+    expect(HiveBoxes.diapers.get('d-wipes')!.wipesUsed, 3);
+  });
+
+  test('wipe defaults persist in Hive settings', () {
+    final c = container();
+    addTearDown(c.dispose);
+    c.read(wipesDefaultsProvider.notifier).setForKind(DiaperKind.wet, 2);
+    c.read(wipesDefaultsProvider.notifier).setForKind(DiaperKind.dirty, 5);
+    c.read(wipesDefaultsProvider.notifier).setForKind(DiaperKind.both, 6);
+    expect(HiveBoxes.settings.get(HiveService.wipesDefaultWetKey), 2);
+    expect(HiveBoxes.settings.get(HiveService.wipesDefaultDirtyKey), 5);
+    expect(HiveBoxes.settings.get(HiveService.wipesDefaultBothKey), 6);
+
+    c.dispose();
+    final next = ProviderContainer();
+    addTearDown(next.dispose);
+    expect(next.read(wipesDefaultsProvider).wet, 2);
+    expect(next.read(wipesDefaultsProvider).dirty, 5);
+    expect(next.read(wipesDefaultsProvider).both, 6);
+  });
+
+  test('delete restores the same wipesUsed', () {
+    final c = container();
+    addTearDown(c.dispose);
+    final inventory = c.read(inventoryListProvider.notifier);
+    inventory.setQuantity(InventoryKind.diaper, 10);
+    inventory.setQuantity(InventoryKind.wipes, 20);
+    c.read(diaperListProvider.notifier).add(
+      Diaper(
+        id: 'd-del',
+        kind: DiaperKind.dirty,
+        at: DateTime(2026, 5, 1, 11),
+        wipesUsed: 3,
+      ),
+    );
+    inventory.consumeDiaperChange(wipesUsed: 3);
+    expect(inventory.itemFor(InventoryKind.diaper)!.quantity, 9);
+    expect(inventory.itemFor(InventoryKind.wipes)!.quantity, 17);
+
+    final stored = HiveBoxes.diapers.get('d-del')!;
+    c.read(diaperListProvider.notifier).remove('d-del');
+    inventory.restoreDiaperChange(wipesUsed: stored.wipesUsed);
+    expect(HiveBoxes.diapers.get('d-del'), isNull);
+    expect(inventory.itemFor(InventoryKind.diaper)!.quantity, 10);
+    expect(inventory.itemFor(InventoryKind.wipes)!.quantity, 20);
+  });
+
+  test('not enough wipes clamps to 0 and reports insufficient', () {
+    final c = container();
+    addTearDown(c.dispose);
+    final inventory = c.read(inventoryListProvider.notifier);
+    inventory.setQuantity(InventoryKind.diaper, 5);
+    inventory.setQuantity(InventoryKind.wipes, 2);
+    final insufficient = inventory.consumeDiaperChange(wipesUsed: 4);
+    expect(insufficient, isTrue);
+    expect(inventory.itemFor(InventoryKind.diaper)!.quantity, 4);
+    expect(inventory.itemFor(InventoryKind.wipes)!.quantity, 0);
   });
 
   test('add pack +42 diapers after a use becomes 81', () {
@@ -134,115 +215,42 @@ void main() {
     expect(c.read(inventoryListProvider), isEmpty);
   });
 
-  testWidgets('Home/Stock shows Stock baixo when quantity is low', (
-    tester,
-  ) async {
-    await tester.binding.setSurfaceSize(const Size(360, 800));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    tester.platformDispatcher.localeTestValue = const Locale('pt', 'PT');
-    addTearDown(tester.platformDispatcher.clearLocaleTestValue);
+  testWidgets(
+    'Stock screen shows wipe defaults and Stock baixo',
+    timeout: const Timeout(Duration(seconds: 20)),
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(360, 800));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      tester.platformDispatcher.localeTestValue = const Locale('pt', 'PT');
+      addTearDown(tester.platformDispatcher.clearLocaleTestValue);
 
-    await tester.pumpWidget(wrap(const StockScreen()));
-    await tester.pumpAndSettle();
-    expect(find.text('Ainda não definiu stock'), findsOneWidget);
+      await tester.pumpWidget(wrap(const StockScreen()));
+      await tester.pump();
+      expect(find.text('Toalhitas por troca'), findsOneWidget);
+      expect(find.text('Molhada'), findsOneWidget);
+      expect(find.text('Suja'), findsOneWidget);
+      expect(find.text('Ambos'), findsOneWidget);
+      expect(find.text('1'), findsWidgets);
+      expect(find.text('3'), findsOneWidget);
+      expect(find.text('4'), findsOneWidget);
 
-    final container = ProviderScope.containerOf(
-      tester.element(find.byType(StockScreen)),
-    );
-    container.read(inventoryListProvider.notifier).setQuantity(
-      InventoryKind.diaper,
-      12,
-    );
-    container.read(inventoryListProvider.notifier).setQuantity(
-      InventoryKind.wipes,
-      35,
-    );
-    await tester.pumpAndSettle();
+      final scope = ProviderScope.containerOf(
+        tester.element(find.byType(StockScreen)),
+      );
+      scope.read(inventoryListProvider.notifier).setQuantity(
+        InventoryKind.diaper,
+        12,
+      );
+      scope.read(inventoryListProvider.notifier).setQuantity(
+        InventoryKind.wipes,
+        35,
+      );
+      await tester.pump();
 
-    expect(find.text('Stock baixo'), findsWidgets);
-    expect(find.text('12'), findsOneWidget);
-    expect(find.text('35'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('Home stock row shows Stock baixo', (tester) async {
-    await tester.binding.setSurfaceSize(const Size(360, 800));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    tester.platformDispatcher.localeTestValue = const Locale('pt', 'PT');
-    addTearDown(tester.platformDispatcher.clearLocaleTestValue);
-
-    await tester.pumpWidget(
-      wrap(const Scaffold(body: InventoryStockRow())),
-    );
-    await tester.pumpAndSettle();
-    final container = ProviderScope.containerOf(
-      tester.element(find.byType(InventoryStockRow)),
-    );
-    container.read(inventoryListProvider.notifier).setQuantity(
-      InventoryKind.diaper,
-      12,
-    );
-    container.read(inventoryListProvider.notifier).setQuantity(
-      InventoryKind.wipes,
-      35,
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('Stock baixo'), findsOneWidget);
-    expect(find.textContaining('Fraldas: 12'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('diaper form deducts stock unless Descontar is off', (
-    tester,
-  ) async {
-    await tester.binding.setSurfaceSize(const Size(360, 800));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    tester.platformDispatcher.localeTestValue = const Locale('pt', 'PT');
-    addTearDown(tester.platformDispatcher.clearLocaleTestValue);
-
-    await tester.pumpWidget(wrap(const DiaperFormScreen()));
-    await tester.pumpAndSettle();
-
-    final container = ProviderScope.containerOf(
-      tester.element(find.byType(DiaperFormScreen)),
-    );
-    final inventory = container.read(inventoryListProvider.notifier);
-    inventory.setQuantity(InventoryKind.diaper, 40);
-    inventory.setQuantity(InventoryKind.wipes, 80);
-
-    expect(find.text('Descontar do stock'), findsOneWidget);
-    expect(find.text('Toalhitas'), findsOneWidget);
-
-    await tester.tap(find.text('Molhada'));
-    await tester.pumpAndSettle();
-
-    expect(inventory.itemFor(InventoryKind.diaper)!.quantity, 39);
-    expect(inventory.itemFor(InventoryKind.wipes)!.quantity, 79);
-  });
-
-  testWidgets('unchecking Descontar leaves stock unchanged', (tester) async {
-    await tester.binding.setSurfaceSize(const Size(360, 800));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    tester.platformDispatcher.localeTestValue = const Locale('pt', 'PT');
-    addTearDown(tester.platformDispatcher.clearLocaleTestValue);
-
-    await tester.pumpWidget(wrap(const DiaperFormScreen()));
-    await tester.pumpAndSettle();
-
-    final container = ProviderScope.containerOf(
-      tester.element(find.byType(DiaperFormScreen)),
-    );
-    final inventory = container.read(inventoryListProvider.notifier);
-    inventory.setQuantity(InventoryKind.diaper, 40);
-    inventory.setQuantity(InventoryKind.wipes, 80);
-
-    await tester.tap(find.byType(Checkbox).first);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Molhada'));
-    await tester.pumpAndSettle();
-
-    expect(inventory.itemFor(InventoryKind.diaper)!.quantity, 40);
-    expect(inventory.itemFor(InventoryKind.wipes)!.quantity, 80);
-    expect(container.read(diaperListProvider), hasLength(1));
-  });
+      expect(find.text('Stock baixo'), findsWidgets);
+      expect(find.text('12'), findsOneWidget);
+      expect(find.text('35'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

@@ -78,8 +78,13 @@ Settings box keys (string / bool / int / double):
 - `weighReminderEnabled` (bool, default `true`)
 - `weighReminderDays` (int, default `7`)
 - `notificationsEnabled` (bool, default `false` until the user enables)
-- `quietHoursStart` (int, default `22`)
-- `quietHoursEnd` (int, default `7`)
+- `quietHoursStart` (int hour, legacy)
+- `quietHoursEnd` (int hour, legacy)
+- `quietHoursMode` (`auto` | `manual`, default `auto`)
+- `quietHoursStartMinutes` (int, default `30` = 00:30)
+- `quietHoursEndMinutes` (int, default `480` = 08:00)
+- `learnedNightStartMinutes` / `learnedNightEndMinutes` (int, last calculation)
+- `suppressNightFeedingReminders` (bool, default `true` — hide feeding banner + skip 3h feeding notification during in-progress sleep or the quiet window; medicine is not suppressed)
 - `reminderSnoozeUntil` (ISO DateTime string, optional)
 - `dismissedFeedingId` (string, optional)
 - `dismissedWeightId` (string, optional)
@@ -259,7 +264,7 @@ OS local notifications (no FCM):
 
 - Feeding interval, if `feedingReminderEnabled` and `notificationsEnabled`.
 - Medication `nextDoseAt`, if `notificationsEnabled`.
-- Quiet hours 22:00–07:00 skip feeding and weigh OS alerts; medication still fires.
+- Quiet hours are learned from baby `SleepSession` rows (local timezone, duration ≥ 4h or start hour ≥ 20, median start − 30 min / median end). Fallback 00:30–08:00 until 5 nights. Only the 3h feeding reminder is suppressed; medication still fires. In-progress baby sleep is also quiet. Manual mode uses two time pickers.
 
 ## Baby profile (local)
 
@@ -318,7 +323,7 @@ v0.5 **extends** v0.4. Do not rebuild v0.1–v0.4. Unsigned-in stays the current
 
 **Backend.** Supabase Auth (email/password, not magic link) + Postgres + Realtime. No Firebase. One backend only.
 
-**Config.** `lib/config/supabase_config.dart` reads `--dart-define=SUPABASE_URL` and `--dart-define=SUPABASE_ANON_KEY`. Never hardcode keys in widgets.
+**Config.** `lib/config/supabase_env.dart` reads `--dart-define=SUPABASE_URL` and `--dart-define=SUPABASE_ANON_KEY`, with gitignored `lib/config/supabase_local.dart` as fallback. Never hardcode keys in widgets. Never the service_role key.
 
 **Hive sync metadata (append-only).** Do **not** add `updatedAt`/`createdBy` fields to existing adapters (that corrupts boxes). Sync metadata is a **new** Hive type:
 
@@ -326,10 +331,13 @@ v0.5 **extends** v0.4. Do not rebuild v0.1–v0.4. Unsigned-in stays the current
 |-------------|--------|---------------|
 | SyncMeta    | 17     | `record_sync` |
 | FamilyCache | 18     | `families`    |
+| SleepCue    | 20     | `sleep_cues`  |
 
 **SyncMeta** typeId **17**, box `record_sync`: `id` (same as record id), `collection` String, `updatedAt` DateTime, `createdById` String, `createdByName` String, `deleted` bool, `dirty` bool.
 
 **FamilyCache** typeId **18** (optional), box `families`: `id`, `name`, `inviteCode`, `ownerUserId`, `babyProfileId`.
+
+**SleepCue** typeId **20**, box `sleep_cues` (Hive only, not synced, no notifications): `id`, `dateTime`, `cues` (`yawn`, `eye_rub`, `stare`, `fuss`, `arch`, `late_cry`), `followedBy` (`sleep` | `feeding` | `nothing`), `notes`. Not medical advice.
 
 Keep typeIds 0–16 and all existing boxes. Hand-written Hive TypeAdapters.
 

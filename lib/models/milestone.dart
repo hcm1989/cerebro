@@ -12,6 +12,7 @@ class Milestone {
     this.notes = '',
     this.photoPath,
     required this.category,
+    this.babyId = '',
   });
 
   final String id;
@@ -20,6 +21,7 @@ class Milestone {
   final String notes;
   final String? photoPath;
   final MilestoneCategory category;
+  final String babyId;
 
   Milestone copyWith({
     String? id,
@@ -28,6 +30,7 @@ class Milestone {
     String? notes,
     Object? photoPath = _unset,
     MilestoneCategory? category,
+    String? babyId,
   }) {
     return Milestone(
       id: id ?? this.id,
@@ -38,6 +41,7 @@ class Milestone {
           ? this.photoPath
           : photoPath as String?,
       category: category ?? this.category,
+      babyId: babyId ?? this.babyId,
     );
   }
 
@@ -50,11 +54,13 @@ class Milestone {
             at == other.at &&
             notes == other.notes &&
             photoPath == other.photoPath &&
-            category == other.category;
+            category == other.category &&
+            babyId == other.babyId;
   }
 
   @override
-  int get hashCode => Object.hash(id, title, at, notes, photoPath, category);
+  int get hashCode =>
+      Object.hash(id, title, at, notes, photoPath, category, babyId);
 }
 
 class MilestoneAdapter extends TypeAdapter<Milestone> {
@@ -70,6 +76,7 @@ class MilestoneAdapter extends TypeAdapter<Milestone> {
       notes: reader.readString(),
       photoPath: reader.read() as String?,
       category: MilestoneCategory.values[reader.readByte()],
+      babyId: reader.availableBytes > 0 ? reader.readString() : '',
     );
   }
 
@@ -81,7 +88,8 @@ class MilestoneAdapter extends TypeAdapter<Milestone> {
       ..write(obj.at)
       ..writeString(obj.notes)
       ..write(obj.photoPath)
-      ..writeByte(obj.category.index);
+      ..writeByte(obj.category.index)
+      ..writeString(obj.babyId);
   }
 
   @override

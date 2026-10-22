@@ -522,7 +522,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String hoursSinceLastFeeding(String hours) {
-    return 'Passaram $hours desde a última alimentação';
+    return '$hours sem mama';
   }
 
   @override
@@ -547,6 +547,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get reminderSettings => 'Definições de lembretes';
 
   @override
+  String get settingsTitle => 'Definições';
+
+  @override
+  String get settingsNight => 'Noite';
+
+  @override
+  String get settingsAbout => 'Sobre';
+
+  @override
+  String get notifyAfter => 'Avisar após';
+
+  @override
   String get feedingReminder => 'Lembrete de alimentação';
 
   @override
@@ -559,10 +571,102 @@ class AppLocalizationsPt extends AppLocalizations {
   String get weighReminderDays => 'Lembrete de peso após (dias)';
 
   @override
-  String get enableNotifications => 'Notificações locais';
+  String get enableNotifications => 'Notificações no telemóvel';
 
   @override
-  String get quietHours => 'Horas de silêncio (22:00–07:00)';
+  String get monthiversary => 'Mêsversário';
+
+  @override
+  String get birthdayReminder => 'Aniversário';
+
+  @override
+  String birthdayTitle(String name) {
+    return 'Aniversário do $name';
+  }
+
+  @override
+  String birthdayBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Faz $count anos hoje',
+      one: 'Faz 1 ano hoje',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String monthiversaryBody(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count meses hoje',
+      one: '1 mês hoje',
+    );
+    return '$name faz $_temp0';
+  }
+
+  @override
+  String homeBirthday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count anos',
+      one: '1 ano',
+    );
+    return 'Aniversário — $_temp0';
+  }
+
+  @override
+  String homeMonthiversary(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count meses hoje',
+      one: '1 mês hoje',
+    );
+    return '$name faz $_temp0';
+  }
+
+  @override
+  String nextMonthiversary(String date) {
+    return 'Próximo mêsversário $date';
+  }
+
+  @override
+  String get quietHours => 'Horas de silêncio';
+
+  @override
+  String get quietHoursAuto => 'Automático';
+
+  @override
+  String get quietHoursManual => 'Manual';
+
+  @override
+  String get suppressNightFeedingReminders =>
+      'Não lembrar mamadas no sono da noite';
+
+  @override
+  String get hiddenFeedingNightWindow => 'Oculto: janela noturna';
+
+  @override
+  String get hiddenFeedingNightSleep => 'Oculto: sono da noite';
+
+  @override
+  String get hiddenFeedingSnoozed => 'Oculto: adiado';
+
+  @override
+  String get hiddenFeedingDismissed => 'Oculto: dispensado';
+
+  @override
+  String hiddenFeedingLastFeed(String hours) {
+    return 'Oculto: última mama há $hours';
+  }
+
+  @override
+  String currentSleepPattern(String start, String end) {
+    return 'Padrão $start–$end';
+  }
 
   @override
   String aroundTime(String time) {
@@ -670,6 +774,15 @@ class AppLocalizationsPt extends AppLocalizations {
       'Semanas de gestação ao nascer (opcional)';
 
   @override
+  String get gestationalWeeksLabel => 'Semanas de gestação';
+
+  @override
+  String get dueDateShort => 'Prevista';
+
+  @override
+  String get dueDateTapToSet => 'Prevista  ·  tocar para definir';
+
+  @override
   String get setDueDate => 'Definir data prevista';
 
   @override
@@ -677,6 +790,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get addBabyProfile => 'Adicionar perfil do bebé';
+
+  @override
+  String get addBaby => 'Adicionar bebé';
+
+  @override
+  String get stockShared => 'Stock partilhado na família';
 
   @override
   String get editBabyProfile => 'Editar perfil do bebé';
@@ -1049,6 +1168,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sleepingNow => 'A dormir';
 
   @override
+  String get woke => 'Acordou';
+
+  @override
   String get wakeUp => 'Acordar';
 
   @override
@@ -1076,6 +1198,11 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String typicalBedtime(String time) {
     return 'A mãe costuma deitar-se por volta das $time';
+  }
+
+  @override
+  String typicalBabyBedtime(String time) {
+    return 'Hora típica de deitar ~$time';
   }
 
   @override
@@ -1123,6 +1250,18 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get joinFamily => 'Juntar-se à família';
+
+  @override
+  String get createFamilyShort => 'Criar';
+
+  @override
+  String get joinFamilyShort => 'Juntar-se';
+
+  @override
+  String get leaveFamily => 'Sair';
+
+  @override
+  String get useStock => 'Usar';
 
   @override
   String get inviteCode => 'Código de convite';
@@ -1180,6 +1319,19 @@ class AppLocalizationsPt extends AppLocalizations {
       'Entre para criar ou juntar-se a uma família.';
 
   @override
+  String get errorFamilyCreateSignIn => 'Inicie sessão para criar família';
+
+  @override
+  String get errorFamilyJoinSignIn =>
+      'Inicie sessão para juntar-se a uma família';
+
+  @override
+  String get familyNameHint => 'Nome da família';
+
+  @override
+  String get confirm => 'Confirmar';
+
+  @override
   String get errorFamilyPermission => 'Só o dono pode remover membros.';
 
   @override
@@ -1220,7 +1372,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get setStock => 'Definir stock';
 
   @override
-  String get addPack => '+ Pack';
+  String get addPack => '+Pacote';
 
   @override
   String get adjustStock => 'Ajustar';
@@ -1232,10 +1384,376 @@ class AppLocalizationsPt extends AppLocalizations {
   String get usedWipes => 'Toalhitas';
 
   @override
+  String get wipesStockAtZero => 'Stock de toalhitas a 0';
+
+  @override
+  String get milkStock => 'Leite';
+
+  @override
+  String get closedCans => 'Latas fechadas';
+
+  @override
+  String get openCan => 'Lata aberta';
+
+  @override
+  String get canWeight => 'Peso da lata';
+
+  @override
+  String get scoop => 'Colher';
+
+  @override
+  String get mlPerScoop => 'ml por colher';
+
+  @override
+  String approxPreparedMl(int ml) {
+    return '≈ $ml ml';
+  }
+
+  @override
+  String get formulaStockAtZero => 'Stock de leite a 0';
+
+  @override
+  String milkStockCans(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count latas',
+      one: '1 lata',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wipesPerChange => 'Toalhitas por troca';
+
+  @override
   String get packAmount => 'Quantidade da embalagem';
 
   @override
   String get initialStock => 'Quantidade';
+
+  @override
+  String get sleepCues => 'Sinais de sono';
+
+  @override
+  String get sleepCuesShort => 'Sinais';
+
+  @override
+  String get sleepCueHint => 'Toque num sinal e depois no que se seguiu.';
+
+  @override
+  String get cueYawn => 'Bocejo';
+
+  @override
+  String get cueEyeRub => 'Olhos';
+
+  @override
+  String get cueStare => 'Olhar parado';
+
+  @override
+  String get cueFuss => 'Agitação';
+
+  @override
+  String get cueArch => 'Arquear as costas';
+
+  @override
+  String get cueLateCry => 'Choro tarde';
+
+  @override
+  String get followedByLabel => 'Seguiu-se';
+
+  @override
+  String get followedBySleep => 'Sono';
+
+  @override
+  String get followedByFeeding => 'Alimentação';
+
+  @override
+  String get followedByNothing => 'Nada';
+
+  @override
+  String typicalCueVsSleep(String cue, String sleep) {
+    return 'Sinais típicos: $cue · Início do sono: $sleep';
+  }
+
+  @override
+  String get errorSleepCueRequired => 'Escolha pelo menos um sinal';
+
+  @override
+  String get apagar => 'Apagar';
+
+  @override
+  String get confirmApagarRecord => 'Apagar este registo?';
+
+  @override
+  String get recordDeleted => 'Registo apagado';
+
+  @override
+  String get undo => 'Desfazer';
+
+  @override
+  String appVersion(String version, String build) {
+    return 'Versão $version ($build)';
+  }
+
+  @override
+  String get report => 'Relatório';
+
+  @override
+  String reportTitle(String date) {
+    return 'Relatório · $date';
+  }
+
+  @override
+  String get todaySummary => 'Resumo de hoje';
+
+  @override
+  String get shareReport => 'Partilhar';
+
+  @override
+  String get reportEmptyDay => 'Sem registos neste dia.';
+
+  @override
+  String reportFeedCount(int count) {
+    return '$count mamadas';
+  }
+
+  @override
+  String reportLastFeed(String time) {
+    return 'Última às $time';
+  }
+
+  @override
+  String reportAvgGap(String duration) {
+    return 'Intervalo médio $duration';
+  }
+
+  @override
+  String reportBedtime(String time) {
+    return 'Deitar $time';
+  }
+
+  @override
+  String reportWake(String time) {
+    return 'Acordar $time';
+  }
+
+  @override
+  String reportWetCount(int count) {
+    return '$count molhadas';
+  }
+
+  @override
+  String reportDirtyCount(int count) {
+    return '$count sujas';
+  }
+
+  @override
+  String reportBothCount(int count) {
+    return '$count ambos';
+  }
+
+  @override
+  String reportWipesUsed(int count) {
+    return '$count toalhitas';
+  }
+
+  @override
+  String reportHealthCount(int count) {
+    return '$count';
+  }
+
+  @override
+  String reportCuesCount(int count) {
+    return '$count';
+  }
+
+  @override
+  String reportNotesCount(int count) {
+    return '$count';
+  }
+
+  @override
+  String reportLessSleep(String delta) {
+    return 'Menos sono que ontem ($delta)';
+  }
+
+  @override
+  String reportMoreSleep(String delta) {
+    return 'Mais sono que ontem ($delta)';
+  }
+
+  @override
+  String get reportMoreFeeds => 'Mais mamadas que ontem';
+
+  @override
+  String get reportFewerFeeds => 'Menos mamadas que ontem';
+
+  @override
+  String get reportSimilarDay => 'Dia semelhante ao de ontem';
+
+  @override
+  String get weeklyReport => 'Relatório semanal';
+
+  @override
+  String weeklyReportTitle(String range) {
+    return 'Relatório semanal · $range';
+  }
+
+  @override
+  String get weeklyReportEmpty => 'Ainda não há dados nesta semana';
+
+  @override
+  String get weeklyNoWeigh => 'Sem pesagem esta semana';
+
+  @override
+  String weeklyAvgPerDay(String value) {
+    return 'Média $value por dia';
+  }
+
+  @override
+  String weeklyWeightDelta(String delta) {
+    return '$delta vs semana anterior';
+  }
+
+  @override
+  String weeklyShortSleep(String when) {
+    return 'Sono mais curto $when.';
+  }
+
+  @override
+  String weeklyMostFeeds(int count, String when) {
+    return '$count mamas $when.';
+  }
+
+  @override
+  String weeklySummaryFallback(int feeds, String sleep) {
+    return '$feeds mamadas. $sleep de sono.';
+  }
+
+  @override
+  String get weeklyWhenMon => 'à segunda';
+
+  @override
+  String get weeklyWhenTue => 'à terça';
+
+  @override
+  String get weeklyWhenWed => 'à quarta';
+
+  @override
+  String get weeklyWhenThu => 'à quinta';
+
+  @override
+  String get weeklyWhenFri => 'à sexta';
+
+  @override
+  String get weeklyWhenSat => 'no sábado';
+
+  @override
+  String get weeklyWhenSun => 'no domingo';
+
+  @override
+  String get weeklyReportNotification => 'Relatório da semana';
+
+  @override
+  String get historyFilterAll => 'Tudo';
+
+  @override
+  String get historyFilterEmpty => 'Sem registos deste tipo neste dia';
+
+  @override
+  String sleepOverlapImpossible(String start, String end) {
+    return 'Não é possível. Já existe um sono das $start às $end.';
+  }
+
+  @override
+  String get sleepOverlapEditSleep => 'Editar o sono';
+
+  @override
+  String get insideSleep => 'Dentro do sono';
+
+  @override
+  String get solids => 'Sólidos';
+
+  @override
+  String get solidFood => 'Alimento';
+
+  @override
+  String get solidGroup => 'Grupo';
+
+  @override
+  String get solidTexture => 'Textura';
+
+  @override
+  String get solidReaction => 'Reação';
+
+  @override
+  String get solidGroupVegetables => 'Legumes';
+
+  @override
+  String get solidGroupFruit => 'Fruta';
+
+  @override
+  String get solidGroupCereal => 'Cereais';
+
+  @override
+  String get solidGroupProtein => 'Carne/Peixe/Ovo';
+
+  @override
+  String get solidGroupYogurt => 'Iogurte';
+
+  @override
+  String get solidGroupOther => 'Outro';
+
+  @override
+  String get solidTexturePuree => 'Puré';
+
+  @override
+  String get solidTextureThicker => 'Mais consistente';
+
+  @override
+  String get solidTexturePieces => 'Pedaços';
+
+  @override
+  String get solidAmount => 'Quantidade aproximada';
+
+  @override
+  String get solidUnitSpoons => 'Colheres';
+
+  @override
+  String get solidReactionAccepted => 'Aceitou';
+
+  @override
+  String get solidReactionRefused => 'Recusou';
+
+  @override
+  String get solidReactionReaction => 'Reação';
+
+  @override
+  String get solidTipsTitle => 'Sugestões';
+
+  @override
+  String get solidTipStartAge => 'Iniciar aos 6 meses, nunca antes dos 4';
+
+  @override
+  String get solidTipNewGroup => 'Intervalo de 2–3 dias entre grupos novos';
+
+  @override
+  String get solidTipHoney => 'Evitar mel antes dos 12 meses';
+
+  @override
+  String get solidTipAllergens =>
+      'Não atrasar alergénicos (ovo, peixe, glúten) para depois dos 7 meses';
+
+  @override
+  String get solidDisclaimer =>
+      'Valores aproximados, não são aconselhamento médico.';
+
+  @override
+  String get errorSolidFood => 'Indique o alimento';
+
+  @override
+  String get errorSolidAmount => 'Indique uma quantidade maior que 0';
 }
 
 /// The translations for Portuguese, as used in Portugal (`pt_PT`).
@@ -1755,7 +2273,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String hoursSinceLastFeeding(String hours) {
-    return 'Passaram $hours desde a última alimentação';
+    return '$hours sem mama';
   }
 
   @override
@@ -1780,6 +2298,18 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get reminderSettings => 'Definições de lembretes';
 
   @override
+  String get settingsTitle => 'Definições';
+
+  @override
+  String get settingsNight => 'Noite';
+
+  @override
+  String get settingsAbout => 'Sobre';
+
+  @override
+  String get notifyAfter => 'Avisar após';
+
+  @override
   String get feedingReminder => 'Lembrete de alimentação';
 
   @override
@@ -1792,10 +2322,102 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get weighReminderDays => 'Lembrete de peso após (dias)';
 
   @override
-  String get enableNotifications => 'Notificações locais';
+  String get enableNotifications => 'Notificações no telemóvel';
 
   @override
-  String get quietHours => 'Horas de silêncio (22:00–07:00)';
+  String get monthiversary => 'Mêsversário';
+
+  @override
+  String get birthdayReminder => 'Aniversário';
+
+  @override
+  String birthdayTitle(String name) {
+    return 'Aniversário do $name';
+  }
+
+  @override
+  String birthdayBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Faz $count anos hoje',
+      one: 'Faz 1 ano hoje',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String monthiversaryBody(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count meses hoje',
+      one: '1 mês hoje',
+    );
+    return '$name faz $_temp0';
+  }
+
+  @override
+  String homeBirthday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count anos',
+      one: '1 ano',
+    );
+    return 'Aniversário — $_temp0';
+  }
+
+  @override
+  String homeMonthiversary(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count meses hoje',
+      one: '1 mês hoje',
+    );
+    return '$name faz $_temp0';
+  }
+
+  @override
+  String nextMonthiversary(String date) {
+    return 'Próximo mêsversário $date';
+  }
+
+  @override
+  String get quietHours => 'Horas de silêncio';
+
+  @override
+  String get quietHoursAuto => 'Automático';
+
+  @override
+  String get quietHoursManual => 'Manual';
+
+  @override
+  String get suppressNightFeedingReminders =>
+      'Não lembrar mamadas no sono da noite';
+
+  @override
+  String get hiddenFeedingNightWindow => 'Oculto: janela noturna';
+
+  @override
+  String get hiddenFeedingNightSleep => 'Oculto: sono da noite';
+
+  @override
+  String get hiddenFeedingSnoozed => 'Oculto: adiado';
+
+  @override
+  String get hiddenFeedingDismissed => 'Oculto: dispensado';
+
+  @override
+  String hiddenFeedingLastFeed(String hours) {
+    return 'Oculto: última mama há $hours';
+  }
+
+  @override
+  String currentSleepPattern(String start, String end) {
+    return 'Padrão $start–$end';
+  }
 
   @override
   String aroundTime(String time) {
@@ -1903,6 +2525,15 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
       'Semanas de gestação ao nascer (opcional)';
 
   @override
+  String get gestationalWeeksLabel => 'Semanas de gestação';
+
+  @override
+  String get dueDateShort => 'Prevista';
+
+  @override
+  String get dueDateTapToSet => 'Prevista  ·  tocar para definir';
+
+  @override
   String get setDueDate => 'Definir data prevista';
 
   @override
@@ -1910,6 +2541,12 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get addBabyProfile => 'Adicionar perfil do bebé';
+
+  @override
+  String get addBaby => 'Adicionar bebé';
+
+  @override
+  String get stockShared => 'Stock partilhado na família';
 
   @override
   String get editBabyProfile => 'Editar perfil do bebé';
@@ -2282,6 +2919,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get sleepingNow => 'A dormir';
 
   @override
+  String get woke => 'Acordou';
+
+  @override
   String get wakeUp => 'Acordar';
 
   @override
@@ -2309,6 +2949,11 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String typicalBedtime(String time) {
     return 'A mãe costuma deitar-se por volta das $time';
+  }
+
+  @override
+  String typicalBabyBedtime(String time) {
+    return 'Hora típica de deitar ~$time';
   }
 
   @override
@@ -2356,6 +3001,18 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get joinFamily => 'Juntar-se à família';
+
+  @override
+  String get createFamilyShort => 'Criar';
+
+  @override
+  String get joinFamilyShort => 'Juntar-se';
+
+  @override
+  String get leaveFamily => 'Sair';
+
+  @override
+  String get useStock => 'Usar';
 
   @override
   String get inviteCode => 'Código de convite';
@@ -2413,6 +3070,19 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
       'Entre para criar ou juntar-se a uma família.';
 
   @override
+  String get errorFamilyCreateSignIn => 'Inicie sessão para criar família';
+
+  @override
+  String get errorFamilyJoinSignIn =>
+      'Inicie sessão para juntar-se a uma família';
+
+  @override
+  String get familyNameHint => 'Nome da família';
+
+  @override
+  String get confirm => 'Confirmar';
+
+  @override
   String get errorFamilyPermission => 'Só o dono pode remover membros.';
 
   @override
@@ -2453,7 +3123,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get setStock => 'Definir stock';
 
   @override
-  String get addPack => '+ Pack';
+  String get addPack => '+Pacote';
 
   @override
   String get adjustStock => 'Ajustar';
@@ -2465,8 +3135,374 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get usedWipes => 'Toalhitas';
 
   @override
+  String get wipesStockAtZero => 'Stock de toalhitas a 0';
+
+  @override
+  String get milkStock => 'Leite';
+
+  @override
+  String get closedCans => 'Latas fechadas';
+
+  @override
+  String get openCan => 'Lata aberta';
+
+  @override
+  String get canWeight => 'Peso da lata';
+
+  @override
+  String get scoop => 'Colher';
+
+  @override
+  String get mlPerScoop => 'ml por colher';
+
+  @override
+  String approxPreparedMl(int ml) {
+    return '≈ $ml ml';
+  }
+
+  @override
+  String get formulaStockAtZero => 'Stock de leite a 0';
+
+  @override
+  String milkStockCans(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count latas',
+      one: '1 lata',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wipesPerChange => 'Toalhitas por troca';
+
+  @override
   String get packAmount => 'Quantidade da embalagem';
 
   @override
   String get initialStock => 'Quantidade';
+
+  @override
+  String get sleepCues => 'Sinais de sono';
+
+  @override
+  String get sleepCuesShort => 'Sinais';
+
+  @override
+  String get sleepCueHint => 'Toque num sinal e depois no que se seguiu.';
+
+  @override
+  String get cueYawn => 'Bocejo';
+
+  @override
+  String get cueEyeRub => 'Olhos';
+
+  @override
+  String get cueStare => 'Olhar parado';
+
+  @override
+  String get cueFuss => 'Agitação';
+
+  @override
+  String get cueArch => 'Arquear as costas';
+
+  @override
+  String get cueLateCry => 'Choro tarde';
+
+  @override
+  String get followedByLabel => 'Seguiu-se';
+
+  @override
+  String get followedBySleep => 'Sono';
+
+  @override
+  String get followedByFeeding => 'Alimentação';
+
+  @override
+  String get followedByNothing => 'Nada';
+
+  @override
+  String typicalCueVsSleep(String cue, String sleep) {
+    return 'Sinais típicos: $cue · Início do sono: $sleep';
+  }
+
+  @override
+  String get errorSleepCueRequired => 'Escolha pelo menos um sinal';
+
+  @override
+  String get apagar => 'Apagar';
+
+  @override
+  String get confirmApagarRecord => 'Apagar este registo?';
+
+  @override
+  String get recordDeleted => 'Registo apagado';
+
+  @override
+  String get undo => 'Desfazer';
+
+  @override
+  String appVersion(String version, String build) {
+    return 'Versão $version ($build)';
+  }
+
+  @override
+  String get report => 'Relatório';
+
+  @override
+  String reportTitle(String date) {
+    return 'Relatório · $date';
+  }
+
+  @override
+  String get todaySummary => 'Resumo de hoje';
+
+  @override
+  String get shareReport => 'Partilhar';
+
+  @override
+  String get reportEmptyDay => 'Sem registos neste dia.';
+
+  @override
+  String reportFeedCount(int count) {
+    return '$count mamadas';
+  }
+
+  @override
+  String reportLastFeed(String time) {
+    return 'Última às $time';
+  }
+
+  @override
+  String reportAvgGap(String duration) {
+    return 'Intervalo médio $duration';
+  }
+
+  @override
+  String reportBedtime(String time) {
+    return 'Deitar $time';
+  }
+
+  @override
+  String reportWake(String time) {
+    return 'Acordar $time';
+  }
+
+  @override
+  String reportWetCount(int count) {
+    return '$count molhadas';
+  }
+
+  @override
+  String reportDirtyCount(int count) {
+    return '$count sujas';
+  }
+
+  @override
+  String reportBothCount(int count) {
+    return '$count ambos';
+  }
+
+  @override
+  String reportWipesUsed(int count) {
+    return '$count toalhitas';
+  }
+
+  @override
+  String reportHealthCount(int count) {
+    return '$count';
+  }
+
+  @override
+  String reportCuesCount(int count) {
+    return '$count';
+  }
+
+  @override
+  String reportNotesCount(int count) {
+    return '$count';
+  }
+
+  @override
+  String reportLessSleep(String delta) {
+    return 'Menos sono que ontem ($delta)';
+  }
+
+  @override
+  String reportMoreSleep(String delta) {
+    return 'Mais sono que ontem ($delta)';
+  }
+
+  @override
+  String get reportMoreFeeds => 'Mais mamadas que ontem';
+
+  @override
+  String get reportFewerFeeds => 'Menos mamadas que ontem';
+
+  @override
+  String get reportSimilarDay => 'Dia semelhante ao de ontem';
+
+  @override
+  String get weeklyReport => 'Relatório semanal';
+
+  @override
+  String weeklyReportTitle(String range) {
+    return 'Relatório semanal · $range';
+  }
+
+  @override
+  String get weeklyReportEmpty => 'Ainda não há dados nesta semana';
+
+  @override
+  String get weeklyNoWeigh => 'Sem pesagem esta semana';
+
+  @override
+  String weeklyAvgPerDay(String value) {
+    return 'Média $value por dia';
+  }
+
+  @override
+  String weeklyWeightDelta(String delta) {
+    return '$delta vs semana anterior';
+  }
+
+  @override
+  String weeklyShortSleep(String when) {
+    return 'Sono mais curto $when.';
+  }
+
+  @override
+  String weeklyMostFeeds(int count, String when) {
+    return '$count mamas $when.';
+  }
+
+  @override
+  String weeklySummaryFallback(int feeds, String sleep) {
+    return '$feeds mamadas. $sleep de sono.';
+  }
+
+  @override
+  String get weeklyWhenMon => 'à segunda';
+
+  @override
+  String get weeklyWhenTue => 'à terça';
+
+  @override
+  String get weeklyWhenWed => 'à quarta';
+
+  @override
+  String get weeklyWhenThu => 'à quinta';
+
+  @override
+  String get weeklyWhenFri => 'à sexta';
+
+  @override
+  String get weeklyWhenSat => 'no sábado';
+
+  @override
+  String get weeklyWhenSun => 'no domingo';
+
+  @override
+  String get weeklyReportNotification => 'Relatório da semana';
+
+  @override
+  String get historyFilterAll => 'Tudo';
+
+  @override
+  String get historyFilterEmpty => 'Sem registos deste tipo neste dia';
+
+  @override
+  String sleepOverlapImpossible(String start, String end) {
+    return 'Não é possível. Já existe um sono das $start às $end.';
+  }
+
+  @override
+  String get sleepOverlapEditSleep => 'Editar o sono';
+
+  @override
+  String get insideSleep => 'Dentro do sono';
+
+  @override
+  String get solids => 'Sólidos';
+
+  @override
+  String get solidFood => 'Alimento';
+
+  @override
+  String get solidGroup => 'Grupo';
+
+  @override
+  String get solidTexture => 'Textura';
+
+  @override
+  String get solidReaction => 'Reação';
+
+  @override
+  String get solidGroupVegetables => 'Legumes';
+
+  @override
+  String get solidGroupFruit => 'Fruta';
+
+  @override
+  String get solidGroupCereal => 'Cereais';
+
+  @override
+  String get solidGroupProtein => 'Carne/Peixe/Ovo';
+
+  @override
+  String get solidGroupYogurt => 'Iogurte';
+
+  @override
+  String get solidGroupOther => 'Outro';
+
+  @override
+  String get solidTexturePuree => 'Puré';
+
+  @override
+  String get solidTextureThicker => 'Mais consistente';
+
+  @override
+  String get solidTexturePieces => 'Pedaços';
+
+  @override
+  String get solidAmount => 'Quantidade aproximada';
+
+  @override
+  String get solidUnitSpoons => 'Colheres';
+
+  @override
+  String get solidReactionAccepted => 'Aceitou';
+
+  @override
+  String get solidReactionRefused => 'Recusou';
+
+  @override
+  String get solidReactionReaction => 'Reação';
+
+  @override
+  String get solidTipsTitle => 'Sugestões';
+
+  @override
+  String get solidTipStartAge => 'Iniciar aos 6 meses, nunca antes dos 4';
+
+  @override
+  String get solidTipNewGroup => 'Intervalo de 2–3 dias entre grupos novos';
+
+  @override
+  String get solidTipHoney => 'Evitar mel antes dos 12 meses';
+
+  @override
+  String get solidTipAllergens =>
+      'Não atrasar alergénicos (ovo, peixe, glúten) para depois dos 7 meses';
+
+  @override
+  String get solidDisclaimer =>
+      'Valores aproximados, não são aconselhamento médico.';
+
+  @override
+  String get errorSolidFood => 'Indique o alimento';
+
+  @override
+  String get errorSolidAmount => 'Indique uma quantidade maior que 0';
 }

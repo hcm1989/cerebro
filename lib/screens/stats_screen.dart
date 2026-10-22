@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/period_stats.dart';
@@ -10,6 +11,7 @@ import '../widgets/charts/chart_day_value.dart';
 import '../widgets/charts/feeding_count_chart.dart';
 import '../widgets/charts/sleep_hours_chart.dart';
 import '../widgets/compact_ui.dart';
+import '../widgets/cue_vs_sleep_card.dart';
 import '../widgets/day_entries_sheet.dart';
 
 class StatsScreen extends ConsumerStatefulWidget {
@@ -60,6 +62,13 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
             fontWeight: FontWeight.w600,
           ),
         ),
+        actions: [
+          if (period == StatsPeriod.week)
+            TextButton(
+              onPressed: () => context.push('/weekly-report'),
+              child: Text(l10n.report),
+            ),
+        ],
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
@@ -119,6 +128,8 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
               ),
             ],
           ),
+          const SizedBox(height: 16),
+          const CueVsSleepCard(style: TextStyle(fontSize: 16)),
           const SizedBox(height: 20),
           if (!hasChart)
             Padding(

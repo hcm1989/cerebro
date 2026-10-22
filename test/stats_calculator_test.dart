@@ -2,6 +2,7 @@ import 'package:cerebro/models/feeding.dart';
 import 'package:cerebro/models/period_stats.dart';
 import 'package:cerebro/models/sleep_session.dart';
 import 'package:cerebro/models/weight_entry.dart';
+import 'package:cerebro/utils/date_utils.dart';
 import 'package:cerebro/utils/stats_calculator.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -436,6 +437,27 @@ void main() {
       expect(metrics.last.day, DateTime(2026, 3, 15));
       expect(metrics.last.value, closeTo(2.5, 0.0001));
       expect(metrics[metrics.length - 2].value, 0);
+    });
+
+    test('splits overnight sleep across local midnights', () {
+      final now = DateTime(2026, 1, 13, 18);
+      final sessions = [
+        SleepSession(
+          id: 'night',
+          start: DateTime(2026, 1, 12, 22),
+          end: DateTime(2026, 1, 13, 8),
+        ),
+      ];
+      final metrics = StatsCalculator.sleepHoursByDay(
+        sessions,
+        days: 7,
+        now: now,
+      );
+      DailyMetric on(DateTime day) =>
+          metrics.firstWhere((m) => isSameLocalDay(m.day, day));
+      expect(on(DateTime(2026, 1, 12)).value, closeTo(2, 0.0001));
+      expect(on(DateTime(2026, 1, 13)).value, closeTo(8, 0.0001));
+      expect(on(DateTime(2026, 1, 11)).value, 0);
     });
   });
 

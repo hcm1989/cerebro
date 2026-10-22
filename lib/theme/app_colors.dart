@@ -15,6 +15,13 @@ class AppColors {
   static const Color onSurface = Color(0xFFF2F5F8);
   static const Color navBar = Color(0xFF0E1624);
 
+  static const Color lightBackground = Color(0xFFF4F6F8);
+  static const Color lightCard = Color(0xFFFFFFFF);
+  static const Color lightText = Color(0xFF111827);
+  static const Color lightMuted = Color(0xFF6B7280);
+  static const Color lightBorder = Color(0xFFE5E7EB);
+  static const Color lightNavSelected = Color(0xFF0F766E);
+
   static Color get border => Colors.white.withValues(alpha: 0.10);
 
   static const Radius tileRadius = Radius.circular(22);

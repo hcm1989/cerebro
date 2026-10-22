@@ -7,21 +7,31 @@ class Diaper {
     required this.id,
     required this.kind,
     required this.at,
+    this.wipesUsed = 1,
+    this.babyId = '',
   });
 
   final String id;
   final DiaperKind kind;
   final DateTime at;
 
+  /// Wipes used for this change. Old records without the field read as 1.
+  final int wipesUsed;
+  final String babyId;
+
   Diaper copyWith({
     String? id,
     DiaperKind? kind,
     DateTime? at,
+    int? wipesUsed,
+    String? babyId,
   }) {
     return Diaper(
       id: id ?? this.id,
       kind: kind ?? this.kind,
       at: at ?? this.at,
+      wipesUsed: wipesUsed ?? this.wipesUsed,
+      babyId: babyId ?? this.babyId,
     );
   }
 
@@ -31,11 +41,13 @@ class Diaper {
         other is Diaper &&
             id == other.id &&
             kind == other.kind &&
-            at == other.at;
+            at == other.at &&
+            wipesUsed == other.wipesUsed &&
+            babyId == other.babyId;
   }
 
   @override
-  int get hashCode => Object.hash(id, kind, at);
+  int get hashCode => Object.hash(id, kind, at, wipesUsed, babyId);
 }
 
 class DiaperAdapter extends TypeAdapter<Diaper> {
@@ -44,10 +56,24 @@ class DiaperAdapter extends TypeAdapter<Diaper> {
 
   @override
   Diaper read(BinaryReader reader) {
+    final id = reader.readString();
+    final kind = DiaperKind.values[reader.readByte()];
+    final at = reader.read() as DateTime;
+    var wipesUsed = 1;
+    if (reader.availableBytes > 0) {
+      wipesUsed = reader.readInt();
+    }
+    if (wipesUsed < 0) wipesUsed = 0;
+    var babyId = '';
+    if (reader.availableBytes > 0) {
+      babyId = reader.readString();
+    }
     return Diaper(
-      id: reader.readString(),
-      kind: DiaperKind.values[reader.readByte()],
-      at: reader.read() as DateTime,
+      id: id,
+      kind: kind,
+      at: at,
+      wipesUsed: wipesUsed,
+      babyId: babyId,
     );
   }
 
@@ -56,7 +82,9 @@ class DiaperAdapter extends TypeAdapter<Diaper> {
     writer
       ..writeString(obj.id)
       ..writeByte(obj.kind.index)
-      ..write(obj.at);
+      ..write(obj.at)
+      ..writeInt(obj.wipesUsed < 0 ? 0 : obj.wipesUsed)
+      ..writeString(obj.babyId);
   }
 
   @override

@@ -4,6 +4,7 @@ import '../models/period_stats.dart';
 import '../models/sleep_session.dart';
 import '../models/weight_entry.dart';
 import 'date_utils.dart';
+import 'sleep_day_split.dart';
 
 class StatsCalculator {
   static Duration averageSleepDuration(List<SleepSession> sessions) {
@@ -82,11 +83,12 @@ class StatsCalculator {
     int days = 14,
     DateTime? now,
   }) {
+    final clock = now ?? DateTime.now();
     return [
-      for (final day in _lastLocalDays(days: days, now: now))
+      for (final day in _lastLocalDays(days: days, now: clock))
         DailyMetric(
           day: day,
-          value: _sleepSecondsStartingOn(sessions, day) / 3600,
+          value: sleepHoursOnLocalDay(sessions, day, now: clock),
         ),
     ];
   }
@@ -161,19 +163,6 @@ class StatsCalculator {
     return [
       for (var i = days - 1; i >= 0; i--) today.subtract(Duration(days: i)),
     ];
-  }
-
-  static int _sleepSecondsStartingOn(
-    List<SleepSession> sessions,
-    DateTime day,
-  ) {
-    var seconds = 0;
-    for (final session in sessions) {
-      if (isSameLocalDay(session.start, day)) {
-        seconds += session.duration.inSeconds;
-      }
-    }
-    return seconds;
   }
 
   static int _motherSleepSecondsStartingOn(

@@ -3,6 +3,7 @@ import 'package:cerebro/models/feeding.dart';
 import 'package:cerebro/models/medication.dart';
 import 'package:cerebro/models/reminder.dart';
 import 'package:cerebro/models/reminder_settings.dart';
+import 'package:cerebro/models/sleep_session.dart';
 import 'package:cerebro/models/vaccine.dart';
 import 'package:cerebro/models/weight_entry.dart';
 import 'package:cerebro/utils/date_utils.dart';
@@ -23,7 +24,7 @@ void main() {
 
       expect(reminders, hasLength(1));
       expect(reminders.single.kind, ReminderKind.feedingDue);
-      expect(reminders.single.hoursLabel, '3h');
+      expect(reminders.single.hoursLabel, '3h 00m');
       expect(reminders.single.relatedId, 'f1');
     });
 
@@ -96,8 +97,44 @@ void main() {
       expect(reminders.single.relatedId, 'm1');
     });
 
-    test('quiet hours are not engine logic', () {
-      final now = DateTime(2026, 1, 1, 23);
+    test('quiet window suppresses feeding but not medication', () {
+      final now = DateTime(2026, 1, 1, 2);
+      final reminders = ReminderEngine.evaluate(
+        feedings: [_feeding('f1', now.subtract(const Duration(hours: 3)))],
+        babyWeights: const [],
+        medications: [_medication('m1', nextDoseAt: now)],
+        settings: const ReminderSettings(weighReminderEnabled: false),
+        now: now,
+      );
+
+      expect(reminders, hasLength(1));
+      expect(reminders.single.kind, ReminderKind.medicationDue);
+    });
+
+    test('switch off keeps feeding during quiet hours and in-progress sleep', () {
+      final now = DateTime(2026, 1, 1, 2);
+      final reminders = ReminderEngine.evaluate(
+        feedings: [_feeding('f1', now.subtract(const Duration(hours: 3)))],
+        babyWeights: const [],
+        medications: [_medication('m1', nextDoseAt: now)],
+        settings: const ReminderSettings(
+          weighReminderEnabled: false,
+          suppressNightFeedingReminders: false,
+        ),
+        now: now,
+        sleeps: [
+          SleepSession(id: 's1', start: now.subtract(const Duration(hours: 1))),
+        ],
+      );
+
+      expect(
+        reminders.map((r) => r.kind),
+        containsAll([ReminderKind.feedingDue, ReminderKind.medicationDue]),
+      );
+    });
+
+    test('feeding still fires outside the quiet window', () {
+      final now = DateTime(2026, 1, 1, 15);
       final reminders = ReminderEngine.evaluate(
         feedings: [_feeding('f1', now.subtract(const Duration(hours: 3)))],
         babyWeights: const [],
@@ -107,6 +144,46 @@ void main() {
       );
 
       expect(reminders.single.kind, ReminderKind.feedingDue);
+    });
+
+    test('daytime in-progress nap does not hide feeding', () {
+      final now = DateTime(2026, 1, 1, 17, 1);
+      final reminders = ReminderEngine.evaluate(
+        feedings: [_feeding('f1', now.subtract(const Duration(hours: 3, minutes: 3)))],
+        babyWeights: const [],
+        medications: [_medication('m1', nextDoseAt: now)],
+        settings: const ReminderSettings(weighReminderEnabled: false),
+        now: now,
+        sleeps: [
+          SleepSession(id: 'nap', start: DateTime(2026, 1, 1, 16)),
+        ],
+      );
+
+      expect(
+        reminders.map((r) => r.kind),
+        containsAll([ReminderKind.feedingDue, ReminderKind.medicationDue]),
+      );
+      expect(
+        reminders.firstWhere((r) => r.kind == ReminderKind.feedingDue).hoursLabel,
+        '3h 03m',
+      );
+    });
+
+    test('night sleep in progress suppresses feeding only', () {
+      final now = DateTime(2026, 1, 1, 22);
+      final reminders = ReminderEngine.evaluate(
+        feedings: [_feeding('f1', now.subtract(const Duration(hours: 3)))],
+        babyWeights: const [],
+        medications: [_medication('m1', nextDoseAt: now)],
+        settings: const ReminderSettings(weighReminderEnabled: false),
+        now: now,
+        sleeps: [
+          SleepSession(id: 's1', start: DateTime(2026, 1, 1, 20, 15)),
+        ],
+      );
+
+      expect(reminders, hasLength(1));
+      expect(reminders.single.kind, ReminderKind.medicationDue);
     });
 
     test('snooze does not suppress medication due', () {

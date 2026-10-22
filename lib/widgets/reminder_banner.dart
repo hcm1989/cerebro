@@ -4,7 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/app_localizations.dart';
 import '../models/reminder.dart';
 import '../providers/reminder_settings_provider.dart';
-import '../providers/theme_settings_provider.dart';
+import '../theme/app_colors.dart';
+import 'compact_ui.dart';
 
 class ReminderBanner extends ConsumerWidget {
   const ReminderBanner({super.key, required this.reminder});
@@ -14,29 +15,59 @@ class ReminderBanner extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final night = ref.watch(themeSettingsProvider).nightMode;
+    final dark = isDarkSurface(context);
     final message = _message(l10n, reminder);
+    final accent = compactAccent(context);
 
-    return Card(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: night ? 64 : 0),
+    return Material(
+      color: Colors.transparent,
+      child: Ink(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: compactBorder(context)),
+          color: dark ? AppColors.surfaceAlt : AppColors.lightCard,
+        ),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
+          padding: const EdgeInsets.fromLTRB(12, 8, 4, 2),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 message,
-                style: const TextStyle(fontSize: 18, height: 1.3),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.15,
+                  color: dark ? AppColors.accent : AppColors.lightText,
+                ),
               ),
-              OverflowBar(
-                alignment: MainAxisAlignment.end,
+              Row(
                 children: [
                   TextButton(
+                    style: TextButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      minimumSize: const Size(48, 40),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      foregroundColor: dark
+                          ? accent
+                          : AppColors.lightNavSelected,
+                    ),
                     onPressed: () => _dismiss(ref),
                     child: Text(l10n.dismiss),
                   ),
                   TextButton(
+                    style: TextButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      minimumSize: const Size(48, 40),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      foregroundColor: dark
+                          ? accent
+                          : AppColors.lightNavSelected,
+                    ),
                     onPressed: () {
                       ref
                           .read(reminderSettingsProvider.notifier)

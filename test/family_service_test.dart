@@ -4,6 +4,7 @@ import 'package:cerebro/models/family.dart';
 import 'package:cerebro/services/auth_service.dart';
 import 'package:cerebro/services/family_service.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -73,6 +74,64 @@ void main() {
     expect(service.cachedMembers, hasLength(1));
     expect(service.cachedMembers.single.role, FamilyRole.owner);
     expect(service.cachedMembers.single.userId, 'u1');
+  });
+
+  test('createFamily requires a signed-in user', () async {
+    final service = FamilyService(random: Random(4));
+    const owner = AuthUser(id: '', email: 'a@b.com', displayName: 'Ana');
+    await expectLater(
+      service.createFamily(owner, 'current'),
+      throwsA(isA<FamilyNotSignedInException>()),
+    );
+    expect(
+      FamilyService.userFacingMessage(const FamilyNotSignedInException()),
+      'Inicie sessão primeiro',
+    );
+  });
+
+  test('userFacingMessage shows real Postgrest code, missing table, and RLS', () {
+    expect(
+      FamilyService.userFacingMessage(const FamilyMissingTableException()),
+      'Tabela families em falta no Supabase',
+    );
+    expect(
+      FamilyService.userFacingMessage(
+        PostgrestException(
+          message: 'relation "public.families" does not exist',
+          code: '42P01',
+        ),
+      ),
+      'Tabela families em falta no Supabase',
+    );
+    expect(
+      FamilyService.userFacingMessage(
+        PostgrestException(
+          message:
+              'Could not find the table \'public.families\' in the schema cache',
+          code: 'PGRST205',
+        ),
+      ),
+      'Tabela families em falta no Supabase',
+    );
+    expect(
+      FamilyService.userFacingMessage(
+        PostgrestException(
+          message:
+              'new row violates row-level security policy for table "families"',
+          code: '42501',
+        ),
+      ),
+      'RLS (42501): new row violates row-level security policy for table "families"',
+    );
+    expect(
+      FamilyService.userFacingMessage(
+        PostgrestException(
+          message: 'JSON object requested, multiple (or no) rows returned',
+          code: 'PGRST116',
+        ),
+      ),
+      'PGRST116: JSON object requested, multiple (or no) rows returned',
+    );
   });
 
   test('joinWithCode without a client stays offline', () async {

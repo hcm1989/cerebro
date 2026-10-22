@@ -18,6 +18,7 @@ class Medication {
     this.reminderMinutes,
     this.repeatDaily = true,
     this.reminderId,
+    this.babyId = '',
   });
 
   final String id;
@@ -36,6 +37,7 @@ class Medication {
   final int? reminderMinutes;
   final bool repeatDaily;
   final int? reminderId;
+  final String babyId;
 
   Medication copyWith({
     String? id,
@@ -50,6 +52,7 @@ class Medication {
     Object? reminderMinutes = _unset,
     bool? repeatDaily,
     Object? reminderId = _unset,
+    String? babyId,
   }) {
     return Medication(
       id: id ?? this.id,
@@ -70,6 +73,7 @@ class Medication {
       reminderId: identical(reminderId, _unset)
           ? this.reminderId
           : reminderId as int?,
+      babyId: babyId ?? this.babyId,
     );
   }
 
@@ -88,7 +92,8 @@ class Medication {
             reminderEnabled == other.reminderEnabled &&
             reminderMinutes == other.reminderMinutes &&
             repeatDaily == other.repeatDaily &&
-            reminderId == other.reminderId;
+            reminderId == other.reminderId &&
+            babyId == other.babyId;
   }
 
   @override
@@ -105,6 +110,7 @@ class Medication {
     reminderMinutes,
     repeatDaily,
     reminderId,
+    babyId,
   );
 }
 
@@ -132,6 +138,10 @@ class MedicationAdapter extends TypeAdapter<Medication> {
       repeatDaily = reader.readBool();
       reminderId = reader.read() as int?;
     }
+    var babyId = '';
+    if (reader.availableBytes > 0) {
+      babyId = reader.readString();
+    }
     return Medication(
       id: id,
       name: name,
@@ -145,6 +155,7 @@ class MedicationAdapter extends TypeAdapter<Medication> {
       reminderMinutes: reminderMinutes,
       repeatDaily: repeatDaily,
       reminderId: reminderId,
+      babyId: babyId,
     );
   }
 
@@ -162,7 +173,8 @@ class MedicationAdapter extends TypeAdapter<Medication> {
       ..writeBool(obj.reminderEnabled)
       ..write(obj.reminderMinutes)
       ..writeBool(obj.repeatDaily)
-      ..write(obj.reminderId);
+      ..write(obj.reminderId)
+      ..writeString(obj.babyId);
   }
 
   @override

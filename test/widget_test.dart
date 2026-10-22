@@ -67,6 +67,7 @@ void main() {
     expect(find.text('Água'), findsOneWidget);
     expect(find.text('Nota'), findsOneWidget);
     expect(find.text('Saúde'), findsOneWidget);
+    expect(find.text('Sinais'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

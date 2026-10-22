@@ -10,6 +10,7 @@ class Vaccine {
     this.givenDate,
     this.notes = '',
     this.reminderOn = true,
+    this.babyId = '',
   });
 
   final String id;
@@ -18,6 +19,7 @@ class Vaccine {
   final DateTime? givenDate;
   final String notes;
   final bool reminderOn;
+  final String babyId;
 
   bool get isGiven => givenDate != null;
 
@@ -28,6 +30,7 @@ class Vaccine {
     Object? givenDate = _unset,
     String? notes,
     bool? reminderOn,
+    String? babyId,
   }) {
     return Vaccine(
       id: id ?? this.id,
@@ -38,6 +41,7 @@ class Vaccine {
           : givenDate as DateTime?,
       notes: notes ?? this.notes,
       reminderOn: reminderOn ?? this.reminderOn,
+      babyId: babyId ?? this.babyId,
     );
   }
 
@@ -50,7 +54,8 @@ class Vaccine {
             scheduledDate == other.scheduledDate &&
             givenDate == other.givenDate &&
             notes == other.notes &&
-            reminderOn == other.reminderOn;
+            reminderOn == other.reminderOn &&
+            babyId == other.babyId;
   }
 
   @override
@@ -61,6 +66,7 @@ class Vaccine {
     givenDate,
     notes,
     reminderOn,
+    babyId,
   );
 }
 
@@ -77,6 +83,7 @@ class VaccineAdapter extends TypeAdapter<Vaccine> {
       givenDate: reader.read() as DateTime?,
       notes: reader.readString(),
       reminderOn: reader.readBool(),
+      babyId: reader.availableBytes > 0 ? reader.readString() : '',
     );
   }
 
@@ -88,7 +95,8 @@ class VaccineAdapter extends TypeAdapter<Vaccine> {
       ..write(obj.scheduledDate)
       ..write(obj.givenDate)
       ..writeString(obj.notes)
-      ..writeBool(obj.reminderOn);
+      ..writeBool(obj.reminderOn)
+      ..writeString(obj.babyId);
   }
 
   @override

@@ -9,6 +9,7 @@ class SleepSession {
     this.end,
     this.quality,
     this.notes = '',
+    this.babyId = '',
   });
 
   final String id;
@@ -16,6 +17,7 @@ class SleepSession {
   final DateTime? end;
   final int? quality;
   final String notes;
+  final String babyId;
 
   bool get isInProgress => end == null;
 
@@ -27,6 +29,7 @@ class SleepSession {
     Object? end = _unset,
     int? quality,
     String? notes,
+    String? babyId,
   }) {
     return SleepSession(
       id: id ?? this.id,
@@ -34,6 +37,7 @@ class SleepSession {
       end: identical(end, _unset) ? this.end : end as DateTime?,
       quality: quality ?? this.quality,
       notes: notes ?? this.notes,
+      babyId: babyId ?? this.babyId,
     );
   }
 
@@ -45,11 +49,12 @@ class SleepSession {
             start == other.start &&
             end == other.end &&
             quality == other.quality &&
-            notes == other.notes;
+            notes == other.notes &&
+            babyId == other.babyId;
   }
 
   @override
-  int get hashCode => Object.hash(id, start, end, quality, notes);
+  int get hashCode => Object.hash(id, start, end, quality, notes, babyId);
 }
 
 class SleepSessionAdapter extends TypeAdapter<SleepSession> {
@@ -64,6 +69,7 @@ class SleepSessionAdapter extends TypeAdapter<SleepSession> {
       end: reader.read() as DateTime?,
       quality: reader.read() as int?,
       notes: reader.readString(),
+      babyId: reader.availableBytes > 0 ? reader.readString() : '',
     );
   }
 
@@ -74,7 +80,8 @@ class SleepSessionAdapter extends TypeAdapter<SleepSession> {
       ..write(obj.start)
       ..write(obj.end)
       ..write(obj.quality)
-      ..writeString(obj.notes);
+      ..writeString(obj.notes)
+      ..writeString(obj.babyId);
   }
 
   @override

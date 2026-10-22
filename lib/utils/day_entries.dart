@@ -3,16 +3,21 @@ import '../models/feeding.dart';
 import '../models/sleep_session.dart';
 import '../models/water_entry.dart';
 import 'date_utils.dart';
+import 'sleep_day_split.dart';
 import 'stats_calculator.dart';
 
 class DaySnapshot {
   const DaySnapshot({
+    required this.day,
     required this.feedings,
     required this.sleeps,
     required this.diapers,
     required this.waters,
+    this.now,
   });
 
+  final DateTime day;
+  final DateTime? now;
   final List<Feeding> feedings;
   final List<SleepSession> sleeps;
   final List<Diaper> diapers;
@@ -20,13 +25,7 @@ class DaySnapshot {
 
   int get feedingCount => feedings.length;
 
-  Duration get sleepTotal {
-    var total = Duration.zero;
-    for (final session in sleeps) {
-      total += session.duration;
-    }
-    return total;
-  }
+  Duration get sleepTotal => sleepTotalOnLocalDay(sleeps, day, now: now);
 
   int get diaperCount => diapers.length;
 
@@ -46,7 +45,9 @@ class DaySnapshot {
 
   Duration? get avgSleepDuration {
     if (sleeps.isEmpty) return null;
-    return StatsCalculator.averageSleepDuration(sleeps);
+    return Duration(
+      microseconds: sleepTotal.inMicroseconds ~/ sleeps.length,
+    );
   }
 
   Duration? get avgFeedingInterval {
@@ -91,11 +92,13 @@ List<Feeding> feedingsOnLocalDay(
 
 List<SleepSession> sleepsOnLocalDay(
   Iterable<SleepSession> sleeps,
-  DateTime day,
-) {
+  DateTime day, {
+  DateTime? now,
+}) {
   final items = [
     for (final session in sleeps)
-      if (isInLocalDayRange(session.start, day)) session,
+      if (sleepSessionSliceOnLocalDay(session, day, now: now) > Duration.zero)
+        session,
   ];
   items.sort((a, b) => b.start.compareTo(a.start));
   return items;
@@ -119,24 +122,19 @@ List<WaterEntry> watersOnLocalDay(Iterable<WaterEntry> waters, DateTime day) {
   return items;
 }
 
-Duration sleepTotalOnLocalDay(Iterable<SleepSession> sleeps) {
-  var total = Duration.zero;
-  for (final session in sleeps) {
-    total += session.duration;
-  }
-  return total;
-}
-
 DaySnapshot snapshotForLocalDay({
   required DateTime day,
   required Iterable<Feeding> feedings,
   required Iterable<SleepSession> sleeps,
   required Iterable<Diaper> diapers,
   required Iterable<WaterEntry> waters,
+  DateTime? now,
 }) {
   return DaySnapshot(
+    day: day,
+    now: now,
     feedings: feedingsOnLocalDay(feedings, day),
-    sleeps: sleepsOnLocalDay(sleeps, day),
+    sleeps: sleepsOnLocalDay(sleeps, day, now: now),
     diapers: diapersOnLocalDay(diapers, day),
     waters: watersOnLocalDay(waters, day),
   );

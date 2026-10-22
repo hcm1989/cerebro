@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/app_localizations.dart';
+import '../models/daily_summary.dart';
 import '../providers/diaper_provider.dart';
 import '../providers/feeding_provider.dart';
 import '../providers/sleep_provider.dart';
@@ -12,7 +13,9 @@ import '../theme/app_colors.dart';
 import '../utils/date_utils.dart';
 import '../utils/day_entries.dart';
 import '../utils/duration_format.dart';
+import '../utils/feeding_split.dart';
 import 'compact_ui.dart';
+import 'daily_summary_card.dart';
 
 Future<void> showDayEntriesSheet({
   required BuildContext context,
@@ -59,6 +62,7 @@ class DayEntriesSheet extends ConsumerWidget {
       diapers: ref.watch(diaperListProvider),
       waters: ref.watch(waterListProvider),
     );
+    final split = splitFeedings(snapshot.feedings);
     final rows = <_Row>[
       for (final feeding in snapshot.feedings)
         _Row(
@@ -100,36 +104,17 @@ class DayEntriesSheet extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: MetricChip(
-                  value: '${snapshot.feedingCount}',
-                  label: l10n.feedings,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: MetricChip(
-                  value: formatHoursMinutes(snapshot.sleepTotal),
-                  label: l10n.sleep,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: MetricChip(
-                  value: '${snapshot.diaperCount}',
-                  label: l10n.diapers,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: MetricChip(
-                  value: '${snapshot.waterMl}',
-                  label: l10n.water,
-                ),
-              ),
-            ],
+          DailySummaryCard(
+            summary: DailySummary(
+              feedingCount: snapshot.feedingCount,
+              sleep: snapshot.sleepTotal,
+              diaperCount: snapshot.diaperCount,
+              waterMl: snapshot.waterMl,
+              breastCount: split.breastCount,
+              breastDurationSeconds: split.breastDurationSeconds,
+              bottleCount: split.bottleCount,
+              bottleMl: split.bottleMl,
+            ),
           ),
           const SizedBox(height: 12),
           _AvgLine(

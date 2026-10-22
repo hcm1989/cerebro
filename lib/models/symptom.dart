@@ -11,6 +11,7 @@ class Symptom {
     this.temperatureC,
     this.notes = '',
     required this.at,
+    this.babyId = '',
   });
 
   final String id;
@@ -18,6 +19,7 @@ class Symptom {
   final double? temperatureC;
   final String notes;
   final DateTime at;
+  final String babyId;
 
   Symptom copyWith({
     String? id,
@@ -25,6 +27,7 @@ class Symptom {
     Object? temperatureC = _unset,
     String? notes,
     DateTime? at,
+    String? babyId,
   }) {
     return Symptom(
       id: id ?? this.id,
@@ -34,6 +37,7 @@ class Symptom {
           : temperatureC as double?,
       notes: notes ?? this.notes,
       at: at ?? this.at,
+      babyId: babyId ?? this.babyId,
     );
   }
 
@@ -45,11 +49,12 @@ class Symptom {
             kind == other.kind &&
             temperatureC == other.temperatureC &&
             notes == other.notes &&
-            at == other.at;
+            at == other.at &&
+            babyId == other.babyId;
   }
 
   @override
-  int get hashCode => Object.hash(id, kind, temperatureC, notes, at);
+  int get hashCode => Object.hash(id, kind, temperatureC, notes, at, babyId);
 }
 
 class SymptomAdapter extends TypeAdapter<Symptom> {
@@ -64,6 +69,7 @@ class SymptomAdapter extends TypeAdapter<Symptom> {
       temperatureC: reader.read() as double?,
       notes: reader.readString(),
       at: reader.read() as DateTime,
+      babyId: reader.availableBytes > 0 ? reader.readString() : '',
     );
   }
 
@@ -74,7 +80,8 @@ class SymptomAdapter extends TypeAdapter<Symptom> {
       ..writeByte(obj.kind.index)
       ..write(obj.temperatureC)
       ..writeString(obj.notes)
-      ..write(obj.at);
+      ..write(obj.at)
+      ..writeString(obj.babyId);
   }
 
   @override

@@ -49,3 +49,4 @@ app.*.map.json
 
 # Local Supabase keys (anon/publishable only — never service_role)
 supabase.env.json
+lib/config/supabase_local.dart

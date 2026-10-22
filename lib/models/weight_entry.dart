@@ -8,24 +8,28 @@ class WeightEntry {
     required this.kg,
     required this.subject,
     required this.date,
+    this.babyId = '',
   });
 
   final String id;
   final double kg;
   final WeightSubject subject;
   final DateTime date;
+  final String babyId;
 
   WeightEntry copyWith({
     String? id,
     double? kg,
     WeightSubject? subject,
     DateTime? date,
+    String? babyId,
   }) {
     return WeightEntry(
       id: id ?? this.id,
       kg: kg ?? this.kg,
       subject: subject ?? this.subject,
       date: date ?? this.date,
+      babyId: babyId ?? this.babyId,
     );
   }
 
@@ -36,11 +40,12 @@ class WeightEntry {
             id == other.id &&
             kg == other.kg &&
             subject == other.subject &&
-            date == other.date;
+            date == other.date &&
+            babyId == other.babyId;
   }
 
   @override
-  int get hashCode => Object.hash(id, kg, subject, date);
+  int get hashCode => Object.hash(id, kg, subject, date, babyId);
 }
 
 class WeightEntryAdapter extends TypeAdapter<WeightEntry> {
@@ -54,6 +59,7 @@ class WeightEntryAdapter extends TypeAdapter<WeightEntry> {
       kg: reader.readDouble(),
       subject: WeightSubject.values[reader.readByte()],
       date: reader.read() as DateTime,
+      babyId: reader.availableBytes > 0 ? reader.readString() : '',
     );
   }
 
@@ -63,7 +69,8 @@ class WeightEntryAdapter extends TypeAdapter<WeightEntry> {
       ..writeString(obj.id)
       ..writeDouble(obj.kg)
       ..writeByte(obj.subject.index)
-      ..write(obj.date);
+      ..write(obj.date)
+      ..writeString(obj.babyId);
   }
 
   @override

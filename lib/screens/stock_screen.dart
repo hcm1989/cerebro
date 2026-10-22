@@ -1,21 +1,89 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/app_localizations.dart';
+import '../models/diaper.dart';
+import '../models/formula_stock.dart';
 import '../models/inventory_item.dart';
+import '../providers/formula_stock_provider.dart';
 import '../providers/inventory_provider.dart';
-import '../providers/theme_settings_provider.dart';
+import '../providers/wipes_defaults_provider.dart';
 import '../theme/app_colors.dart';
 import '../widgets/compact_ui.dart';
-import '../widgets/empty_state.dart';
 
-class StockScreen extends ConsumerWidget {
+enum _PackKind { diaper, wipes, formula }
+
+class StockScreen extends ConsumerStatefulWidget {
   const StockScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<StockScreen> createState() => _StockScreenState();
+}
+
+class _StockScreenState extends ConsumerState<StockScreen> {
+  _PackKind? _packKind;
+  int _packQty = 42;
+
+  void _leavePack() {
+    setState(() => _packKind = null);
+  }
+
+  void _openPack(_PackKind kind) {
+    setState(() {
+      _packKind = kind;
+      _packQty = switch (kind) {
+        _PackKind.diaper => 42,
+        _PackKind.wipes => 80,
+        _PackKind.formula => 1,
+      };
+    });
+  }
+
+  void _savePack() {
+    final kind = _packKind;
+    if (kind == null || _packQty <= 0) return;
+    if (kind == _PackKind.formula) {
+      ref.read(formulaStockProvider.notifier).addPack(_packQty);
+      _leavePack();
+      return;
+    }
+    final inventoryKind = kind == _PackKind.diaper
+        ? InventoryKind.diaper
+        : InventoryKind.wipes;
+    final notifier = ref.read(inventoryListProvider.notifier);
+    final existing = notifier.itemFor(inventoryKind);
+    if (existing == null) {
+      notifier.setQuantity(inventoryKind, _packQty);
+    } else {
+      notifier.addPack(inventoryKind, _packQty);
+    }
+    _leavePack();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    if (_packKind != null) {
+      return CompactRecordScaffold(
+        title: l10n.addPack,
+        cancelLabel: l10n.cancel,
+        onCancel: _leavePack,
+        saveLabel: l10n.save,
+        onSave: _savePack,
+        children: [
+          CompactStepperRow(
+            label: '$_packQty',
+            onMinus: _packQty > 1 ? () => setState(() => _packQty -= 1) : null,
+            onMinusLongPress: _packQty > 5
+                ? () => setState(() => _packQty -= 5)
+                : null,
+            onPlus: () => setState(() => _packQty += 1),
+            onPlusLongPress: () => setState(() => _packQty += 5),
+          ),
+        ],
+      );
+    }
+
     final items = ref.watch(inventoryListProvider);
     InventoryItem? diapers;
     InventoryItem? wipes;
@@ -23,148 +91,232 @@ class StockScreen extends ConsumerWidget {
       if (item.kind == InventoryKind.diaper) diapers = item;
       if (item.kind == InventoryKind.wipes) wipes = item;
     }
-    final anyDefined = diapers != null || wipes != null;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.stock)),
-      body: anyDefined
-          ? ListView(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-              children: [
-                _StockCard(
-                  key: const ValueKey(InventoryKind.diaper),
-                  kind: InventoryKind.diaper,
-                  item: diapers,
-                  title: l10n.diapersStock,
-                  icon: Icons.baby_changing_station,
-                ),
-                const SizedBox(height: 12),
-                _StockCard(
-                  key: const ValueKey(InventoryKind.wipes),
-                  kind: InventoryKind.wipes,
-                  item: wipes,
-                  title: l10n.wipesStock,
-                  icon: Icons.cleaning_services_outlined,
-                ),
-              ],
-            )
-          : EmptyState(
-              icon: Icons.inventory_2_outlined,
-              message: l10n.stockEmpty,
-              action: FilledButton(
-                onPressed: () => _setInitial(context, ref),
-                child: Text(l10n.setStock),
-              ),
+    final shared = ref.watch(stockSharedProvider);
+
+    return CompactPageScaffold(
+      title: l10n.stock,
+      children: [
+        SwitchListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+          minTileHeight: 48,
+          title: Text(
+            l10n.stockShared,
+            style: const TextStyle(
+              fontSize: 15,
+              letterSpacing: 0.15,
+              fontWeight: FontWeight.w600,
             ),
+          ),
+          value: shared,
+          onChanged: (value) {
+            ref.read(stockSharedProvider.notifier).setShared(value);
+          },
+        ),
+        const SizedBox(height: 8),
+        _StockRow(
+          kind: InventoryKind.diaper,
+          item: diapers,
+          title: l10n.diapersStock,
+          icon: Icons.baby_changing_station,
+          onUse: diapers == null || diapers.quantity <= 0
+              ? null
+              : () => ref
+                    .read(inventoryListProvider.notifier)
+                    .consume(InventoryKind.diaper),
+          onPack: () => _openPack(_PackKind.diaper),
+          useLabel: l10n.useStock,
+          packLabel: l10n.addPack,
+          lowLabel: l10n.stockLow,
+        ),
+        const SizedBox(height: 8),
+        _StockRow(
+          kind: InventoryKind.wipes,
+          item: wipes,
+          title: l10n.wipesStock,
+          icon: Icons.cleaning_services_outlined,
+          onUse: wipes == null || wipes.quantity <= 0
+              ? null
+              : () => ref
+                    .read(inventoryListProvider.notifier)
+                    .consume(InventoryKind.wipes),
+          onPack: () => _openPack(_PackKind.wipes),
+          useLabel: l10n.useStock,
+          packLabel: l10n.addPack,
+          lowLabel: l10n.stockLow,
+        ),
+        const SizedBox(height: 8),
+        _FormulaStockCard(onPack: () => _openPack(_PackKind.formula)),
+        const SizedBox(height: 16),
+        Text(
+          l10n.wipesPerChange,
+          style: TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.15,
+            color: isDarkSurface(context)
+                ? AppColors.onSurface
+                : Theme.of(context).colorScheme.onSurface,
+          ),
+        ),
+        const SizedBox(height: 8),
+        _WipesDefaultRow(label: l10n.wet, kind: DiaperKind.wet),
+        const SizedBox(height: 6),
+        _WipesDefaultRow(label: l10n.dirty, kind: DiaperKind.dirty),
+        const SizedBox(height: 6),
+        _WipesDefaultRow(label: l10n.both, kind: DiaperKind.both),
+      ],
     );
   }
 }
 
-class _StockCard extends ConsumerWidget {
-  const _StockCard({
-    super.key,
-    required this.kind,
-    required this.item,
-    required this.title,
-    required this.icon,
-  });
+class _FormulaStockCard extends ConsumerWidget {
+  const _FormulaStockCard({required this.onPack});
 
-  final InventoryKind kind;
-  final InventoryItem? item;
-  final String title;
-  final IconData icon;
+  final VoidCallback onPack;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final dark = isDarkSurface(context);
-    final night = ref.watch(themeSettingsProvider).nightMode;
-    final tapSize = night ? 64.0 : 56.0;
-    final muted = dark
+    final stock = ref.watch(formulaStockProvider);
+    final closed = stock?.closedCans ?? 0;
+    final remaining = stock?.openCanRemainingGrams ?? 0;
+    final perCan =
+        stock?.effectiveGramsPerCan ?? FormulaStock.defaultGramsPerCan;
+    final scoop = stock?.effectiveScoopGrams ?? FormulaStock.defaultScoopGrams;
+    final mlPerScoop =
+        stock?.effectiveMlPerScoop ?? FormulaStock.defaultMlPerScoop;
+    final notifier = ref.read(formulaStockProvider.notifier);
+    final muted = isDarkSurface(context)
         ? AppColors.muted
-        : Theme.of(context).colorScheme.onSurfaceVariant;
-    final defined = item != null;
-
+        : AppColors.lightMuted;
+    final canAddOpen = perCan - remaining >= 0.05;
     return DecoratedBox(
       decoration: compactTileDecoration(context),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Icon(icon, color: compactAccent(context)),
-                const SizedBox(width: 10),
+                Icon(
+                  Icons.local_drink_outlined,
+                  color: compactAccent(context),
+                  size: 22,
+                ),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    title,
+                    l10n.milkStock,
                     style: const TextStyle(
-                      fontSize: 16,
+                      fontSize: 15,
                       fontWeight: FontWeight.w600,
-                      letterSpacing: 0.2,
+                      letterSpacing: 0.15,
                     ),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 8),
-            Text(
-              defined ? '${item!.quantity}' : '—',
-              style: TextStyle(
-                fontSize: 32,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.2,
-                color: dark
-                    ? AppColors.accent
-                    : Theme.of(context).colorScheme.primary,
-              ),
+            _FormulaStepperRow(
+              label: l10n.closedCans,
+              value: '$closed',
+              onMinus: closed > 0
+                  ? () => notifier.setClosedCans(closed - 1)
+                  : null,
+              onMinusLongPress: closed > 5
+                  ? () => notifier.setClosedCans(closed - 5)
+                  : null,
+              onPlus: () => notifier.setClosedCans(closed + 1),
+              onPlusLongPress: () => notifier.setClosedCans(closed + 5),
             ),
-            if (defined && item!.label.isNotEmpty)
-              Text(item!.label, style: TextStyle(fontSize: 13, color: muted)),
-            if (defined && item!.isLow)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  l10n.stockLow,
-                  style: TextStyle(fontSize: 13, color: muted),
+            const SizedBox(height: 6),
+            _FormulaStepperRow(
+              label: l10n.canWeight,
+              value: FormulaStock.formatCanKg(perCan),
+              onMinus: perCan > FormulaStock.minGramsPerCan
+                  ? () => notifier.setGramsPerCan(perCan - 100)
+                  : null,
+              onMinusLongPress: perCan > FormulaStock.minGramsPerCan
+                  ? () => notifier.setGramsPerCan(perCan - 500)
+                  : null,
+              onPlus: perCan < FormulaStock.maxGramsPerCan
+                  ? () => notifier.setGramsPerCan(perCan + 100)
+                  : null,
+              onPlusLongPress: perCan < FormulaStock.maxGramsPerCan
+                  ? () => notifier.setGramsPerCan(perCan + 500)
+                  : null,
+            ),
+            const SizedBox(height: 6),
+            _FormulaStepperRow(
+              label: l10n.openCan,
+              value: '${FormulaStock.formatGramsAmount(remaining)} / $perCan',
+              onMinus: remaining > 0
+                  ? () => notifier.setOpenRemainingGrams(remaining - 10)
+                  : null,
+              onMinusLongPress: remaining > 0
+                  ? () => notifier.setOpenRemainingGrams(remaining - 100)
+                  : null,
+              onPlus: canAddOpen
+                  ? () => notifier.setOpenRemainingGrams(remaining + 10)
+                  : null,
+              onPlusLongPress: canAddOpen
+                  ? () => notifier.setOpenRemainingGrams(remaining + 100)
+                  : null,
+            ),
+            if (remaining >= 0.05) ...[
+              const SizedBox(height: 4),
+              Text(
+                l10n.approxPreparedMl(stock?.approxPreparedMl ?? 0),
+                style: TextStyle(
+                  fontSize: 13,
+                  letterSpacing: 0.1,
+                  color: muted,
                 ),
               ),
-            const SizedBox(height: 12),
-            if (!defined)
-              SizedBox(
-                width: double.infinity,
-                height: tapSize,
-                child: OutlinedButton(
-                  onPressed: () => _promptAdjust(context, ref, kind, item),
-                  child: Text(l10n.setStock),
-                ),
-              )
-            else
-              Row(
-                children: [
-                  Expanded(
-                    child: SizedBox(
-                      height: tapSize,
-                      child: FilledButton(
-                        onPressed: () => _promptPack(context, ref, kind),
-                        child: Text(l10n.addPack),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: SizedBox(
-                      height: tapSize,
-                      child: OutlinedButton(
-                        onPressed: () =>
-                            _promptAdjust(context, ref, kind, item),
-                        child: Text(l10n.adjustStock),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+            ],
+            const SizedBox(height: 6),
+            _FormulaStepperRow(
+              label: l10n.scoop,
+              value: '${FormulaStock.formatGramsAmount(scoop)} g',
+              onMinus: scoop > 0.1
+                  ? () => notifier.setScoopGrams(scoop - 0.1)
+                  : null,
+              onMinusLongPress: scoop > 0.1
+                  ? () => notifier.setScoopGrams(scoop - 0.5)
+                  : null,
+              onPlus: scoop < 30
+                  ? () => notifier.setScoopGrams(scoop + 0.1)
+                  : null,
+              onPlusLongPress: scoop < 30
+                  ? () => notifier.setScoopGrams(scoop + 0.5)
+                  : null,
+            ),
+            const SizedBox(height: 6),
+            _FormulaStepperRow(
+              label: l10n.mlPerScoop,
+              value: '$mlPerScoop',
+              onMinus: mlPerScoop > 1
+                  ? () => notifier.setMlPerScoop(mlPerScoop - 1)
+                  : null,
+              onMinusLongPress: mlPerScoop > 1
+                  ? () => notifier.setMlPerScoop(mlPerScoop - 5)
+                  : null,
+              onPlus: mlPerScoop < 300
+                  ? () => notifier.setMlPerScoop(mlPerScoop + 1)
+                  : null,
+              onPlusLongPress: mlPerScoop < 300
+                  ? () => notifier.setMlPerScoop(mlPerScoop + 5)
+                  : null,
+            ),
+            const SizedBox(height: 8),
+            CompactChoiceChip(
+              label: l10n.addPack,
+              selected: false,
+              fillWidth: true,
+              onSelected: onPack,
+            ),
           ],
         ),
       ),
@@ -172,178 +324,214 @@ class _StockCard extends ConsumerWidget {
   }
 }
 
-Future<void> _setInitial(BuildContext context, WidgetRef ref) async {
-  final l10n = AppLocalizations.of(context);
-  final notifier = ref.read(inventoryListProvider.notifier);
-  final diapers = TextEditingController();
-  final wipes = TextEditingController();
-  final opened = await _openDialog<bool>(
-    context,
-    builder: (dialogContext) {
-      return AlertDialog(
-        title: Text(l10n.setStock),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: diapers,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: InputDecoration(labelText: l10n.diapersStock),
+class _FormulaStepperRow extends StatelessWidget {
+  const _FormulaStepperRow({
+    required this.label,
+    required this.value,
+    required this.onMinus,
+    required this.onPlus,
+    this.onMinusLongPress,
+    this.onPlusLongPress,
+  });
+
+  final String label;
+  final String value;
+  final VoidCallback? onMinus;
+  final VoidCallback? onPlus;
+  final VoidCallback? onMinusLongPress;
+  final VoidCallback? onPlusLongPress;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            label,
+            style: const TextStyle(
+              fontSize: 15,
+              letterSpacing: 0.15,
+              fontWeight: FontWeight.w600,
             ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: wipes,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: InputDecoration(labelText: l10n.wipesStock),
+          ),
+        ),
+        CircleStepButton(
+          icon: Icons.remove,
+          onPressed: onMinus,
+          onLongPress: onMinusLongPress,
+        ),
+        SizedBox(
+          width: 88,
+          child: Text(
+            value,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.2,
+            ),
+          ),
+        ),
+        CircleStepButton(
+          icon: Icons.add,
+          onPressed: onPlus,
+          onLongPress: onPlusLongPress,
+        ),
+      ],
+    );
+  }
+}
+
+class _WipesDefaultRow extends ConsumerWidget {
+  const _WipesDefaultRow({required this.label, required this.kind});
+
+  final String label;
+  final DiaperKind kind;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final defaults = ref.watch(wipesDefaultsProvider);
+    final value = defaults.forKind(kind);
+    return DecoratedBox(
+      decoration: compactTileDecoration(context),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 6, 8, 6),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 15,
+                  letterSpacing: 0.15,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            CircleStepButton(
+              icon: Icons.remove,
+              onPressed: value > 0
+                  ? () => ref
+                        .read(wipesDefaultsProvider.notifier)
+                        .setForKind(kind, value - 1)
+                  : null,
+            ),
+            SizedBox(
+              width: 36,
+              child: Text(
+                '$value',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.2,
+                ),
+              ),
+            ),
+            CircleStepButton(
+              icon: Icons.add,
+              onPressed: () => ref
+                  .read(wipesDefaultsProvider.notifier)
+                  .setForKind(kind, value + 1),
             ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n.save),
-          ),
-        ],
-      );
-    },
-  );
-  final d = int.tryParse(diapers.text.trim());
-  final w = int.tryParse(wipes.text.trim());
-  final saved = opened.value == true;
-  _afterRouteGone(opened.route, () {
-    diapers.dispose();
-    wipes.dispose();
-    if (!saved) return;
-    if (d != null) notifier.setQuantity(InventoryKind.diaper, d);
-    if (w != null) notifier.setQuantity(InventoryKind.wipes, w);
-  });
-  if (!context.mounted) return;
+      ),
+    );
+  }
 }
 
-Future<void> _promptPack(
-  BuildContext context,
-  WidgetRef ref,
-  InventoryKind kind,
-) async {
-  final l10n = AppLocalizations.of(context);
-  final notifier = ref.read(inventoryListProvider.notifier);
-  final hint = kind == InventoryKind.diaper ? '42' : '80';
-  final prompted = await _promptNumber(
-    context,
-    title: l10n.addPack,
-    label: l10n.packAmount,
-    hint: hint,
-  );
-  final amount = prompted.value;
-  if (amount == null || amount <= 0) return;
-  _afterRouteGone(prompted.route, () {
-    notifier.addPack(kind, amount);
+class _StockRow extends StatelessWidget {
+  const _StockRow({
+    required this.kind,
+    required this.item,
+    required this.title,
+    required this.icon,
+    required this.onUse,
+    required this.onPack,
+    required this.useLabel,
+    required this.packLabel,
+    required this.lowLabel,
   });
-  if (!context.mounted) return;
-}
 
-Future<void> _promptAdjust(
-  BuildContext context,
-  WidgetRef ref,
-  InventoryKind kind,
-  InventoryItem? item,
-) async {
-  final l10n = AppLocalizations.of(context);
-  final notifier = ref.read(inventoryListProvider.notifier);
-  final prompted = await _promptNumber(
-    context,
-    title: item == null ? l10n.setStock : l10n.adjustStock,
-    label: l10n.initialStock,
-    hint: item?.quantity.toString() ?? '0',
-    initial: item?.quantity.toString(),
-  );
-  final amount = prompted.value;
-  if (amount == null || amount < 0) return;
-  _afterRouteGone(prompted.route, () {
-    notifier.setQuantity(kind, amount);
-  });
-  if (!context.mounted) return;
-}
+  final InventoryKind kind;
+  final InventoryItem? item;
+  final String title;
+  final IconData icon;
+  final VoidCallback? onUse;
+  final VoidCallback onPack;
+  final String useLabel;
+  final String packLabel;
+  final String lowLabel;
 
-Future<_DialogPop<int>> _promptNumber(
-  BuildContext context, {
-  required String title,
-  required String label,
-  required String hint,
-  String? initial,
-}) async {
-  final l10n = AppLocalizations.of(context);
-  final controller = TextEditingController(text: initial ?? '');
-  final opened = await _openDialog<int>(
-    context,
-    builder: (dialogContext) {
-      return AlertDialog(
-        title: Text(title),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          decoration: InputDecoration(labelText: label, hintText: hint),
+  @override
+  Widget build(BuildContext context) {
+    final qty = item?.quantity;
+    final low = item?.isLow ?? false;
+    return DecoratedBox(
+      decoration: compactTileDecoration(context),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(icon, color: compactAccent(context), size: 22),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.15,
+                    ),
+                  ),
+                ),
+                Text(
+                  qty == null ? '—' : '$qty',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                    color: compactAccent(context),
+                  ),
+                ),
+              ],
+            ),
+            if (low)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  lowLabel,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Theme.of(context).colorScheme.error,
+                  ),
+                ),
+              ),
+            const SizedBox(height: 8),
+            CompactEqualChips(
+              children: [
+                CompactChoiceChip(
+                  label: useLabel,
+                  selected: false,
+                  fillWidth: true,
+                  onSelected: onUse ?? () {},
+                ),
+                CompactChoiceChip(
+                  label: packLabel,
+                  selected: false,
+                  fillWidth: true,
+                  onSelected: onPack,
+                ),
+              ],
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(l10n.cancel),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.of(dialogContext).pop(
-                int.tryParse(controller.text.trim()),
-              );
-            },
-            child: Text(l10n.save),
-          ),
-        ],
-      );
-    },
-  );
-  _afterRouteGone(opened.route, controller.dispose);
-  return opened;
-}
-
-class _DialogPop<T> {
-  const _DialogPop(this.value, this.route);
-
-  final T? value;
-  final DialogRoute<T> route;
-}
-
-/// Pushes a dialog and returns on pop (single [Navigator.pop]).
-///
-/// Do not refresh [inventoryListProvider] until [_afterRouteGone] — the
-/// overlay can still depend on [ProviderScope] between pop and dispose.
-Future<_DialogPop<T>> _openDialog<T>(
-  BuildContext context, {
-  required WidgetBuilder builder,
-}) async {
-  final navigator = Navigator.of(context, rootNavigator: true);
-  final route = DialogRoute<T>(
-    context: context,
-    builder: builder,
-    themes: InheritedTheme.capture(
-      from: context,
-      to: navigator.context,
-    ),
-  );
-  final value = await navigator.push<T>(route);
-  return _DialogPop<T>(value, route);
-}
-
-/// Runs [action] after [route] is disposed and one more frame has passed.
-void _afterRouteGone<T>(TransitionRoute<T> route, VoidCallback action) {
-  route.completed.then((_) {
-    WidgetsBinding.instance.addPostFrameCallback((_) => action());
-  });
+      ),
+    );
+  }
 }

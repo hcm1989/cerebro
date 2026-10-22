@@ -4,28 +4,31 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../l10n/app_localizations.dart';
+import '../models/height_entry.dart';
 import '../models/weight_entry.dart';
+import '../providers/height_provider.dart';
 import '../providers/weight_provider.dart';
 import '../utils/date_utils.dart';
+import '../widgets/compact_ui.dart';
 import '../widgets/date_time_picker_field.dart';
-import '../widgets/large_action_button.dart';
 
 class WeightFormScreen extends ConsumerStatefulWidget {
-  const WeightFormScreen({super.key, this.entryId});
+  const WeightFormScreen({super.key, this.entryId, this.initialSubject});
 
   final String? entryId;
+  final WeightSubject? initialSubject;
 
   @override
   ConsumerState<WeightFormScreen> createState() => _WeightFormScreenState();
 }
 
 class _WeightFormScreenState extends ConsumerState<WeightFormScreen> {
-  static const _labelStyle = TextStyle(fontSize: 18);
-
-  final _kgController = TextEditingController();
+  final _cmController = TextEditingController();
 
   WeightSubject _subject = WeightSubject.baby;
-  DateTime _date = startOfLocalDay(DateTime.now());
+  DateTime _date = DateTime.now();
+  double _kg = 4.20;
+  String? _heightId;
   bool _missingEntry = false;
 
   bool get _isEditing {
@@ -36,6 +39,10 @@ class _WeightFormScreenState extends ConsumerState<WeightFormScreen> {
   @override
   void initState() {
     super.initState();
+    _subject = widget.initialSubject ?? WeightSubject.baby;
+    _kg = _lastKg(_subject) ??
+        (_subject == WeightSubject.baby ? 4.20 : 60.0);
+    _loadHeightForDate(_date);
     if (!_isEditing) return;
     final id = widget.entryId!;
     WeightEntry? found;
@@ -53,20 +60,38 @@ class _WeightFormScreenState extends ConsumerState<WeightFormScreen> {
       return;
     }
     _subject = found.subject;
-    _date = startOfLocalDay(found.date);
-    _kgController.text = _kgText(found.kg);
+    _date = found.date;
+    _kg = found.kg;
+    _loadHeightForDate(_date);
   }
 
-  String _kgText(double kg) {
-    if (kg == kg.roundToDouble()) {
-      return kg.toInt().toString();
+  double? _lastKg(WeightSubject subject) {
+    for (final item in ref.read(weightListProvider)) {
+      if (item.subject == subject) return item.kg;
     }
-    return kg.toString();
+    return null;
+  }
+
+  void _loadHeightForDate(DateTime date) {
+    HeightEntry? found;
+    for (final item in ref.read(heightListProvider)) {
+      if (isSameLocalDay(item.date, date)) {
+        found = item;
+        break;
+      }
+    }
+    _heightId = found?.id;
+    _cmController.text = found == null ? '' : _decimalText(found.cm);
+  }
+
+  String _decimalText(double value) {
+    if (value == value.roundToDouble()) return value.toInt().toString();
+    return value.toString();
   }
 
   @override
   void dispose() {
-    _kgController.dispose();
+    _cmController.dispose();
     super.dispose();
   }
 
@@ -83,22 +108,27 @@ class _WeightFormScreenState extends ConsumerState<WeightFormScreen> {
         .showSnackBar(SnackBar(content: Text(message)));
   }
 
-  void _save() {
-    final l10n = AppLocalizations.of(context);
-    final raw = _kgController.text.trim().replaceAll(',', '.');
-    if (raw.isEmpty) {
-      _showError(l10n.errorWeightKg);
-      return;
-    }
-    final kg = double.tryParse(raw);
-    if (kg == null || kg <= 0) {
-      _showError(l10n.errorWeightKg);
-      return;
-    }
+  void _setKg(double value) {
+    setState(() => _kg = (value.clamp(0.01, 300) * 100).round() / 100);
+  }
 
+  void _setSubject(WeightSubject subject) {
+    setState(() {
+      _subject = subject;
+      if (!_isEditing) {
+        _kg = _lastKg(subject) ?? (subject == WeightSubject.baby ? 4.20 : 60.0);
+      }
+    });
+  }
+
+  void _save() {
+    if (_kg <= 0) {
+      _showError(AppLocalizations.of(context).errorWeightKg);
+      return;
+    }
     final entry = WeightEntry(
       id: _isEditing ? widget.entryId! : '',
-      kg: kg,
+      kg: _kg,
       subject: _subject,
       date: startOfLocalDay(_date),
     );
@@ -107,6 +137,26 @@ class _WeightFormScreenState extends ConsumerState<WeightFormScreen> {
       notifier.update(entry);
     } else {
       notifier.add(entry);
+    }
+
+    if (_subject == WeightSubject.baby) {
+      final raw = _cmController.text.trim().replaceAll(',', '.');
+      if (raw.isNotEmpty) {
+        final cm = double.tryParse(raw);
+        if (cm != null && cm > 0) {
+          final height = HeightEntry(
+            id: _heightId ?? '',
+            cm: cm,
+            date: startOfLocalDay(_date),
+          );
+          final heights = ref.read(heightListProvider.notifier);
+          if (_heightId != null) {
+            heights.update(height);
+          } else {
+            heights.add(height);
+          }
+        }
+      }
     }
     _leave();
   }
@@ -117,129 +167,60 @@ class _WeightFormScreenState extends ConsumerState<WeightFormScreen> {
     if (_missingEntry) {
       return const Scaffold(body: SizedBox.shrink());
     }
-    final today = startOfLocalDay(DateTime.now());
-    final yesterday = today.subtract(const Duration(days: 1));
-
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(_isEditing ? l10n.editEntry : l10n.weight),
-        actions: [
-          TextButton(
-            onPressed: _leave,
-            child: Text(l10n.cancel),
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            Text(l10n.subject, style: _labelStyle),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: [
-                _ChoiceChip(
-                  label: l10n.baby,
-                  selected: _subject == WeightSubject.baby,
-                  onSelected: () =>
-                      setState(() => _subject = WeightSubject.baby),
-                ),
-                _ChoiceChip(
-                  label: l10n.mother,
-                  selected: _subject == WeightSubject.mother,
-                  onSelected: () =>
-                      setState(() => _subject = WeightSubject.mother),
-                ),
-              ],
+    return CompactRecordScaffold(
+      title: _isEditing ? l10n.editEntry : l10n.weight,
+      cancelLabel: l10n.cancel,
+      onCancel: _leave,
+      saveLabel: l10n.save,
+      onSave: _save,
+      children: [
+        CompactSegmented<WeightSubject>(
+          segments: [
+            ButtonSegment(
+              value: WeightSubject.baby,
+              label: Text(l10n.baby),
             ),
-            const SizedBox(height: 24),
-            Text(l10n.weightKg, style: _labelStyle),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _kgController,
-              style: _labelStyle,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-              ],
-              decoration: InputDecoration(
-                hintText: l10n.hintKg,
-                labelStyle: _labelStyle,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 18,
-                ),
-                border: const OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 24),
-            DateTimePickerField(
-              label: l10n.date,
-              value: _date,
-              dateOnly: true,
-              onChanged: (value) =>
-                  setState(() => _date = startOfLocalDay(value)),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: [
-                _ChoiceChip(
-                  label: l10n.today,
-                  selected: isSameLocalDay(_date, today),
-                  onSelected: () => setState(() => _date = today),
-                ),
-                _ChoiceChip(
-                  label: l10n.yesterday,
-                  selected: isSameLocalDay(_date, yesterday),
-                  onSelected: () => setState(() => _date = yesterday),
-                ),
-              ],
-            ),
-            const SizedBox(height: 32),
-            LargeActionButton(
-              icon: Icons.check,
-              label: l10n.save,
-              onPressed: _save,
+            ButtonSegment(
+              value: WeightSubject.mother,
+              label: Text(l10n.mother),
             ),
           ],
+          selected: _subject,
+          onChanged: _setSubject,
         ),
-      ),
-    );
-  }
-}
-
-class _ChoiceChip extends StatelessWidget {
-  const _ChoiceChip({
-    required this.label,
-    required this.selected,
-    required this.onSelected,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 56),
-      child: FilterChip(
-        showCheckmark: false,
-        label: Text(label, style: const TextStyle(fontSize: 18)),
-        selected: selected,
-        onSelected: (value) {
-          if (value) onSelected();
-        },
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        labelPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        materialTapTargetSize: MaterialTapTargetSize.padded,
-      ),
+        const SizedBox(height: 12),
+        CompactStepperRow(
+          label: l10n.kilograms(_kg.toStringAsFixed(2)),
+          onMinus: _kg > 0.01 ? () => _setKg(_kg - 0.01) : null,
+          onMinusLongPress: _kg > 0.05 ? () => _setKg(_kg - 0.05) : null,
+          onPlus: () => _setKg(_kg + 0.01),
+          onPlusLongPress: () => _setKg(_kg + 0.05),
+        ),
+        if (_subject == WeightSubject.baby) ...[
+          const SizedBox(height: 10),
+          CompactField(
+            controller: _cmController,
+            hint: l10n.heightCm,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+            ],
+          ),
+        ],
+        const SizedBox(height: 10),
+        DateTimePickerField(
+          label: l10n.date,
+          value: _date,
+          compact: true,
+          dateOnly: true,
+          onChanged: (value) {
+            setState(() {
+              _date = value;
+              _loadHeightForDate(value);
+            });
+          },
+        ),
+      ],
     );
   }
 }

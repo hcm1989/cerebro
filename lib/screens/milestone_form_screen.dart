@@ -8,10 +8,9 @@ import 'package:image_picker/image_picker.dart';
 import '../l10n/app_localizations.dart';
 import '../models/milestone.dart';
 import '../providers/milestone_provider.dart';
-import '../providers/theme_settings_provider.dart';
 import '../services/photo_store.dart';
+import '../widgets/compact_ui.dart';
 import '../widgets/date_time_picker_field.dart';
-import '../widgets/large_action_button.dart';
 
 class MilestoneFormScreen extends ConsumerStatefulWidget {
   const MilestoneFormScreen({super.key, this.entryId});
@@ -24,8 +23,6 @@ class MilestoneFormScreen extends ConsumerStatefulWidget {
 }
 
 class _MilestoneFormScreenState extends ConsumerState<MilestoneFormScreen> {
-  static const _labelStyle = TextStyle(fontSize: 18);
-
   final _titleController = TextEditingController();
   final _notesController = TextEditingController();
 
@@ -86,7 +83,7 @@ class _MilestoneFormScreenState extends ConsumerState<MilestoneFormScreen> {
     if (context.canPop()) {
       context.pop();
     } else {
-      context.go('/');
+      context.go('/milestones');
     }
   }
 
@@ -122,19 +119,6 @@ class _MilestoneFormScreenState extends ConsumerState<MilestoneFormScreen> {
     }
   }
 
-  Future<void> _removePhoto() async {
-    final pending = _pendingPhotoPath;
-    if (pending != null && pending != _originalPhotoPath) {
-      await PhotoStore.deleteFile(pending);
-    }
-    if (!mounted) return;
-    setState(() {
-      _pendingPhotoPath = null;
-      _photoPath = null;
-      _removedPhoto = true;
-    });
-  }
-
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context);
     final title = _titleController.text.trim();
@@ -142,7 +126,6 @@ class _MilestoneFormScreenState extends ConsumerState<MilestoneFormScreen> {
       _showError(l10n.errorTitle);
       return;
     }
-
     var photoPath = _photoPath;
     if (_removedPhoto && _pendingPhotoPath == null) {
       await PhotoStore.deleteFile(_originalPhotoPath);
@@ -152,7 +135,6 @@ class _MilestoneFormScreenState extends ConsumerState<MilestoneFormScreen> {
       await PhotoStore.deleteFile(_originalPhotoPath);
       photoPath = _pendingPhotoPath;
     }
-
     final milestone = Milestone(
       id: _isEditing ? widget.entryId! : '',
       title: title,
@@ -172,42 +154,9 @@ class _MilestoneFormScreenState extends ConsumerState<MilestoneFormScreen> {
     _leave();
   }
 
-  Future<void> _confirmDelete() async {
-    final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: Text(l10n.confirmDelete),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: Text(l10n.cancel),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              child: Text(l10n.delete),
-            ),
-          ],
-        );
-      },
-    );
-    if (confirmed != true || !mounted) return;
-    await PhotoStore.deleteFile(_originalPhotoPath);
-    await PhotoStore.deleteFile(
-      _pendingPhotoPath != _originalPhotoPath ? _pendingPhotoPath : null,
-    );
-    ref.read(milestoneListProvider.notifier).remove(widget.entryId!);
-    _saved = true;
-    if (!mounted) return;
-    _leave();
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final night = ref.watch(themeSettingsProvider).nightMode;
-    final chipMin = night ? 64.0 : 56.0;
     if (_missingEntry) {
       return const Scaffold(body: SizedBox.shrink());
     }
@@ -218,224 +167,99 @@ class _MilestoneFormScreenState extends ConsumerState<MilestoneFormScreen> {
       l10n.suggestedMilestoneWalk,
       l10n.suggestedMilestoneWord,
     ];
-
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(_isEditing ? l10n.editEntry : l10n.addMilestone),
-        actions: [
-          if (_isEditing)
-            IconButton(
-              tooltip: l10n.delete,
-              onPressed: _confirmDelete,
-              icon: const Icon(Icons.delete),
-            ),
-          TextButton(
-            onPressed: _leave,
-            child: Text(l10n.cancel),
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(16),
+    return CompactRecordScaffold(
+      title: _isEditing ? l10n.editEntry : l10n.addMilestone,
+      cancelLabel: l10n.cancel,
+      onCancel: _leave,
+      saveLabel: l10n.save,
+      onSave: _save,
+      children: [
+        CompactField(
+          controller: _titleController,
+          hint: l10n.title,
+        ),
+        const SizedBox(height: 8),
+        CompactWrapChips(
           children: [
-            Text(l10n.title, style: _labelStyle),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _titleController,
-              style: _labelStyle,
-              textCapitalization: TextCapitalization.sentences,
-              onChanged: (_) => setState(() {}),
-              decoration: const InputDecoration(
-                contentPadding: EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 18,
-                ),
-                border: OutlineInputBorder(),
+            for (final suggestion in suggestions)
+              CompactChoiceChip(
+                label: suggestion,
+                selected: _titleController.text.trim() == suggestion,
+                onSelected: () {
+                  setState(() => _titleController.text = suggestion);
+                },
               ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        CompactWrapChips(
+          children: [
+            CompactChoiceChip(
+              label: l10n.categoryMotor,
+              selected: _category == MilestoneCategory.motor,
+              onSelected: () =>
+                  setState(() => _category = MilestoneCategory.motor),
             ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: [
-                for (final suggestion in suggestions)
-                  _ChoiceChip(
-                    label: suggestion,
-                    selected: _titleController.text.trim() == suggestion,
-                    minHeight: chipMin,
-                    onSelected: () {
-                      setState(() => _titleController.text = suggestion);
-                    },
-                  ),
-              ],
+            CompactChoiceChip(
+              label: l10n.categorySocial,
+              selected: _category == MilestoneCategory.social,
+              onSelected: () =>
+                  setState(() => _category = MilestoneCategory.social),
             ),
-            const SizedBox(height: 24),
-            Text(l10n.kind, style: _labelStyle),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: [
-                _ChoiceChip(
-                  label: l10n.categoryMotor,
-                  selected: _category == MilestoneCategory.motor,
-                  minHeight: chipMin,
-                  onSelected: () =>
-                      setState(() => _category = MilestoneCategory.motor),
-                ),
-                _ChoiceChip(
-                  label: l10n.categorySocial,
-                  selected: _category == MilestoneCategory.social,
-                  minHeight: chipMin,
-                  onSelected: () =>
-                      setState(() => _category = MilestoneCategory.social),
-                ),
-                _ChoiceChip(
-                  label: l10n.categoryLanguage,
-                  selected: _category == MilestoneCategory.language,
-                  minHeight: chipMin,
-                  onSelected: () =>
-                      setState(() => _category = MilestoneCategory.language),
-                ),
-                _ChoiceChip(
-                  label: l10n.otherSymptom,
-                  selected: _category == MilestoneCategory.other,
-                  minHeight: chipMin,
-                  onSelected: () =>
-                      setState(() => _category = MilestoneCategory.other),
-                ),
-              ],
-            ),
-            const SizedBox(height: 24),
-            DateTimePickerField(
-              label: l10n.dateAndTime,
-              value: _at,
-              onChanged: (value) => setState(() => _at = value),
-            ),
-            const SizedBox(height: 24),
-            Text(l10n.notes, style: _labelStyle),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _notesController,
-              style: _labelStyle,
-              maxLines: 3,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                hintText: l10n.optional,
-                labelStyle: _labelStyle,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 18,
-                ),
-                border: const OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 24),
-            Text(l10n.photo, style: _labelStyle),
-            const SizedBox(height: 8),
-            if (_photoPath != null) ...[
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: Image.file(
-                  File(_photoPath!),
-                  height: 180,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => const SizedBox(
-                    height: 80,
-                    child: Center(child: Icon(Icons.broken_image, size: 40)),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-            ],
-            Row(
-              children: [
-                Expanded(
-                  child: SizedBox(
-                    height: chipMin,
-                    child: OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: Size(0, chipMin),
-                      ),
-                      onPressed: () => _pick(ImageSource.camera),
-                      icon: const Icon(Icons.photo_camera),
-                      label: Text(l10n.takePhoto),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: SizedBox(
-                    height: chipMin,
-                    child: OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: Size(0, chipMin),
-                      ),
-                      onPressed: () => _pick(ImageSource.gallery),
-                      icon: const Icon(Icons.photo_library),
-                      label: Text(l10n.pickPhoto),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            if (_photoPath != null) ...[
-              const SizedBox(height: 12),
-              SizedBox(
-                height: chipMin,
-                child: OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: Size(double.infinity, chipMin),
-                  ),
-                  onPressed: _removePhoto,
-                  icon: const Icon(Icons.delete_outline),
-                  label: Text(l10n.removePhoto),
-                ),
-              ),
-            ],
-            const SizedBox(height: 32),
-            LargeActionButton(
-              icon: Icons.check,
-              label: l10n.save,
-              onPressed: _save,
+            CompactChoiceChip(
+              label: l10n.categoryLanguage,
+              selected: _category == MilestoneCategory.language,
+              onSelected: () =>
+                  setState(() => _category = MilestoneCategory.language),
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _ChoiceChip extends StatelessWidget {
-  const _ChoiceChip({
-    required this.label,
-    required this.selected,
-    required this.onSelected,
-    this.minHeight = 56,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onSelected;
-  final double minHeight;
-
-  @override
-  Widget build(BuildContext context) {
-    return ConstrainedBox(
-      constraints: BoxConstraints(minHeight: minHeight),
-      child: FilterChip(
-        showCheckmark: false,
-        label: Text(label, style: const TextStyle(fontSize: 18)),
-        selected: selected,
-        onSelected: (value) {
-          if (value) onSelected();
-        },
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        labelPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        materialTapTargetSize: MaterialTapTargetSize.padded,
-      ),
+        const SizedBox(height: 10),
+        DateTimePickerField(
+          label: l10n.dateAndTime,
+          value: _at,
+          compact: true,
+          onChanged: (value) => setState(() => _at = value),
+        ),
+        const SizedBox(height: 10),
+        CompactField(
+          controller: _notesController,
+          hint: l10n.notes,
+        ),
+        const SizedBox(height: 8),
+        CompactEqualChips(
+          children: [
+            CompactChoiceChip(
+              label: l10n.takePhoto,
+              selected: false,
+              fillWidth: true,
+              onSelected: () => _pick(ImageSource.camera),
+            ),
+            CompactChoiceChip(
+              label: l10n.pickPhoto,
+              selected: false,
+              fillWidth: true,
+              onSelected: () => _pick(ImageSource.gallery),
+            ),
+          ],
+        ),
+        if (_photoPath != null) ...[
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Image.file(
+              File(_photoPath!),
+              height: 120,
+              width: double.infinity,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => const SizedBox(
+                height: 48,
+                child: Center(child: Icon(Icons.broken_image)),
+              ),
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

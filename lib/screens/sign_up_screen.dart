@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../config/supabase_env.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/auth_provider.dart';
 import '../providers/family_provider.dart';
@@ -9,6 +10,7 @@ import '../providers/sync_status_provider.dart';
 import '../providers/theme_settings_provider.dart';
 import '../services/auth_service.dart';
 import '../widgets/large_action_button.dart';
+import '../widgets/supabase_not_configured_banner.dart';
 
 class SignUpScreen extends ConsumerStatefulWidget {
   const SignUpScreen({super.key});
@@ -90,6 +92,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              const SupabaseNotConfiguredBanner(),
               Text(l10n.displayName, style: _labelStyle),
               const SizedBox(height: 8),
               TextField(
@@ -155,14 +158,16 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
               LargeActionButton(
                 icon: Icons.person_add,
                 label: l10n.createAccount,
-                onPressed: _busy ? null : _submit,
+                onPressed: _busy || !isSupabaseConfigured ? null : _submit,
               ),
               const SizedBox(height: 10),
               SizedBox(
                 width: double.infinity,
                 height: tapSize,
                 child: TextButton(
-                  onPressed: _busy ? null : () => context.push('/sign-in'),
+                  onPressed: _busy || !isSupabaseConfigured
+                      ? null
+                      : () => context.push('/sign-in'),
                   child: Text(l10n.alreadyHaveAccount),
                 ),
               ),

@@ -35,7 +35,7 @@ void main() {
   });
 
   test('save and update baby profile in Hive', () {
-    final notifier = container.read(babyProfileProvider.notifier);
+    final notifier = container.read(babyListProvider.notifier);
     expect(container.read(babyProfileProvider), isNull);
 
     notifier.save(

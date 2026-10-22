@@ -37,6 +37,10 @@ class _NotificationTapBinderState extends State<NotificationTapBinder> {
     final payload = notificationLaunchPayload.value;
     if (payload == null || payload.isEmpty) return;
     notificationLaunchPayload.value = null;
+    if (payload == NotificationService.weeklyReportPayload) {
+      widget.router.push('/weekly-report');
+      return;
+    }
     final id = medicationIdFromPayload(payload);
     if (id == null) {
       widget.router.push('/health');

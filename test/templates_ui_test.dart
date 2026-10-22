@@ -6,12 +6,16 @@ import 'package:cerebro/models/diaper.dart';
 import 'package:cerebro/models/feeding.dart';
 import 'package:cerebro/models/sleep_session.dart';
 import 'package:cerebro/models/water_entry.dart';
+import 'package:cerebro/screens/diaper_form_screen.dart';
 import 'package:cerebro/screens/feeding_form_screen.dart';
+import 'package:cerebro/screens/sleep_form_screen.dart';
 import 'package:cerebro/services/hive_service.dart';
 import 'package:cerebro/utils/day_entries.dart';
+import 'package:cerebro/widgets/compact_ui.dart';
 import 'package:cerebro/widgets/daily_summary_card.dart';
 import 'package:cerebro/widgets/day_entries_sheet.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
@@ -36,7 +40,7 @@ void main() {
   });
 
   testWidgets('feeding form fits a 360px phone', (tester) async {
-    await tester.binding.setSurfaceSize(const Size(360, 800));
+    await tester.binding.setSurfaceSize(const Size(360, 640));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     tester.platformDispatcher.localeTestValue = const Locale('pt', 'PT');
     addTearDown(tester.platformDispatcher.clearLocaleTestValue);
@@ -64,6 +68,60 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('sleep form compact chrome fits a 360px phone', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(360, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    tester.platformDispatcher.localeTestValue = const Locale('pt', 'PT');
+    addTearDown(tester.platformDispatcher.clearLocaleTestValue);
+
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: MaterialApp(
+          locale: Locale('pt', 'PT'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: SleepFormScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Cancelar'), findsOneWidget);
+    expect(find.text('Guardar'), findsOneWidget);
+    expect(find.text('A dormir'), findsOneWidget);
+    expect(find.text('Acordou'), findsOneWidget);
+    expect(find.text('Bebé'), findsOneWidget);
+    await tester.tap(find.text('Acordou'));
+    await tester.pump();
+    expect(find.textContaining('min'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('diaper form uses chips not stacked buttons', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(360, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    tester.platformDispatcher.localeTestValue = const Locale('pt', 'PT');
+    addTearDown(tester.platformDispatcher.clearLocaleTestValue);
+
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: MaterialApp(
+          locale: Locale('pt', 'PT'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: DiaperFormScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Molhada'), findsOneWidget);
+    expect(find.text('Suja'), findsOneWidget);
+    expect(find.text('Ambos'), findsOneWidget);
+    expect(find.text('Guardar'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('history summary is four numbers', (tester) async {
     await tester.binding.setSurfaceSize(const Size(360, 800));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -88,10 +146,75 @@ void main() {
     await tester.pump();
 
     expect(find.text('2'), findsOneWidget);
-    expect(find.text('2h 0m'), findsOneWidget);
+    expect(find.text('2h 00m'), findsOneWidget);
     expect(find.text('1'), findsOneWidget);
     expect(find.text('120'), findsOneWidget);
     expect(find.text('Hoje'), findsNothing);
+    expect(find.text('Alimentações'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('history summary shows breast and bottle when recorded', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(360, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        locale: Locale('pt', 'PT'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: DailySummaryCard(
+            summary: DailySummary(
+              feedingCount: 3,
+              sleep: const Duration(hours: 13, minutes: 5),
+              diaperCount: 1,
+              waterMl: 120,
+              breastCount: 2,
+              breastDurationSeconds: 25 * 60,
+              bottleCount: 1,
+              bottleMl: 180,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Alimentações'), findsNothing);
+    expect(find.text('Peito'), findsOneWidget);
+    expect(find.text('2 · 25 min'), findsOneWidget);
+    expect(find.text('Biberão'), findsOneWidget);
+    expect(find.text('1 · 180 ml'), findsOneWidget);
+    expect(find.text('Sono'), findsOneWidget);
+    expect(find.text('13h 05m'), findsOneWidget);
+    expect(find.text('13h 5...'), findsNothing);
+    final sleepText = tester.renderObject<RenderParagraph>(find.text('13h 05m'));
+    expect(sleepText.didExceedMaxLines, isFalse);
+    final breast = tester.getRect(find.widgetWithText(MetricChip, 'Peito'));
+    final bottle = tester.getRect(find.widgetWithText(MetricChip, 'Biberão'));
+    expect(breast.top, bottle.top);
+    expect(breast.height, bottle.height);
+    expect(breast.width, moreOrLessEquals(bottle.width, epsilon: 1));
+    expect(breast.right, lessThan(bottle.left));
+    final sleep = tester.getRect(find.widgetWithText(MetricChip, 'Sono'));
+    final diapers = tester.getRect(find.widgetWithText(MetricChip, 'Fraldas'));
+    final water = tester.getRect(find.widgetWithText(MetricChip, 'Água'));
+    expect(sleep.top, greaterThan(breast.bottom));
+    expect(sleep.top, diapers.top);
+    expect(diapers.top, water.top);
+    expect(sleep.height, diapers.height);
+    expect(sleep.width, moreOrLessEquals(diapers.width, epsilon: 1));
+    expect(diapers.width, moreOrLessEquals(water.width, epsilon: 1));
+    final sleepLabel = tester.getRect(find.text('13h 05m'));
+    expect(sleepLabel.left, greaterThanOrEqualTo(sleep.left));
+    expect(sleepLabel.right, lessThanOrEqualTo(sleep.right));
+    expect(find.text('Fraldas'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Água'), findsOneWidget);
+    expect(find.text('120'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

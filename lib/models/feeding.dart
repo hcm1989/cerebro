@@ -13,6 +13,7 @@ class Feeding {
     this.quantityMl,
     required this.at,
     this.notes = '',
+    this.babyId = '',
   });
 
   final String id;
@@ -22,6 +23,16 @@ class Feeding {
   final int? quantityMl;
   final DateTime at;
   final String notes;
+  final String babyId;
+
+  /// Bottle millilitres. Breast is always 0.
+  /// Formula stock turns these into powder grams on save, edit, and delete.
+  int get formulaMl {
+    if (kind != FeedingKind.bottle) return 0;
+    final ml = quantityMl;
+    if (ml == null || ml <= 0) return 0;
+    return ml;
+  }
 
   Feeding copyWith({
     String? id,
@@ -31,6 +42,7 @@ class Feeding {
     int? quantityMl,
     DateTime? at,
     String? notes,
+    String? babyId,
   }) {
     return Feeding(
       id: id ?? this.id,
@@ -40,6 +52,7 @@ class Feeding {
       quantityMl: quantityMl ?? this.quantityMl,
       at: at ?? this.at,
       notes: notes ?? this.notes,
+      babyId: babyId ?? this.babyId,
     );
   }
 
@@ -53,7 +66,8 @@ class Feeding {
             durationSeconds == other.durationSeconds &&
             quantityMl == other.quantityMl &&
             at == other.at &&
-            notes == other.notes;
+            notes == other.notes &&
+            babyId == other.babyId;
   }
 
   @override
@@ -65,6 +79,7 @@ class Feeding {
     quantityMl,
     at,
     notes,
+    babyId,
   );
 }
 
@@ -74,7 +89,7 @@ class FeedingAdapter extends TypeAdapter<Feeding> {
 
   @override
   Feeding read(BinaryReader reader) {
-    return Feeding(
+    final feeding = Feeding(
       id: reader.readString(),
       kind: FeedingKind.values[reader.readByte()],
       side: BreastSide.values[reader.readByte()],
@@ -82,7 +97,9 @@ class FeedingAdapter extends TypeAdapter<Feeding> {
       quantityMl: reader.read() as int?,
       at: reader.read() as DateTime,
       notes: reader.readString(),
+      babyId: reader.availableBytes > 0 ? reader.readString() : '',
     );
+    return feeding;
   }
 
   @override
@@ -94,7 +111,8 @@ class FeedingAdapter extends TypeAdapter<Feeding> {
       ..writeInt(obj.durationSeconds)
       ..write(obj.quantityMl)
       ..write(obj.at)
-      ..writeString(obj.notes);
+      ..writeString(obj.notes)
+      ..writeString(obj.babyId);
   }
 
   @override
@@ -102,5 +120,6 @@ class FeedingAdapter extends TypeAdapter<Feeding> {
 
   @override
   bool operator ==(Object other) =>
-      identical(this, other) || other is FeedingAdapter && typeId == other.typeId;
+      identical(this, other) ||
+      other is FeedingAdapter && typeId == other.typeId;
 }

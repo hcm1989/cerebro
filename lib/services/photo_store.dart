@@ -6,9 +6,9 @@ import 'package:uuid/uuid.dart';
 const _uuid = Uuid();
 
 class PhotoStore {
-  static Future<Directory> _milestonesDir() async {
+  static Future<Directory> _dir(String folder) async {
     final docs = await getApplicationDocumentsDirectory();
-    final dir = Directory('${docs.path}/milestones');
+    final dir = Directory('${docs.path}/$folder');
     if (!await dir.exists()) {
       await dir.create(recursive: true);
     }
@@ -26,13 +26,14 @@ class PhotoStore {
     return ext;
   }
 
-  /// Copies [sourcePath] into app documents `milestones/<uuid>.<ext>`.
+  /// Copies [sourcePath] into app documents `[folder]/<uuid>.<ext>`.
   /// Deletes [replacePath] after a successful copy when it is a different file.
   static Future<String> copyPickedFile(
     String sourcePath, {
     String? replacePath,
+    String folder = 'milestones',
   }) async {
-    final dir = await _milestonesDir();
+    final dir = await _dir(folder);
     final dest = File('${dir.path}/${_uuid.v4()}.${_extension(sourcePath)}');
     await File(sourcePath).copy(dest.path);
     if (replacePath != null &&

@@ -3,10 +3,14 @@ import 'package:hive/hive.dart';
 
 import '../models/feeding.dart';
 import '../models/reminder_settings.dart';
+import '../models/sleep_session.dart';
 import '../models/weight_entry.dart';
 import '../services/hive_service.dart';
+import '../utils/baby_scope.dart';
 import '../utils/date_utils.dart';
+import '../utils/night_quiet_window.dart';
 import 'hive_providers.dart';
+import 'sleep_provider.dart';
 
 class ReminderSettingsNotifier extends Notifier<ReminderSettings> {
   Box<dynamic>? get _boxOrNull {
@@ -16,9 +20,14 @@ class ReminderSettingsNotifier extends Notifier<ReminderSettings> {
 
   @override
   ReminderSettings build() {
+    if (Hive.isBoxOpen(HiveService.sleepsBox)) {
+      ref.watch(sleepListProvider);
+    }
     final box = _boxOrNull;
-    if (box == null) return const ReminderSettings();
-    return ReminderSettings(
+    if (box == null) {
+      return _withLearnedWindow(const ReminderSettings());
+    }
+    final loaded = ReminderSettings(
       feedingReminderEnabled: _asBool(
         box.get(HiveService.feedingReminderEnabledKey),
         true,
@@ -36,8 +45,25 @@ class ReminderSettingsNotifier extends Notifier<ReminderSettings> {
         box.get(HiveService.notificationsEnabledKey),
         false,
       ),
-      quietHoursStart: _asInt(box.get(HiveService.quietHoursStartKey), 22),
-      quietHoursEnd: _asInt(box.get(HiveService.quietHoursEndKey), 7),
+      quietHoursMode: _asMode(box.get(HiveService.quietHoursModeKey)),
+      quietHoursStartMinutes: _asInt(
+        box.get(HiveService.quietHoursStartMinutesKey),
+        NightQuietWindow.fallbackStartMinutes,
+      ),
+      quietHoursEndMinutes: _asInt(
+        box.get(HiveService.quietHoursEndMinutesKey),
+        NightQuietWindow.fallbackEndMinutes,
+      ),
+      learnedNightStartMinutes: _asNullableInt(
+        box.get(HiveService.learnedNightStartMinutesKey),
+      ),
+      learnedNightEndMinutes: _asNullableInt(
+        box.get(HiveService.learnedNightEndMinutesKey),
+      ),
+      suppressNightFeedingReminders: _asBool(
+        box.get(HiveService.suppressNightFeedingRemindersKey),
+        true,
+      ),
       snoozeUntil: _asDateTime(box.get(HiveService.reminderSnoozeUntilKey)),
       dismissedFeedingAtMillis: _asNullableInt(
         box.get(HiveService.dismissedFeedingAtMillisKey),
@@ -57,7 +83,22 @@ class ReminderSettingsNotifier extends Notifier<ReminderSettings> {
       dismissedMedicationAtMillis: _asNullableInt(
         box.get(HiveService.dismissedMedicationAtMillisKey),
       ),
+      monthiversaryEnabled: _asBool(
+        box.get(HiveService.monthiversaryEnabledKey),
+        true,
+      ),
+      birthdayReminderEnabled: _asBool(
+        box.get(HiveService.birthdayReminderEnabledKey),
+        true,
+      ),
+      dismissedAnniversaryBabyId: _asNullableString(
+        box.get(HiveService.dismissedAnniversaryBabyIdKey),
+      ),
+      dismissedAnniversaryDateMillis: _asNullableInt(
+        box.get(HiveService.dismissedAnniversaryDateMillisKey),
+      ),
     );
+    return _withLearnedWindow(loaded);
   }
 
   void setFeedingReminderEnabled(bool enabled) {
@@ -85,14 +126,30 @@ class ReminderSettingsNotifier extends Notifier<ReminderSettings> {
     _boxOrNull?.put(HiveService.notificationsEnabledKey, enabled);
   }
 
-  void setQuietHoursStart(int hour) {
-    state = state.copyWith(quietHoursStart: hour);
-    _boxOrNull?.put(HiveService.quietHoursStartKey, hour);
+  void setQuietHoursMode(QuietHoursMode mode) {
+    var next = state.copyWith(quietHoursMode: mode);
+    if (mode == QuietHoursMode.auto) {
+      next = _withLearnedWindow(next);
+    }
+    state = next;
+    _persistQuiet(next);
   }
 
-  void setQuietHoursEnd(int hour) {
-    state = state.copyWith(quietHoursEnd: hour);
-    _boxOrNull?.put(HiveService.quietHoursEndKey, hour);
+  void setQuietHoursStartMinutes(int minutes) {
+    final wrapped = NightQuietWindow.wrapMinutes(minutes);
+    state = state.copyWith(quietHoursStartMinutes: wrapped);
+    _persistQuiet(state);
+  }
+
+  void setQuietHoursEndMinutes(int minutes) {
+    final wrapped = NightQuietWindow.wrapMinutes(minutes);
+    state = state.copyWith(quietHoursEndMinutes: wrapped);
+    _persistQuiet(state);
+  }
+
+  void setSuppressNightFeedingReminders(bool enabled) {
+    state = state.copyWith(suppressNightFeedingReminders: enabled);
+    _boxOrNull?.put(HiveService.suppressNightFeedingRemindersKey, enabled);
   }
 
   void snoozeThirtyMinutes() {
@@ -130,6 +187,27 @@ class ReminderSettingsNotifier extends Notifier<ReminderSettings> {
     box?.put(HiveService.dismissedWeightIdKey, last.id);
   }
 
+  void setMonthiversaryEnabled(bool enabled) {
+    state = state.copyWith(monthiversaryEnabled: enabled);
+    _boxOrNull?.put(HiveService.monthiversaryEnabledKey, enabled);
+  }
+
+  void setBirthdayReminderEnabled(bool enabled) {
+    state = state.copyWith(birthdayReminderEnabled: enabled);
+    _boxOrNull?.put(HiveService.birthdayReminderEnabledKey, enabled);
+  }
+
+  void dismissAnniversary(String babyId, DateTime day) {
+    final millis = startOfLocalDay(day).millisecondsSinceEpoch;
+    state = state.copyWith(
+      dismissedAnniversaryBabyId: babyId,
+      dismissedAnniversaryDateMillis: millis,
+    );
+    final box = _boxOrNull;
+    box?.put(HiveService.dismissedAnniversaryBabyIdKey, babyId);
+    box?.put(HiveService.dismissedAnniversaryDateMillisKey, millis);
+  }
+
   void dismissMedication(String id, DateTime at) {
     final millis = at.millisecondsSinceEpoch;
     state = state.copyWith(
@@ -143,9 +221,11 @@ class ReminderSettingsNotifier extends Notifier<ReminderSettings> {
 
   Feeding? _latestFeeding() {
     if (!Hive.isBoxOpen(HiveService.feedingsBox)) return null;
+    final active = readActiveBabyId();
     final values = Hive.box<Feeding>(HiveService.feedingsBox).values;
     Feeding? last;
     for (final feeding in values) {
+      if (!matchesActiveBaby(feeding.babyId, active)) continue;
       if (last == null || feeding.at.isAfter(last.at)) last = feeding;
     }
     return last;
@@ -153,13 +233,76 @@ class ReminderSettingsNotifier extends Notifier<ReminderSettings> {
 
   WeightEntry? _latestBabyWeight() {
     if (!Hive.isBoxOpen(HiveService.weightsBox)) return null;
+    final active = readActiveBabyId();
     final values = Hive.box<WeightEntry>(HiveService.weightsBox).values;
     WeightEntry? last;
     for (final entry in values) {
       if (entry.subject != WeightSubject.baby) continue;
+      if (!matchesActiveBaby(entry.babyId, active)) continue;
       if (last == null || entry.date.isAfter(last.date)) last = entry;
     }
     return last;
+  }
+
+  ReminderSettings _withLearnedWindow(ReminderSettings settings) {
+    final window = NightQuietWindow.fromSleeps(_sleeps());
+    final withPattern = settings.copyWith(
+      learnedNightStartMinutes: window.patternStartMinutes,
+      learnedNightEndMinutes: window.patternEndMinutes,
+    );
+    if (withPattern.quietHoursMode != QuietHoursMode.auto) {
+      return withPattern;
+    }
+    return withPattern.copyWith(
+      quietHoursStartMinutes: window.startMinutes,
+      quietHoursEndMinutes: window.endMinutes,
+    );
+  }
+
+  Iterable<SleepSession> _sleeps() {
+    try {
+      return ref.read(sleepListProvider);
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  void _persistQuiet(ReminderSettings settings) {
+    final box = _boxOrNull;
+    if (box == null) return;
+    box.put(HiveService.quietHoursModeKey, settings.quietHoursMode.name);
+    box.put(
+      HiveService.quietHoursStartMinutesKey,
+      settings.quietHoursStartMinutes,
+    );
+    box.put(
+      HiveService.quietHoursEndMinutesKey,
+      settings.quietHoursEndMinutes,
+    );
+    box.put(
+      HiveService.quietHoursStartKey,
+      settings.quietHoursStart,
+    );
+    box.put(HiveService.quietHoursEndKey, settings.quietHoursEnd);
+    if (settings.learnedNightStartMinutes != null) {
+      box.put(
+        HiveService.learnedNightStartMinutesKey,
+        settings.learnedNightStartMinutes,
+      );
+    }
+    if (settings.learnedNightEndMinutes != null) {
+      box.put(
+        HiveService.learnedNightEndMinutesKey,
+        settings.learnedNightEndMinutes,
+      );
+    }
+  }
+
+  QuietHoursMode _asMode(dynamic raw) {
+    if (raw == QuietHoursMode.manual.name || raw == 'manual') {
+      return QuietHoursMode.manual;
+    }
+    return QuietHoursMode.auto;
   }
 
   bool _asBool(dynamic raw, bool fallback) {

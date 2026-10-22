@@ -1068,7 +1068,7 @@ abstract class AppLocalizations {
   /// No description provided for @hoursSinceLastFeeding.
   ///
   /// In en, this message translates to:
-  /// **'It has been {hours} since the last feeding'**
+  /// **'{hours} since last feed'**
   String hoursSinceLastFeeding(String hours);
 
   /// No description provided for @timeToWeighBaby.
@@ -1113,6 +1113,30 @@ abstract class AppLocalizations {
   /// **'Reminder settings'**
   String get reminderSettings;
 
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Night'**
+  String get settingsNight;
+
+  /// No description provided for @settingsAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get settingsAbout;
+
+  /// No description provided for @notifyAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Notify after'**
+  String get notifyAfter;
+
   /// No description provided for @feedingReminder.
   ///
   /// In en, this message translates to:
@@ -1140,14 +1164,116 @@ abstract class AppLocalizations {
   /// No description provided for @enableNotifications.
   ///
   /// In en, this message translates to:
-  /// **'Local notifications'**
+  /// **'Phone notifications'**
   String get enableNotifications;
+
+  /// No description provided for @monthiversary.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthiversary'**
+  String get monthiversary;
+
+  /// No description provided for @birthdayReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Birthday'**
+  String get birthdayReminder;
+
+  /// No description provided for @birthdayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s birthday'**
+  String birthdayTitle(String name);
+
+  /// No description provided for @birthdayBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Turns 1 today} other{Turns {count} today}}'**
+  String birthdayBody(int count);
+
+  /// No description provided for @monthiversaryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} turns {count, plural, =1{1 month today} other{{count} months today}}'**
+  String monthiversaryBody(String name, int count);
+
+  /// No description provided for @homeBirthday.
+  ///
+  /// In en, this message translates to:
+  /// **'Birthday — {count, plural, =1{1 year} other{{count} years}}'**
+  String homeBirthday(int count);
+
+  /// No description provided for @homeMonthiversary.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} turns {count, plural, =1{1 month today} other{{count} months today}}'**
+  String homeMonthiversary(String name, int count);
+
+  /// No description provided for @nextMonthiversary.
+  ///
+  /// In en, this message translates to:
+  /// **'Next monthiversary {date}'**
+  String nextMonthiversary(String date);
 
   /// No description provided for @quietHours.
   ///
   /// In en, this message translates to:
-  /// **'Quiet hours (22:00–07:00)'**
+  /// **'Quiet hours'**
   String get quietHours;
+
+  /// No description provided for @quietHoursAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get quietHoursAuto;
+
+  /// No description provided for @quietHoursManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual'**
+  String get quietHoursManual;
+
+  /// No description provided for @suppressNightFeedingReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t remind feeds during night sleep'**
+  String get suppressNightFeedingReminders;
+
+  /// No description provided for @hiddenFeedingNightWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden: night window'**
+  String get hiddenFeedingNightWindow;
+
+  /// No description provided for @hiddenFeedingNightSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden: night sleep'**
+  String get hiddenFeedingNightSleep;
+
+  /// No description provided for @hiddenFeedingSnoozed.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden: snoozed'**
+  String get hiddenFeedingSnoozed;
+
+  /// No description provided for @hiddenFeedingDismissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden: dismissed'**
+  String get hiddenFeedingDismissed;
+
+  /// No description provided for @hiddenFeedingLastFeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden: last feed {hours} ago'**
+  String hiddenFeedingLastFeed(String hours);
+
+  /// No description provided for @currentSleepPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Pattern {start}–{end}'**
+  String currentSleepPattern(String start, String end);
 
   /// No description provided for @aroundTime.
   ///
@@ -1329,6 +1455,24 @@ abstract class AppLocalizations {
   /// **'Gestational age at birth in weeks (optional)'**
   String get gestationalWeeksOptional;
 
+  /// No description provided for @gestationalWeeksLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Gestational weeks'**
+  String get gestationalWeeksLabel;
+
+  /// No description provided for @dueDateShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Due'**
+  String get dueDateShort;
+
+  /// No description provided for @dueDateTapToSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Due  ·  tap to set'**
+  String get dueDateTapToSet;
+
   /// No description provided for @setDueDate.
   ///
   /// In en, this message translates to:
@@ -1346,6 +1490,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add baby profile'**
   String get addBabyProfile;
+
+  /// No description provided for @addBaby.
+  ///
+  /// In en, this message translates to:
+  /// **'Add baby'**
+  String get addBaby;
+
+  /// No description provided for @stockShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared family stock'**
+  String get stockShared;
 
   /// No description provided for @editBabyProfile.
   ///
@@ -1971,6 +2127,12 @@ abstract class AppLocalizations {
   /// **'Sleeping'**
   String get sleepingNow;
 
+  /// No description provided for @woke.
+  ///
+  /// In en, this message translates to:
+  /// **'Woke'**
+  String get woke;
+
   /// No description provided for @wakeUp.
   ///
   /// In en, this message translates to:
@@ -2018,6 +2180,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Usually falls asleep around {time}'**
   String typicalBedtime(String time);
+
+  /// No description provided for @typicalBabyBedtime.
+  ///
+  /// In en, this message translates to:
+  /// **'Typical bedtime ~{time}'**
+  String typicalBabyBedtime(String time);
 
   /// No description provided for @averageMotherSleepDuration.
   ///
@@ -2108,6 +2276,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Join family'**
   String get joinFamily;
+
+  /// No description provided for @createFamilyShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get createFamilyShort;
+
+  /// No description provided for @joinFamilyShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get joinFamilyShort;
+
+  /// No description provided for @leaveFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get leaveFamily;
+
+  /// No description provided for @useStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Use'**
+  String get useStock;
 
   /// No description provided for @inviteCode.
   ///
@@ -2211,6 +2403,30 @@ abstract class AppLocalizations {
   /// **'Sign in to create or join a family.'**
   String get errorFamilySignIn;
 
+  /// No description provided for @errorFamilyCreateSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to create a family'**
+  String get errorFamilyCreateSignIn;
+
+  /// No description provided for @errorFamilyJoinSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to join a family'**
+  String get errorFamilyJoinSignIn;
+
+  /// No description provided for @familyNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Family name'**
+  String get familyNameHint;
+
+  /// No description provided for @confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirm;
+
   /// No description provided for @errorFamilyPermission.
   ///
   /// In en, this message translates to:
@@ -2313,6 +2529,72 @@ abstract class AppLocalizations {
   /// **'Wipes'**
   String get usedWipes;
 
+  /// No description provided for @wipesStockAtZero.
+  ///
+  /// In en, this message translates to:
+  /// **'Wipes stock is 0'**
+  String get wipesStockAtZero;
+
+  /// No description provided for @milkStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Formula'**
+  String get milkStock;
+
+  /// No description provided for @closedCans.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed cans'**
+  String get closedCans;
+
+  /// No description provided for @openCan.
+  ///
+  /// In en, this message translates to:
+  /// **'Open can'**
+  String get openCan;
+
+  /// No description provided for @canWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Can weight'**
+  String get canWeight;
+
+  /// No description provided for @scoop.
+  ///
+  /// In en, this message translates to:
+  /// **'Scoop'**
+  String get scoop;
+
+  /// No description provided for @mlPerScoop.
+  ///
+  /// In en, this message translates to:
+  /// **'ml per scoop'**
+  String get mlPerScoop;
+
+  /// No description provided for @approxPreparedMl.
+  ///
+  /// In en, this message translates to:
+  /// **'≈ {ml} ml'**
+  String approxPreparedMl(int ml);
+
+  /// No description provided for @formulaStockAtZero.
+  ///
+  /// In en, this message translates to:
+  /// **'Formula stock is 0'**
+  String get formulaStockAtZero;
+
+  /// No description provided for @milkStockCans.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 can} other{{count} cans}}'**
+  String milkStockCans(int count);
+
+  /// No description provided for @wipesPerChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Wipes per change'**
+  String get wipesPerChange;
+
   /// No description provided for @packAmount.
   ///
   /// In en, this message translates to:
@@ -2324,6 +2606,552 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Quantity'**
   String get initialStock;
+
+  /// No description provided for @sleepCues.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep cues'**
+  String get sleepCues;
+
+  /// No description provided for @sleepCuesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Cues'**
+  String get sleepCuesShort;
+
+  /// No description provided for @sleepCueHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a cue, then what followed.'**
+  String get sleepCueHint;
+
+  /// No description provided for @cueYawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Yawn'**
+  String get cueYawn;
+
+  /// No description provided for @cueEyeRub.
+  ///
+  /// In en, this message translates to:
+  /// **'Eyes'**
+  String get cueEyeRub;
+
+  /// No description provided for @cueStare.
+  ///
+  /// In en, this message translates to:
+  /// **'Staring'**
+  String get cueStare;
+
+  /// No description provided for @cueFuss.
+  ///
+  /// In en, this message translates to:
+  /// **'Fussing'**
+  String get cueFuss;
+
+  /// No description provided for @cueArch.
+  ///
+  /// In en, this message translates to:
+  /// **'Arching'**
+  String get cueArch;
+
+  /// No description provided for @cueLateCry.
+  ///
+  /// In en, this message translates to:
+  /// **'Late cry'**
+  String get cueLateCry;
+
+  /// No description provided for @followedByLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Followed by'**
+  String get followedByLabel;
+
+  /// No description provided for @followedBySleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep'**
+  String get followedBySleep;
+
+  /// No description provided for @followedByFeeding.
+  ///
+  /// In en, this message translates to:
+  /// **'Feeding'**
+  String get followedByFeeding;
+
+  /// No description provided for @followedByNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing'**
+  String get followedByNothing;
+
+  /// No description provided for @typicalCueVsSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Typical cues: {cue} · Typical sleep start: {sleep}'**
+  String typicalCueVsSleep(String cue, String sleep);
+
+  /// No description provided for @errorSleepCueRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one cue'**
+  String get errorSleepCueRequired;
+
+  /// No description provided for @apagar.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get apagar;
+
+  /// No description provided for @confirmApagarRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this entry?'**
+  String get confirmApagarRecord;
+
+  /// No description provided for @recordDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry deleted'**
+  String get recordDeleted;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @appVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} ({build})'**
+  String appVersion(String version, String build);
+
+  /// No description provided for @report.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get report;
+
+  /// No description provided for @reportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report · {date}'**
+  String reportTitle(String date);
+
+  /// No description provided for @todaySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s summary'**
+  String get todaySummary;
+
+  /// No description provided for @shareReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get shareReport;
+
+  /// No description provided for @reportEmptyDay.
+  ///
+  /// In en, this message translates to:
+  /// **'No records on this day.'**
+  String get reportEmptyDay;
+
+  /// No description provided for @reportFeedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} feeds'**
+  String reportFeedCount(int count);
+
+  /// No description provided for @reportLastFeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Last at {time}'**
+  String reportLastFeed(String time);
+
+  /// No description provided for @reportAvgGap.
+  ///
+  /// In en, this message translates to:
+  /// **'Average gap {duration}'**
+  String reportAvgGap(String duration);
+
+  /// No description provided for @reportBedtime.
+  ///
+  /// In en, this message translates to:
+  /// **'Bedtime {time}'**
+  String reportBedtime(String time);
+
+  /// No description provided for @reportWake.
+  ///
+  /// In en, this message translates to:
+  /// **'Wake {time}'**
+  String reportWake(String time);
+
+  /// No description provided for @reportWetCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} wet'**
+  String reportWetCount(int count);
+
+  /// No description provided for @reportDirtyCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} dirty'**
+  String reportDirtyCount(int count);
+
+  /// No description provided for @reportBothCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} both'**
+  String reportBothCount(int count);
+
+  /// No description provided for @reportWipesUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} wipes'**
+  String reportWipesUsed(int count);
+
+  /// No description provided for @reportHealthCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}'**
+  String reportHealthCount(int count);
+
+  /// No description provided for @reportCuesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}'**
+  String reportCuesCount(int count);
+
+  /// No description provided for @reportNotesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}'**
+  String reportNotesCount(int count);
+
+  /// No description provided for @reportLessSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Less sleep than yesterday ({delta})'**
+  String reportLessSleep(String delta);
+
+  /// No description provided for @reportMoreSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'More sleep than yesterday ({delta})'**
+  String reportMoreSleep(String delta);
+
+  /// No description provided for @reportMoreFeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'More feeds than yesterday'**
+  String get reportMoreFeeds;
+
+  /// No description provided for @reportFewerFeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer feeds than yesterday'**
+  String get reportFewerFeeds;
+
+  /// No description provided for @reportSimilarDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Similar day to yesterday'**
+  String get reportSimilarDay;
+
+  /// No description provided for @weeklyReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly report'**
+  String get weeklyReport;
+
+  /// No description provided for @weeklyReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly report · {range}'**
+  String weeklyReportTitle(String range);
+
+  /// No description provided for @weeklyReportEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No data for this week yet'**
+  String get weeklyReportEmpty;
+
+  /// No description provided for @weeklyNoWeigh.
+  ///
+  /// In en, this message translates to:
+  /// **'No weigh-in this week'**
+  String get weeklyNoWeigh;
+
+  /// No description provided for @weeklyAvgPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Average {value} per day'**
+  String weeklyAvgPerDay(String value);
+
+  /// No description provided for @weeklyWeightDelta.
+  ///
+  /// In en, this message translates to:
+  /// **'{delta} vs previous week'**
+  String weeklyWeightDelta(String delta);
+
+  /// No description provided for @weeklyShortSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Shorter sleep {when}.'**
+  String weeklyShortSleep(String when);
+
+  /// No description provided for @weeklyMostFeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} feeds {when}.'**
+  String weeklyMostFeeds(int count, String when);
+
+  /// No description provided for @weeklySummaryFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'{feeds} feeds. {sleep} of sleep.'**
+  String weeklySummaryFallback(int feeds, String sleep);
+
+  /// No description provided for @weeklyWhenMon.
+  ///
+  /// In en, this message translates to:
+  /// **'on Monday'**
+  String get weeklyWhenMon;
+
+  /// No description provided for @weeklyWhenTue.
+  ///
+  /// In en, this message translates to:
+  /// **'on Tuesday'**
+  String get weeklyWhenTue;
+
+  /// No description provided for @weeklyWhenWed.
+  ///
+  /// In en, this message translates to:
+  /// **'on Wednesday'**
+  String get weeklyWhenWed;
+
+  /// No description provided for @weeklyWhenThu.
+  ///
+  /// In en, this message translates to:
+  /// **'on Thursday'**
+  String get weeklyWhenThu;
+
+  /// No description provided for @weeklyWhenFri.
+  ///
+  /// In en, this message translates to:
+  /// **'on Friday'**
+  String get weeklyWhenFri;
+
+  /// No description provided for @weeklyWhenSat.
+  ///
+  /// In en, this message translates to:
+  /// **'on Saturday'**
+  String get weeklyWhenSat;
+
+  /// No description provided for @weeklyWhenSun.
+  ///
+  /// In en, this message translates to:
+  /// **'on Sunday'**
+  String get weeklyWhenSun;
+
+  /// No description provided for @weeklyReportNotification.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly report'**
+  String get weeklyReportNotification;
+
+  /// No description provided for @historyFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get historyFilterAll;
+
+  /// No description provided for @historyFilterEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No records of this type on this day'**
+  String get historyFilterEmpty;
+
+  /// No description provided for @sleepOverlapImpossible.
+  ///
+  /// In en, this message translates to:
+  /// **'Not possible. There is already a sleep from {start} to {end}.'**
+  String sleepOverlapImpossible(String start, String end);
+
+  /// No description provided for @sleepOverlapEditSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit the sleep'**
+  String get sleepOverlapEditSleep;
+
+  /// No description provided for @insideSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'During sleep'**
+  String get insideSleep;
+
+  /// No description provided for @solids.
+  ///
+  /// In en, this message translates to:
+  /// **'Solids'**
+  String get solids;
+
+  /// No description provided for @solidFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Food'**
+  String get solidFood;
+
+  /// No description provided for @solidGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get solidGroup;
+
+  /// No description provided for @solidTexture.
+  ///
+  /// In en, this message translates to:
+  /// **'Texture'**
+  String get solidTexture;
+
+  /// No description provided for @solidReaction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reaction'**
+  String get solidReaction;
+
+  /// No description provided for @solidGroupVegetables.
+  ///
+  /// In en, this message translates to:
+  /// **'Vegetables'**
+  String get solidGroupVegetables;
+
+  /// No description provided for @solidGroupFruit.
+  ///
+  /// In en, this message translates to:
+  /// **'Fruit'**
+  String get solidGroupFruit;
+
+  /// No description provided for @solidGroupCereal.
+  ///
+  /// In en, this message translates to:
+  /// **'Cereals'**
+  String get solidGroupCereal;
+
+  /// No description provided for @solidGroupProtein.
+  ///
+  /// In en, this message translates to:
+  /// **'Meat/Fish/Egg'**
+  String get solidGroupProtein;
+
+  /// No description provided for @solidGroupYogurt.
+  ///
+  /// In en, this message translates to:
+  /// **'Yogurt'**
+  String get solidGroupYogurt;
+
+  /// No description provided for @solidGroupOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get solidGroupOther;
+
+  /// No description provided for @solidTexturePuree.
+  ///
+  /// In en, this message translates to:
+  /// **'Purée'**
+  String get solidTexturePuree;
+
+  /// No description provided for @solidTextureThicker.
+  ///
+  /// In en, this message translates to:
+  /// **'Thicker'**
+  String get solidTextureThicker;
+
+  /// No description provided for @solidTexturePieces.
+  ///
+  /// In en, this message translates to:
+  /// **'Pieces'**
+  String get solidTexturePieces;
+
+  /// No description provided for @solidAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Approximate amount'**
+  String get solidAmount;
+
+  /// No description provided for @solidUnitSpoons.
+  ///
+  /// In en, this message translates to:
+  /// **'Spoons'**
+  String get solidUnitSpoons;
+
+  /// No description provided for @solidReactionAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get solidReactionAccepted;
+
+  /// No description provided for @solidReactionRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Refused'**
+  String get solidReactionRefused;
+
+  /// No description provided for @solidReactionReaction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reaction'**
+  String get solidReactionReaction;
+
+  /// No description provided for @solidTipsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tips'**
+  String get solidTipsTitle;
+
+  /// No description provided for @solidTipStartAge.
+  ///
+  /// In en, this message translates to:
+  /// **'Start at 6 months, never before 4'**
+  String get solidTipStartAge;
+
+  /// No description provided for @solidTipNewGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait 2–3 days between new groups'**
+  String get solidTipNewGroup;
+
+  /// No description provided for @solidTipHoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Avoid honey before 12 months'**
+  String get solidTipHoney;
+
+  /// No description provided for @solidTipAllergens.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not delay allergens (egg, fish, gluten) past 7 months'**
+  String get solidTipAllergens;
+
+  /// No description provided for @solidDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Approximate values, not medical advice.'**
+  String get solidDisclaimer;
+
+  /// No description provided for @errorSolidFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the food'**
+  String get errorSolidFood;
+
+  /// No description provided for @errorSolidAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount greater than 0'**
+  String get errorSolidAmount;
 }
 
 class _AppLocalizationsDelegate

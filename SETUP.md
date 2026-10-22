@@ -11,7 +11,7 @@ Unsigned-in Cerebro stays local (Hive only). Family sharing needs one Supabase p
 5. Copy **Project Settings → API**:
    - Project URL → `SUPABASE_URL`
    - `anon` `public` key → `SUPABASE_ANON_KEY`  
-   Never put these keys in widgets. They go through `--dart-define` only (`lib/config/supabase_config.dart`).
+   Never put these keys in widgets. They go through `--dart-define` only (`lib/config/supabase_env.dart`).
 
 ## 2. SQL (tables, uniqueness, RLS)
 
@@ -60,6 +60,11 @@ alter table public.families enable row level security;
 alter table public.family_members enable row level security;
 alter table public.records enable row level security;
 
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.families to authenticated;
+grant select, insert, update, delete on public.family_members to authenticated;
+grant select, insert, update, delete on public.records to authenticated;
+
 create or replace function public.is_family_member(fid uuid)
 returns boolean
 language sql
@@ -75,15 +80,28 @@ $$;
 
 grant execute on function public.is_family_member(uuid) to authenticated;
 
--- Families: owner inserts; members (and invite lookup) can read.
+drop policy if exists families_insert on public.families;
+drop policy if exists families_select on public.families;
+drop policy if exists families_update on public.families;
+drop policy if exists families_delete on public.families;
+drop policy if exists family_members_insert on public.family_members;
+drop policy if exists family_members_select on public.family_members;
+drop policy if exists family_members_update on public.family_members;
+drop policy if exists family_members_delete on public.family_members;
+drop policy if exists records_member_all on public.records;
+
+-- Create family: INSERT only. owner_user_id must be auth.uid().
 create policy families_insert on public.families
   for insert to authenticated
   with check (owner_user_id = auth.uid());
 
+-- Owner can read their row before membership exists.
+-- `or true` lets a signed-in user look up a family by invite_code to join.
 create policy families_select on public.families
   for select to authenticated
   using (
-    public.is_family_member(id)
+    owner_user_id = auth.uid()
+    or public.is_family_member(id)
     or true
   );
 
@@ -96,15 +114,17 @@ create policy families_delete on public.families
   for delete to authenticated
   using (owner_user_id = auth.uid());
 
--- Members: users insert themselves; members of that family can read;
--- owner can delete others.
+-- Users insert themselves (owner on create, member on join).
 create policy family_members_insert on public.family_members
   for insert to authenticated
   with check (user_id = auth.uid());
 
 create policy family_members_select on public.family_members
   for select to authenticated
-  using (public.is_family_member(family_id));
+  using (
+    user_id = auth.uid()
+    or public.is_family_member(family_id)
+  );
 
 create policy family_members_update on public.family_members
   for update to authenticated
@@ -121,11 +141,12 @@ create policy family_members_delete on public.family_members
     and user_id <> auth.uid()
   );
 
--- Records: only members of family_id.
 create policy records_member_all on public.records
   for all to authenticated
   using (public.is_family_member(family_id))
   with check (public.is_family_member(family_id));
+
+notify pgrst, 'reload schema';
 ```
 
 `families_select … or true` lets a signed-in user look up a family by invite code before joining. Treat invite codes as secrets.
@@ -156,6 +177,8 @@ Never hardcode the service_role key. Anon/publishable key only. From the repo ro
 ```bash
 flutter run --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co --dart-define=SUPABASE_ANON_KEY=YOUR_ANON_KEY
 ```
+
+IntelliJ Run/Debug → Flutter config → Additional run args: the same `--dart-define=...` pair. Hot reload does **not** pick up new dart-defines — full Stop + Run.
 
 Gitignored file (same keys): copy `supabase.env.json.example` to `supabase.env.json`, then:
 

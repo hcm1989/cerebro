@@ -31,6 +31,10 @@ final familyServiceProvider = Provider<FamilyService>((ref) {
 class FamilyNotifier extends Notifier<FamilySnapshot> {
   FamilyService get _service => ref.read(familyServiceProvider);
 
+  int _loadEpoch = 0;
+
+  void _invalidateLoads() => _loadEpoch++;
+
   @override
   FamilySnapshot build() {
     ref.listen(authSessionProvider, (previous, next) {
@@ -44,6 +48,7 @@ class FamilyNotifier extends Notifier<FamilySnapshot> {
   }
 
   Future<void> refresh() async {
+    final epoch = ++_loadEpoch;
     final user = ref.read(authSessionProvider);
     Family? family;
     try {
@@ -51,6 +56,7 @@ class FamilyNotifier extends Notifier<FamilySnapshot> {
     } catch (_) {
       family = _service.cachedFamily;
     }
+    if (epoch != _loadEpoch) return;
     if (family == null) {
       state = const FamilySnapshot();
       return;
@@ -61,10 +67,12 @@ class FamilyNotifier extends Notifier<FamilySnapshot> {
     } catch (_) {
       members = _service.cachedMembers;
     }
+    if (epoch != _loadEpoch) return;
     state = FamilySnapshot(family: family, members: members);
   }
 
   Future<Family> createFamily({String? name}) async {
+    _invalidateLoads();
     final user = ref.read(authSessionProvider);
     if (user == null) throw const FamilyNotSignedInException();
     final babyId =
@@ -73,21 +81,33 @@ class FamilyNotifier extends Notifier<FamilySnapshot> {
     var members = _service.cachedMembers;
     try {
       members = await _service.listMembers(familyId: family.id);
-    } catch (_) {}
+    } catch (_) {
+      members = _service.cachedMembers;
+    }
     state = FamilySnapshot(family: family, members: members);
     return family;
   }
 
   Future<Family> joinWithCode(String code) async {
+    _invalidateLoads();
     final user = ref.read(authSessionProvider);
     if (user == null) throw const FamilyNotSignedInException();
     final family = await _service.joinWithCode(code, user: user);
     var members = _service.cachedMembers;
     try {
       members = await _service.listMembers(familyId: family.id);
-    } catch (_) {}
+    } catch (_) {
+      members = _service.cachedMembers;
+    }
     state = FamilySnapshot(family: family, members: members);
     return family;
+  }
+
+  Future<void> leaveFamily() async {
+    _invalidateLoads();
+    final user = ref.read(authSessionProvider);
+    await _service.leaveFamily(actor: user);
+    state = const FamilySnapshot();
   }
 
   Future<void> removeMember(String userId) async {

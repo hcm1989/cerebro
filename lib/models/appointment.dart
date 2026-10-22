@@ -8,6 +8,7 @@ class Appointment {
     this.place = '',
     this.notes = '',
     this.reminderOn = true,
+    this.babyId = '',
   });
 
   final String id;
@@ -16,6 +17,7 @@ class Appointment {
   final String place;
   final String notes;
   final bool reminderOn;
+  final String babyId;
 
   Appointment copyWith({
     String? id,
@@ -24,6 +26,7 @@ class Appointment {
     String? place,
     String? notes,
     bool? reminderOn,
+    String? babyId,
   }) {
     return Appointment(
       id: id ?? this.id,
@@ -32,6 +35,7 @@ class Appointment {
       place: place ?? this.place,
       notes: notes ?? this.notes,
       reminderOn: reminderOn ?? this.reminderOn,
+      babyId: babyId ?? this.babyId,
     );
   }
 
@@ -44,11 +48,13 @@ class Appointment {
             at == other.at &&
             place == other.place &&
             notes == other.notes &&
-            reminderOn == other.reminderOn;
+            reminderOn == other.reminderOn &&
+            babyId == other.babyId;
   }
 
   @override
-  int get hashCode => Object.hash(id, title, at, place, notes, reminderOn);
+  int get hashCode =>
+      Object.hash(id, title, at, place, notes, reminderOn, babyId);
 }
 
 class AppointmentAdapter extends TypeAdapter<Appointment> {
@@ -64,6 +70,7 @@ class AppointmentAdapter extends TypeAdapter<Appointment> {
       place: reader.readString(),
       notes: reader.readString(),
       reminderOn: reader.readBool(),
+      babyId: reader.availableBytes > 0 ? reader.readString() : '',
     );
   }
 
@@ -75,7 +82,8 @@ class AppointmentAdapter extends TypeAdapter<Appointment> {
       ..write(obj.at)
       ..writeString(obj.place)
       ..writeString(obj.notes)
-      ..writeBool(obj.reminderOn);
+      ..writeBool(obj.reminderOn)
+      ..writeString(obj.babyId);
   }
 
   @override

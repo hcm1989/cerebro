@@ -16,31 +16,36 @@ class ThemeSettingsNotifier extends Notifier<ThemeSettings> {
   ThemeSettings build() {
     final box = _boxOrNull;
     if (box == null) {
-      return const ThemeSettings(mode: ThemeMode.system, nightMode: false);
+      return const ThemeSettings(mode: ThemeMode.dark, nightMode: true);
     }
+    final mode = _parseMode(box.get(HiveService.themeModeKey));
     return ThemeSettings(
-      mode: _parseMode(box.get(HiveService.themeModeKey)),
-      nightMode: box.get(HiveService.nightModeKey, defaultValue: false) == true,
+      mode: mode,
+      nightMode: mode == ThemeMode.dark,
     );
   }
 
   void setMode(ThemeMode mode) {
-    state = state.copyWith(mode: mode);
-    _boxOrNull?.put(HiveService.themeModeKey, mode.name);
+    final next = mode == ThemeMode.light ? ThemeMode.light : ThemeMode.dark;
+    state = ThemeSettings(mode: next, nightMode: next == ThemeMode.dark);
+    final box = _boxOrNull;
+    box?.put(HiveService.themeModeKey, next.name);
+    box?.put(HiveService.nightModeKey, next == ThemeMode.dark);
   }
 
   void setNightMode(bool nightMode) {
-    state = state.copyWith(nightMode: nightMode);
-    _boxOrNull?.put(HiveService.nightModeKey, nightMode);
+    setMode(nightMode ? ThemeMode.dark : ThemeMode.light);
+  }
+
+  void toggleBrightness() {
+    setMode(
+      state.mode == ThemeMode.light ? ThemeMode.dark : ThemeMode.light,
+    );
   }
 
   ThemeMode _parseMode(dynamic raw) {
-    if (raw is String) {
-      for (final mode in ThemeMode.values) {
-        if (mode.name == raw) return mode;
-      }
-    }
-    return ThemeMode.system;
+    if (raw == ThemeMode.light.name) return ThemeMode.light;
+    return ThemeMode.dark;
   }
 }
 

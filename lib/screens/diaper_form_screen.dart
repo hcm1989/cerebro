@@ -7,9 +7,11 @@ import '../models/diaper.dart';
 import '../models/inventory_item.dart';
 import '../providers/diaper_provider.dart';
 import '../providers/inventory_provider.dart';
-import '../providers/theme_settings_provider.dart';
+import '../providers/wipes_defaults_provider.dart';
+import '../theme/app_colors.dart';
+import '../widgets/compact_ui.dart';
 import '../widgets/date_time_picker_field.dart';
-import '../widgets/large_action_button.dart';
+import '../widgets/sleep_overlap_dialog.dart';
 
 class DiaperFormScreen extends ConsumerStatefulWidget {
   const DiaperFormScreen({super.key, this.entryId});
@@ -21,13 +23,13 @@ class DiaperFormScreen extends ConsumerStatefulWidget {
 }
 
 class _DiaperFormScreenState extends ConsumerState<DiaperFormScreen> {
-  static const _labelStyle = TextStyle(fontSize: 18);
-
   DiaperKind _kind = DiaperKind.wet;
   DateTime _at = DateTime.now();
-  bool _deductFromStock = true;
-  bool _usedWipes = true;
+  int _wipesUsed = 1;
+  int _originalWipesUsed = 1;
   bool _missingEntry = false;
+  bool _saving = false;
+  String _babyId = '';
 
   bool get _isEditing {
     final id = widget.entryId;
@@ -37,7 +39,10 @@ class _DiaperFormScreenState extends ConsumerState<DiaperFormScreen> {
   @override
   void initState() {
     super.initState();
-    if (!_isEditing) return;
+    if (!_isEditing) {
+      _wipesUsed = ref.read(wipesDefaultsProvider).forKind(_kind);
+      return;
+    }
     final id = widget.entryId!;
     Diaper? found;
     for (final item in ref.read(diaperListProvider)) {
@@ -55,37 +60,99 @@ class _DiaperFormScreenState extends ConsumerState<DiaperFormScreen> {
     }
     _kind = found.kind;
     _at = found.at;
+    _babyId = found.babyId;
+    _wipesUsed = found.wipesUsed;
+    _originalWipesUsed = found.wipesUsed;
   }
 
   void _leave() {
-    if (context.canPop()) {
-      context.pop();
-    } else {
-      context.go('/');
+    if (!context.mounted) return;
+    final router = GoRouter.maybeOf(context);
+    if (router != null) {
+      if (router.canPop()) {
+        router.pop();
+      } else {
+        router.go('/');
+      }
+      return;
+    }
+    if (Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
     }
   }
 
-  void _saveNow(DiaperKind kind) {
-    ref
-        .read(diaperListProvider.notifier)
-        .add(Diaper(id: '', kind: kind, at: DateTime.now()));
-    _applyStock();
-    _leave();
+  void _setKind(DiaperKind kind) {
+    setState(() {
+      _kind = kind;
+      _wipesUsed = ref.read(wipesDefaultsProvider).forKind(kind);
+    });
   }
 
-  void _applyStock() {
-    if (!_deductFromStock) return;
-    final inventory = ref.read(inventoryListProvider.notifier);
-    inventory.consume(InventoryKind.diaper);
-    if (_usedWipes) {
-      inventory.consume(InventoryKind.wipes);
+  void _setWipes(int value) {
+    if (value < 0) value = 0;
+    setState(() => _wipesUsed = value);
+  }
+
+  Future<void> _save() async {
+    if (_saving) return;
+    _saving = true;
+    try {
+      await _saveBody();
+    } finally {
+      _saving = false;
     }
   }
 
-  void _saveEdit() {
-    ref.read(diaperListProvider.notifier).update(
-      Diaper(id: widget.entryId!, kind: _kind, at: _at),
+  Future<void> _saveBody() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final allowed = await allowEventOutsideSleep(
+      context: context,
+      ref: ref,
+      at: _at,
+      babyId: _babyId,
     );
+    if (!allowed || !mounted) return;
+    final inventory = ref.read(inventoryListProvider.notifier);
+    var wipesInsufficient = false;
+
+    if (_isEditing) {
+      ref.read(diaperListProvider.notifier).update(
+        Diaper(
+          id: widget.entryId!,
+          kind: _kind,
+          at: _at,
+          wipesUsed: _wipesUsed,
+          babyId: _babyId,
+        ),
+      );
+      final delta = _wipesUsed - _originalWipesUsed;
+      if (delta > 0) {
+        wipesInsufficient = inventory.consume(
+          InventoryKind.wipes,
+          count: delta,
+        );
+      } else if (delta < 0) {
+        inventory.restore(InventoryKind.wipes, count: -delta);
+      }
+    } else {
+      ref.read(diaperListProvider.notifier).add(
+        Diaper(
+          id: '',
+          kind: _kind,
+          at: _at,
+          wipesUsed: _wipesUsed,
+          babyId: _babyId,
+        ),
+      );
+      wipesInsufficient = inventory.consumeDiaperChange(
+        wipesUsed: _wipesUsed,
+      );
+    }
+
+    if (wipesInsufficient) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.wipesStockAtZero)));
+    }
     _leave();
   }
 
@@ -95,158 +162,65 @@ class _DiaperFormScreenState extends ConsumerState<DiaperFormScreen> {
     if (_missingEntry) {
       return const Scaffold(body: SizedBox.shrink());
     }
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(_isEditing ? l10n.editEntry : l10n.diaper),
-        actions: [
-          TextButton(
-            onPressed: _leave,
-            child: Text(l10n.cancel),
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: _isEditing ? _buildEdit(l10n) : _buildCreate(l10n),
-      ),
-    );
-  }
-
-  Widget _buildCreate(AppLocalizations l10n) {
-    final night = ref.watch(themeSettingsProvider).nightMode;
-    final tapSize = night ? 64.0 : 56.0;
-    return ListView(
-      padding: const EdgeInsets.all(16),
+    return CompactRecordScaffold(
+      title: _isEditing ? l10n.editEntry : l10n.diaper,
+      cancelLabel: l10n.cancel,
+      onCancel: _leave,
+      saveLabel: l10n.save,
+      onSave: () {
+        _save();
+      },
       children: [
-        _stockToggles(l10n, tapSize),
-        const SizedBox(height: 24),
-        Text(
-          l10n.tapToSaveNow,
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 18),
-        ),
-        const SizedBox(height: 24),
-        LargeActionButton(
-          icon: Icons.water_drop,
-          label: l10n.wet,
-          onPressed: () => _saveNow(DiaperKind.wet),
-        ),
-        const SizedBox(height: 12),
-        LargeActionButton(
-          icon: Icons.baby_changing_station,
-          label: l10n.dirty,
-          onPressed: () => _saveNow(DiaperKind.dirty),
-        ),
-        const SizedBox(height: 12),
-        LargeActionButton(
-          icon: Icons.layers,
-          label: l10n.both,
-          onPressed: () => _saveNow(DiaperKind.both),
-        ),
-      ],
-    );
-  }
-
-  Widget _stockToggles(AppLocalizations l10n, double tapSize) {
-    return Column(
-      children: [
-        ConstrainedBox(
-          constraints: BoxConstraints(minHeight: tapSize),
-          child: CheckboxListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(l10n.deductFromStock, style: _labelStyle),
-            value: _deductFromStock,
-            onChanged: (value) {
-              setState(() => _deductFromStock = value ?? false);
-            },
-          ),
-        ),
-        ConstrainedBox(
-          constraints: BoxConstraints(minHeight: tapSize),
-          child: CheckboxListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(l10n.usedWipes, style: _labelStyle),
-            value: _usedWipes,
-            onChanged: !_deductFromStock
-                ? null
-                : (value) {
-                    setState(() => _usedWipes = value ?? false);
-                  },
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildEdit(AppLocalizations l10n) {
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Text(l10n.kind, style: _labelStyle),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 12,
-          runSpacing: 12,
+        CompactEqualChips(
           children: [
-            _ChoiceChip(
+            CompactChoiceChip(
               label: l10n.wet,
               selected: _kind == DiaperKind.wet,
-              onSelected: () => setState(() => _kind = DiaperKind.wet),
+              fillWidth: true,
+              onSelected: () => _setKind(DiaperKind.wet),
             ),
-            _ChoiceChip(
+            CompactChoiceChip(
               label: l10n.dirty,
               selected: _kind == DiaperKind.dirty,
-              onSelected: () => setState(() => _kind = DiaperKind.dirty),
+              fillWidth: true,
+              onSelected: () => _setKind(DiaperKind.dirty),
             ),
-            _ChoiceChip(
+            CompactChoiceChip(
               label: l10n.both,
               selected: _kind == DiaperKind.both,
-              onSelected: () => setState(() => _kind = DiaperKind.both),
+              fillWidth: true,
+              onSelected: () => _setKind(DiaperKind.both),
             ),
           ],
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 12),
+        Text(
+          l10n.usedWipes,
+          style: TextStyle(
+            fontSize: 13,
+            letterSpacing: 0.15,
+            color: isDarkSurface(context)
+                ? AppColors.muted
+                : Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 6),
+        CompactStepperRow(
+          label: '$_wipesUsed',
+          onMinus: _wipesUsed > 0 ? () => _setWipes(_wipesUsed - 1) : null,
+          onMinusLongPress:
+              _wipesUsed > 0 ? () => _setWipes(_wipesUsed - 5) : null,
+          onPlus: () => _setWipes(_wipesUsed + 1),
+          onPlusLongPress: () => _setWipes(_wipesUsed + 5),
+        ),
+        const SizedBox(height: 10),
         DateTimePickerField(
           label: l10n.dateAndTime,
           value: _at,
+          compact: true,
           onChanged: (value) => setState(() => _at = value),
         ),
-        const SizedBox(height: 32),
-        LargeActionButton(
-          icon: Icons.check,
-          label: l10n.save,
-          onPressed: _saveEdit,
-        ),
       ],
-    );
-  }
-}
-
-class _ChoiceChip extends StatelessWidget {
-  const _ChoiceChip({
-    required this.label,
-    required this.selected,
-    required this.onSelected,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 56),
-      child: FilterChip(
-        showCheckmark: false,
-        label: Text(label, style: const TextStyle(fontSize: 18)),
-        selected: selected,
-        onSelected: (value) {
-          if (value) onSelected();
-        },
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        labelPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        materialTapTargetSize: MaterialTapTargetSize.padded,
-      ),
     );
   }
 }

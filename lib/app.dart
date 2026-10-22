@@ -17,13 +17,16 @@ class CerebroApp extends ConsumerWidget {
     final settings = ref.watch(themeSettingsProvider);
     final locale = ref.watch(localeSettingsProvider).toLocale();
     final router = ref.watch(appRouterProvider);
-    final night = settings.nightMode;
+    final dark = settings.mode != ThemeMode.light;
 
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-      theme: night ? NightTheme.data : AppTheme.light,
-      darkTheme: night ? NightTheme.data : AppTheme.dark,
-      themeMode: settings.mode,
+      theme: AppTheme.light,
+      darkTheme: NightTheme.data,
+      themeMode: settings.mode == ThemeMode.light
+          ? ThemeMode.light
+          : ThemeMode.dark,
+      themeAnimationDuration: Duration.zero,
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -34,7 +37,7 @@ class CerebroApp extends ConsumerWidget {
           router: router,
           child: MediaQuery(
             data: media.copyWith(
-              disableAnimations: night || media.disableAnimations,
+              disableAnimations: dark || media.disableAnimations,
             ),
             child: child ?? const SizedBox.shrink(),
           ),

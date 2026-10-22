@@ -622,8 +622,10 @@ class SyncService {
       case SyncCollections.babyProfile:
         if (record is BabyProfile &&
             Hive.isBoxOpen(HiveService.babyProfilesBox)) {
-          final value = record.copyWith(id: HiveService.currentBabyProfileKey);
-          HiveBoxes.babyProfiles.put(HiveService.currentBabyProfileKey, value);
+          final id = record.id.trim().isEmpty
+              ? HiveService.currentBabyProfileKey
+              : record.id.trim();
+          HiveBoxes.babyProfiles.put(id, record.copyWith(id: id));
         }
     }
   }
@@ -696,8 +698,7 @@ class SyncService {
             : null;
       case SyncCollections.babyProfile:
         if (!Hive.isBoxOpen(HiveService.babyProfilesBox)) return null;
-        return HiveBoxes.babyProfiles.get(id) ??
-            HiveBoxes.babyProfiles.get(HiveService.currentBabyProfileKey);
+        return HiveBoxes.babyProfiles.get(id);
       default:
         return null;
     }
@@ -772,7 +773,6 @@ class SyncService {
       case SyncCollections.babyProfile:
         if (Hive.isBoxOpen(HiveService.babyProfilesBox)) {
           HiveBoxes.babyProfiles.delete(id);
-          HiveBoxes.babyProfiles.delete(HiveService.currentBabyProfileKey);
         }
     }
   }

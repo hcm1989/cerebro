@@ -6,7 +6,9 @@ import 'package:intl/intl.dart';
 import '../l10n/app_localizations.dart';
 import '../models/milestone.dart';
 import '../providers/milestone_provider.dart';
-import '../providers/theme_settings_provider.dart';
+import '../services/photo_store.dart';
+import '../utils/history_actions.dart';
+import '../widgets/compact_ui.dart';
 import '../widgets/empty_state.dart';
 
 class MilestoneListScreen extends ConsumerWidget {
@@ -16,72 +18,53 @@ class MilestoneListScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toString();
+    final dateFormat = DateFormat.MMMd(locale);
     final milestones = ref.watch(milestoneListProvider);
-    final night = ref.watch(themeSettingsProvider).nightMode;
-    final minTileHeight = night ? 64.0 : 56.0;
-    final tapSize = night ? 64.0 : 56.0;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.milestones)),
-      floatingActionButton: SizedBox(
-        height: tapSize,
-        child: FloatingActionButton.extended(
+    return CompactPageScaffold(
+      title: l10n.milestones,
+      actions: [
+        IconButton(
           onPressed: () => context.push('/milestone'),
           icon: const Icon(Icons.add),
-          label: Text(l10n.addMilestone),
         ),
-      ),
-      body: milestones.isEmpty
-          ? EmptyState(
+      ],
+      children: [
+        if (milestones.isEmpty)
+          SizedBox(
+            height: 180,
+            child: EmptyState(
               icon: Icons.emoji_events_outlined,
               message: l10n.emptyMilestones,
-            )
-          : ListView.separated(
-              itemCount: milestones.length,
-              separatorBuilder: (_, _) => const Divider(height: 1),
-              itemBuilder: (context, index) {
-                return _MilestoneTile(
-                  milestone: milestones[index],
-                  minTileHeight: minTileHeight,
-                  locale: locale,
-                );
+            ),
+          )
+        else
+          for (final milestone in milestones)
+            CompactEntryRow(
+              icon: _iconFor(milestone.category),
+              title: milestone.title,
+              subtitle:
+                  '${_categoryLabel(l10n, milestone.category)} · ${dateFormat.format(milestone.at)}',
+              onEdit: () => context.push('/milestone?id=${milestone.id}'),
+              onDelete: () async {
+                final ok = await confirmApagarRecord(context, tapSize: 48);
+                if (!ok) return;
+                await PhotoStore.deleteFile(milestone.photoPath);
+                ref.read(milestoneListProvider.notifier).remove(milestone.id);
               },
             ),
+      ],
     );
   }
 }
 
-class _MilestoneTile extends StatelessWidget {
-  const _MilestoneTile({
-    required this.milestone,
-    required this.minTileHeight,
-    required this.locale,
-  });
-
-  final Milestone milestone;
-  final double minTileHeight;
-  final String locale;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final category = switch (milestone.category) {
-      MilestoneCategory.motor => l10n.categoryMotor,
-      MilestoneCategory.social => l10n.categorySocial,
-      MilestoneCategory.language => l10n.categoryLanguage,
-      MilestoneCategory.other => l10n.otherSymptom,
-    };
-    return ListTile(
-      minTileHeight: minTileHeight,
-      onTap: () => context.push('/milestone?id=${milestone.id}'),
-      leading: Icon(_iconFor(milestone.category)),
-      title: Text(milestone.title),
-      subtitle: Text(
-        '$category · ${DateFormat.yMMMd(locale).format(milestone.at)}',
-      ),
-      trailing: Text(DateFormat.Hm(locale).format(milestone.at)),
-    );
-  }
+String _categoryLabel(AppLocalizations l10n, MilestoneCategory category) {
+  return switch (category) {
+    MilestoneCategory.motor => l10n.categoryMotor,
+    MilestoneCategory.social => l10n.categorySocial,
+    MilestoneCategory.language => l10n.categoryLanguage,
+    MilestoneCategory.other => l10n.otherSymptom,
+  };
 }
 
 IconData _iconFor(MilestoneCategory category) {

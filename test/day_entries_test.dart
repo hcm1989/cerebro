@@ -4,6 +4,7 @@ import 'package:cerebro/models/sleep_session.dart';
 import 'package:cerebro/models/water_entry.dart';
 import 'package:cerebro/utils/date_utils.dart';
 import 'package:cerebro/utils/day_entries.dart';
+import 'package:cerebro/utils/sleep_day_split.dart';
 import 'package:cerebro/utils/stats_calculator.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -33,7 +34,7 @@ void main() {
     ];
     final onWed = sleepsOnLocalDay(sleeps, wednesday);
     expect(onWed.map((s) => s.id).toSet(), {'wed-1', 'wed-2'});
-    expect(sleepTotalOnLocalDay(onWed), const Duration(hours: 3));
+    expect(sleepTotalOnLocalDay(sleeps, wednesday), const Duration(hours: 3));
 
     final metrics = StatsCalculator.sleepHoursByDay(
       sleeps,
@@ -121,5 +122,37 @@ void main() {
     expect(snapshot.waterMl, 0);
     expect(snapshot.avgSleepDuration, isNull);
     expect(snapshot.avgFeedingInterval, isNull);
+  });
+
+  test('overnight sleep is listed on both days with slice totals', () {
+    final monday = DateTime(2026, 1, 12);
+    final tuesday = DateTime(2026, 1, 13);
+    final sleeps = [
+      SleepSession(
+        id: 'night',
+        start: DateTime(2026, 1, 12, 22),
+        end: DateTime(2026, 1, 13, 8),
+      ),
+    ];
+
+    final mon = snapshotForLocalDay(
+      day: monday,
+      feedings: const [],
+      sleeps: sleeps,
+      diapers: const [],
+      waters: const [],
+    );
+    final tue = snapshotForLocalDay(
+      day: tuesday,
+      feedings: const [],
+      sleeps: sleeps,
+      diapers: const [],
+      waters: const [],
+    );
+
+    expect(mon.sleeps.single.id, 'night');
+    expect(mon.sleepTotal, const Duration(hours: 2));
+    expect(tue.sleeps.single.id, 'night');
+    expect(tue.sleepTotal, const Duration(hours: 8));
   });
 }

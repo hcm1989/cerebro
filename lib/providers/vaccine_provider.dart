@@ -5,8 +5,10 @@ import 'package:uuid/uuid.dart';
 import '../models/vaccine.dart';
 import '../services/attribution.dart';
 import '../services/remote_mappers.dart';
+import '../utils/baby_scope.dart';
 import '../utils/date_utils.dart';
 import 'auth_provider.dart';
+import 'baby_profile_provider.dart';
 import 'hive_providers.dart';
 
 const _uuid = Uuid();
@@ -16,12 +18,13 @@ class VaccineListNotifier extends Notifier<List<Vaccine>> {
 
   @override
   List<Vaccine> build() {
+    final activeId = ref.watch(activeBabyIdProvider);
     final box = _box;
     final sub = box.watch().listen((_) {
-      state = _sorted(box.values);
+      state = _sorted(box.values, activeId);
     });
     ref.onDispose(sub.cancel);
-    return _sorted(box.values);
+    return _sorted(box.values, activeId);
   }
 
   void add(Vaccine vaccine) {
@@ -29,6 +32,7 @@ class VaccineListNotifier extends Notifier<List<Vaccine>> {
     final value = vaccine.copyWith(
       id: id,
       scheduledDate: startOfLocalDay(vaccine.scheduledDate),
+      babyId: stampBabyId(vaccine.babyId),
     );
     _box.put(id, value);
     Attribution.touch(
@@ -54,8 +58,9 @@ class VaccineListNotifier extends Notifier<List<Vaccine>> {
     Attribution.markDeleted(id, SyncCollections.vaccine);
   }
 
-  List<Vaccine> _sorted(Iterable<Vaccine> values) {
-    return values.toList()
+  List<Vaccine> _sorted(Iterable<Vaccine> values, String activeId) {
+    final filtered = forActiveBaby(values, (e) => e.babyId, activeId);
+    return filtered
       ..sort((a, b) => a.scheduledDate.compareTo(b.scheduledDate));
   }
 }

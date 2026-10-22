@@ -240,6 +240,7 @@ class RemoteMappers {
       'quantityMl': value.quantityMl,
       'at': _dateToJson(value.at),
       'notes': value.notes,
+      'babyId': value.babyId,
     };
   }
 
@@ -253,6 +254,7 @@ class RemoteMappers {
       quantityMl: _intOrNull(json['quantityMl']),
       at: _dateTime(json['at']),
       notes: _stringOrEmpty(json['notes']),
+      babyId: _stringOrEmpty(json['babyId']),
     );
   }
 
@@ -263,6 +265,7 @@ class RemoteMappers {
       'end': _dateToJsonOrNull(value.end),
       'quality': value.quality,
       'notes': value.notes,
+      'babyId': value.babyId,
     };
   }
 
@@ -274,6 +277,7 @@ class RemoteMappers {
       end: _dateTimeOrNull(json['end']),
       quality: _intOrNull(json['quality']),
       notes: _stringOrEmpty(json['notes']),
+      babyId: _stringOrEmpty(json['babyId']),
     );
   }
 
@@ -282,15 +286,20 @@ class RemoteMappers {
       'id': value.id,
       'kind': value.kind.name,
       'at': _dateToJson(value.at),
+      'wipesUsed': value.wipesUsed,
+      'babyId': value.babyId,
     };
   }
 
   static Diaper diaperFromJson(dynamic raw) {
     final json = _asJsonMap(raw);
+    final wipes = _intOrNull(json['wipesUsed']) ?? 1;
     return Diaper(
       id: _string(json['id']),
       kind: _enumFromName(DiaperKind.values, json['kind']),
       at: _dateTime(json['at']),
+      wipesUsed: wipes < 0 ? 0 : wipes,
+      babyId: _stringOrEmpty(json['babyId']),
     );
   }
 
@@ -300,6 +309,7 @@ class RemoteMappers {
       'kg': value.kg,
       'subject': value.subject.name,
       'date': _dateToJson(value.date),
+      'babyId': value.babyId,
     };
   }
 
@@ -310,11 +320,17 @@ class RemoteMappers {
       kg: _double(json['kg']),
       subject: _enumFromName(WeightSubject.values, json['subject']),
       date: _dateTime(json['date']),
+      babyId: _stringOrEmpty(json['babyId']),
     );
   }
 
   static Map<String, dynamic> heightToJson(HeightEntry value) {
-    return {'id': value.id, 'cm': value.cm, 'date': _dateToJson(value.date)};
+    return {
+      'id': value.id,
+      'cm': value.cm,
+      'date': _dateToJson(value.date),
+      'babyId': value.babyId,
+    };
   }
 
   static HeightEntry heightFromJson(dynamic raw) {
@@ -323,11 +339,17 @@ class RemoteMappers {
       id: _string(json['id']),
       cm: _double(json['cm']),
       date: _dateTime(json['date']),
+      babyId: _stringOrEmpty(json['babyId']),
     );
   }
 
   static Map<String, dynamic> waterToJson(WaterEntry value) {
-    return {'id': value.id, 'ml': value.ml, 'at': _dateToJson(value.at)};
+    return {
+      'id': value.id,
+      'ml': value.ml,
+      'at': _dateToJson(value.at),
+      'babyId': value.babyId,
+    };
   }
 
   static WaterEntry waterFromJson(dynamic raw) {
@@ -336,6 +358,7 @@ class RemoteMappers {
       id: _string(json['id']),
       ml: _int(json['ml']),
       at: _dateTime(json['at']),
+      babyId: _stringOrEmpty(json['babyId']),
     );
   }
 
@@ -347,6 +370,7 @@ class RemoteMappers {
       'at': _dateToJson(value.at),
       'linkedEntryId': value.linkedEntryId,
       'linkedKind': value.linkedKind.name,
+      'babyId': value.babyId,
     };
   }
 
@@ -359,6 +383,7 @@ class RemoteMappers {
       at: _dateTime(json['at']),
       linkedEntryId: _stringOrNull(json['linkedEntryId']),
       linkedKind: _enumFromName(NoteLinkKind.values, json['linkedKind']),
+      babyId: _stringOrEmpty(json['babyId']),
     );
   }
 
@@ -369,6 +394,7 @@ class RemoteMappers {
       'temperatureC': value.temperatureC,
       'notes': value.notes,
       'at': _dateToJson(value.at),
+      'babyId': value.babyId,
     };
   }
 
@@ -380,6 +406,7 @@ class RemoteMappers {
       temperatureC: _doubleOrNull(json['temperatureC']),
       notes: _stringOrEmpty(json['notes']),
       at: _dateTime(json['at']),
+      babyId: _stringOrEmpty(json['babyId']),
     );
   }
 
@@ -397,6 +424,7 @@ class RemoteMappers {
       'reminderMinutes': value.reminderMinutes,
       'repeatDaily': value.repeatDaily,
       'reminderId': value.reminderId,
+      'babyId': value.babyId,
     };
   }
 
@@ -415,6 +443,7 @@ class RemoteMappers {
       reminderMinutes: _intOrNull(json['reminderMinutes']),
       repeatDaily: _bool(json['repeatDaily'], orElse: true),
       reminderId: _intOrNull(json['reminderId']),
+      babyId: _stringOrEmpty(json['babyId']),
     );
   }
 
@@ -426,6 +455,7 @@ class RemoteMappers {
       'notes': value.notes,
       'photoPath': value.photoPath,
       'category': value.category.name,
+      'babyId': value.babyId,
     };
   }
 
@@ -438,6 +468,7 @@ class RemoteMappers {
       notes: _stringOrEmpty(json['notes']),
       photoPath: _stringOrNull(json['photoPath']),
       category: _enumFromName(MilestoneCategory.values, json['category']),
+      babyId: _stringOrEmpty(json['babyId']),
     );
   }
 
@@ -449,6 +480,7 @@ class RemoteMappers {
       'givenDate': _dateToJsonOrNull(value.givenDate),
       'notes': value.notes,
       'reminderOn': value.reminderOn,
+      'babyId': value.babyId,
     };
   }
 
@@ -461,6 +493,7 @@ class RemoteMappers {
       givenDate: _dateTimeOrNull(json['givenDate']),
       notes: _stringOrEmpty(json['notes']),
       reminderOn: _bool(json['reminderOn'], orElse: true),
+      babyId: _stringOrEmpty(json['babyId']),
     );
   }
 
@@ -472,6 +505,7 @@ class RemoteMappers {
       'place': value.place,
       'notes': value.notes,
       'reminderOn': value.reminderOn,
+      'babyId': value.babyId,
     };
   }
 
@@ -484,6 +518,7 @@ class RemoteMappers {
       place: _stringOrEmpty(json['place']),
       notes: _stringOrEmpty(json['notes']),
       reminderOn: _bool(json['reminderOn'], orElse: true),
+      babyId: _stringOrEmpty(json['babyId']),
     );
   }
 
@@ -615,6 +650,8 @@ class RemoteMappers {
       'sex': value.sex.name,
       'dueDate': _dateToJsonOrNull(value.dueDate),
       'gestationalWeeks': value.gestationalWeeks,
+      'photoPath': value.photoPath,
+      'familyId': value.familyId,
     };
   }
 
@@ -627,6 +664,8 @@ class RemoteMappers {
       sex: _enumFromName(BabySex.values, json['sex']),
       dueDate: _dateTimeOrNull(json['dueDate']),
       gestationalWeeks: _intOrNull(json['gestationalWeeks']),
+      photoPath: _stringOrNull(json['photoPath']),
+      familyId: _stringOrNull(json['familyId']),
     );
   }
 }

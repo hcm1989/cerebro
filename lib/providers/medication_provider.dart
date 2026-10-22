@@ -9,8 +9,10 @@ import '../services/attribution.dart';
 import '../services/hive_service.dart';
 import '../services/notification_service.dart';
 import '../services/remote_mappers.dart';
+import '../utils/baby_scope.dart';
 import '../utils/medication_reminder.dart';
 import 'auth_provider.dart';
+import 'baby_profile_provider.dart';
 import 'hive_providers.dart';
 import 'notification_provider.dart';
 
@@ -21,17 +23,21 @@ class MedicationListNotifier extends Notifier<List<Medication>> {
 
   @override
   List<Medication> build() {
+    final activeId = ref.watch(activeBabyIdProvider);
     final box = _box;
     final sub = box.watch().listen((_) {
-      state = _sorted(box.values);
+      state = _sorted(box.values, activeId);
     });
     ref.onDispose(sub.cancel);
-    return _sorted(box.values);
+    return _sorted(box.values, activeId);
   }
 
   void add(Medication medication) {
     final id = medication.id.isEmpty ? _uuid.v4() : medication.id;
-    var value = medication.id == id ? medication : medication.copyWith(id: id);
+    var value = medication.copyWith(
+      id: id,
+      babyId: stampBabyId(medication.babyId),
+    );
     value = _withReminderId(value);
     _box.put(id, value);
     Attribution.touch(
@@ -98,8 +104,9 @@ class MedicationListNotifier extends Notifier<List<Medication>> {
     }
   }
 
-  List<Medication> _sorted(Iterable<Medication> values) {
-    return values.toList()..sort((a, b) => b.at.compareTo(a.at));
+  List<Medication> _sorted(Iterable<Medication> values, String activeId) {
+    final filtered = forActiveBaby(values, (e) => e.babyId, activeId);
+    return filtered..sort((a, b) => b.at.compareTo(a.at));
   }
 }
 

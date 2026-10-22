@@ -5,7 +5,9 @@ import 'package:uuid/uuid.dart';
 import '../models/feeding.dart';
 import '../services/attribution.dart';
 import '../services/remote_mappers.dart';
+import '../utils/baby_scope.dart';
 import 'auth_provider.dart';
+import 'baby_profile_provider.dart';
 import 'hive_providers.dart';
 
 const _uuid = Uuid();
@@ -15,18 +17,23 @@ class FeedingListNotifier extends Notifier<List<Feeding>> {
 
   @override
   List<Feeding> build() {
+    final activeId = ref.watch(activeBabyIdProvider);
     final box = _box;
     final sub = box.watch().listen((_) {
-      state = _sorted(box.values);
+      state = _sorted(box.values, activeId);
     });
     ref.onDispose(sub.cancel);
-    return _sorted(box.values);
+    return _sorted(box.values, activeId);
   }
 
   void add(Feeding feeding) {
     final id = feeding.id.isEmpty ? _uuid.v4() : feeding.id;
-    final value = feeding.id == id ? feeding : feeding.copyWith(id: id);
+    final value = feeding.copyWith(
+      id: id,
+      babyId: stampBabyId(feeding.babyId),
+    );
     _box.put(id, value);
+    state = _sorted(_box.values, ref.read(activeBabyIdProvider));
     Attribution.touch(
       id,
       SyncCollections.feeding,
@@ -47,8 +54,9 @@ class FeedingListNotifier extends Notifier<List<Feeding>> {
     Attribution.markDeleted(id, SyncCollections.feeding);
   }
 
-  List<Feeding> _sorted(Iterable<Feeding> values) {
-    return values.toList()..sort((a, b) => b.at.compareTo(a.at));
+  List<Feeding> _sorted(Iterable<Feeding> values, String activeId) {
+    final filtered = forActiveBaby(values, (e) => e.babyId, activeId);
+    return filtered..sort((a, b) => b.at.compareTo(a.at));
   }
 }
 

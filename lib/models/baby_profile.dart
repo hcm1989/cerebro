@@ -2,7 +2,7 @@ import 'package:hive/hive.dart';
 
 enum BabySex { unspecified, male, female }
 
-/// Local-only baby profile. [birthDate] is required to persist a profile.
+/// Baby profile. [birthDate] is required to persist a profile.
 class BabyProfile {
   const BabyProfile({
     required this.id,
@@ -11,6 +11,8 @@ class BabyProfile {
     this.sex = BabySex.unspecified,
     this.dueDate,
     this.gestationalWeeks,
+    this.photoPath,
+    this.familyId,
   });
 
   final String id;
@@ -19,6 +21,8 @@ class BabyProfile {
   final BabySex sex;
   final DateTime? dueDate;
   final int? gestationalWeeks;
+  final String? photoPath;
+  final String? familyId;
 
   BabyProfile copyWith({
     String? id,
@@ -27,6 +31,8 @@ class BabyProfile {
     BabySex? sex,
     Object? dueDate = _unset,
     Object? gestationalWeeks = _unset,
+    Object? photoPath = _unset,
+    Object? familyId = _unset,
   }) {
     return BabyProfile(
       id: id ?? this.id,
@@ -37,6 +43,10 @@ class BabyProfile {
       gestationalWeeks: identical(gestationalWeeks, _unset)
           ? this.gestationalWeeks
           : gestationalWeeks as int?,
+      photoPath: identical(photoPath, _unset)
+          ? this.photoPath
+          : photoPath as String?,
+      familyId: identical(familyId, _unset) ? this.familyId : familyId as String?,
     );
   }
 
@@ -49,7 +59,9 @@ class BabyProfile {
             birthDate == other.birthDate &&
             sex == other.sex &&
             dueDate == other.dueDate &&
-            gestationalWeeks == other.gestationalWeeks;
+            gestationalWeeks == other.gestationalWeeks &&
+            photoPath == other.photoPath &&
+            familyId == other.familyId;
   }
 
   @override
@@ -60,6 +72,8 @@ class BabyProfile {
     sex,
     dueDate,
     gestationalWeeks,
+    photoPath,
+    familyId,
   );
 }
 
@@ -71,13 +85,31 @@ class BabyProfileAdapter extends TypeAdapter<BabyProfile> {
 
   @override
   BabyProfile read(BinaryReader reader) {
+    final id = reader.readString();
+    final name = reader.readString();
+    final birthDate = reader.read() as DateTime;
+    final sex = BabySex.values[reader.readByte()];
+    final dueDate = reader.read() as DateTime?;
+    final gestationalWeeks = reader.read() as int?;
+    String? photoPath;
+    String? familyId;
+    if (reader.availableBytes > 0) {
+      final raw = reader.read() as String?;
+      photoPath = raw == null || raw.isEmpty ? null : raw;
+    }
+    if (reader.availableBytes > 0) {
+      final raw = reader.read() as String?;
+      familyId = raw == null || raw.isEmpty ? null : raw;
+    }
     return BabyProfile(
-      id: reader.readString(),
-      name: reader.readString(),
-      birthDate: reader.read() as DateTime,
-      sex: BabySex.values[reader.readByte()],
-      dueDate: reader.read() as DateTime?,
-      gestationalWeeks: reader.read() as int?,
+      id: id,
+      name: name,
+      birthDate: birthDate,
+      sex: sex,
+      dueDate: dueDate,
+      gestationalWeeks: gestationalWeeks,
+      photoPath: photoPath,
+      familyId: familyId,
     );
   }
 
@@ -89,7 +121,9 @@ class BabyProfileAdapter extends TypeAdapter<BabyProfile> {
       ..write(obj.birthDate)
       ..writeByte(obj.sex.index)
       ..write(obj.dueDate)
-      ..write(obj.gestationalWeeks);
+      ..write(obj.gestationalWeeks)
+      ..write(obj.photoPath)
+      ..write(obj.familyId);
   }
 
   @override

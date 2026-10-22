@@ -17,6 +17,7 @@ class InventoryItem {
     required this.lowThreshold,
     required this.updatedAt,
     this.label = '',
+    this.babyId = '',
   });
 
   final String id;
@@ -25,6 +26,7 @@ class InventoryItem {
   final int quantity;
   final int lowThreshold;
   final DateTime updatedAt;
+  final String babyId;
 
   bool get isLow => quantity <= lowThreshold;
 
@@ -35,6 +37,7 @@ class InventoryItem {
     int? quantity,
     int? lowThreshold,
     DateTime? updatedAt,
+    String? babyId,
   }) {
     return InventoryItem(
       id: id ?? this.id,
@@ -43,6 +46,7 @@ class InventoryItem {
       quantity: quantity ?? this.quantity,
       lowThreshold: lowThreshold ?? this.lowThreshold,
       updatedAt: updatedAt ?? this.updatedAt,
+      babyId: babyId ?? this.babyId,
     );
   }
 
@@ -55,7 +59,8 @@ class InventoryItem {
             label == other.label &&
             quantity == other.quantity &&
             lowThreshold == other.lowThreshold &&
-            updatedAt == other.updatedAt;
+            updatedAt == other.updatedAt &&
+            babyId == other.babyId;
   }
 
   @override
@@ -66,6 +71,7 @@ class InventoryItem {
     quantity,
     lowThreshold,
     updatedAt,
+    babyId,
   );
 }
 
@@ -82,6 +88,7 @@ class InventoryItemAdapter extends TypeAdapter<InventoryItem> {
       quantity: reader.readInt(),
       lowThreshold: reader.readInt(),
       updatedAt: reader.read() as DateTime,
+      babyId: reader.availableBytes > 0 ? reader.readString() : '',
     );
   }
 
@@ -93,7 +100,8 @@ class InventoryItemAdapter extends TypeAdapter<InventoryItem> {
       ..writeString(obj.label)
       ..writeInt(obj.quantity)
       ..writeInt(obj.lowThreshold)
-      ..write(obj.updatedAt);
+      ..write(obj.updatedAt)
+      ..writeString(obj.babyId);
   }
 
   @override

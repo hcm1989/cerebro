@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../config/supabase_env.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/auth_provider.dart';
-import '../providers/theme_settings_provider.dart';
-import '../widgets/large_action_button.dart';
+import '../widgets/app_version_footer.dart';
+import '../widgets/compact_ui.dart';
 
 class AccountScreen extends ConsumerStatefulWidget {
   const AccountScreen({super.key});
@@ -38,77 +39,47 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final night = ref.watch(themeSettingsProvider).nightMode;
-    final tapSize = night ? 64.0 : 56.0;
     final user = ref.watch(authSessionProvider);
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.account)),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            if (user == null) ...[
-              Text(
-                l10n.accountLocalHint,
-                style: const TextStyle(fontSize: 18),
-              ),
-              const SizedBox(height: 32),
-              LargeActionButton(
-                icon: Icons.login,
-                label: l10n.signIn,
-                onPressed: _busy ? null : () => context.push('/sign-in'),
-              ),
-              const SizedBox(height: 10),
-              LargeActionButton(
-                icon: Icons.person_add,
-                label: l10n.createAccount,
-                onPressed: _busy ? null : () => context.push('/sign-up'),
-              ),
-            ] else ...[
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                minTileHeight: tapSize,
-                leading: const Icon(Icons.email),
-                title: Text(l10n.email, style: const TextStyle(fontSize: 18)),
-                subtitle: Text(
-                  user.email.isEmpty ? l10n.emDash : user.email,
-                  style: const TextStyle(fontSize: 18),
-                ),
-              ),
-              if (user.displayName != null && user.displayName!.isNotEmpty)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  minTileHeight: tapSize,
-                  leading: const Icon(Icons.badge),
-                  title: Text(
-                    l10n.displayName,
-                    style: const TextStyle(fontSize: 18),
-                  ),
-                  subtitle: Text(
-                    user.displayName ?? '',
-                    style: const TextStyle(fontSize: 18),
-                  ),
-                ),
-              const SizedBox(height: 16),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                minTileHeight: tapSize,
-                leading: const Icon(Icons.group),
-                title: Text(l10n.family, style: const TextStyle(fontSize: 18)),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.push('/family'),
-              ),
-              const SizedBox(height: 32),
-              LargeActionButton(
-                icon: Icons.logout,
-                label: l10n.signOut,
-                onPressed: _busy ? null : _signOut,
-              ),
-            ],
-          ],
-        ),
-      ),
+    return CompactPageScaffold(
+      title: l10n.account,
+      children: [
+        if (user != null)
+          CompactEntryRow(
+            icon: Icons.email_outlined,
+            title: user.email.isEmpty ? l10n.emDash : user.email,
+            subtitle: l10n.email,
+          )
+        else
+          CompactEntryRow(
+            icon: Icons.email_outlined,
+            title: l10n.emDash,
+            subtitle: l10n.email,
+          ),
+        const SizedBox(height: 16),
+        if (user == null)
+          CompactDualButtons(
+            primaryLabel: l10n.signIn,
+            onPrimary: _busy || !isSupabaseConfigured
+                ? null
+                : () => context.push('/sign-in'),
+            secondaryLabel: l10n.createAccount,
+            onSecondary: _busy || !isSupabaseConfigured
+                ? null
+                : () => context.push('/sign-up'),
+          )
+        else
+          SizedBox(
+            width: double.infinity,
+            height: 44,
+            child: OutlinedButton(
+              onPressed: _busy ? null : _signOut,
+              child: Text(l10n.signOut),
+            ),
+          ),
+        const SizedBox(height: 24),
+        const AppVersionFooter(),
+      ],
     );
   }
 }

@@ -5,21 +5,25 @@ class HeightEntry {
     required this.id,
     required this.cm,
     required this.date,
+    this.babyId = '',
   });
 
   final String id;
   final double cm;
   final DateTime date;
+  final String babyId;
 
   HeightEntry copyWith({
     String? id,
     double? cm,
     DateTime? date,
+    String? babyId,
   }) {
     return HeightEntry(
       id: id ?? this.id,
       cm: cm ?? this.cm,
       date: date ?? this.date,
+      babyId: babyId ?? this.babyId,
     );
   }
 
@@ -29,11 +33,12 @@ class HeightEntry {
         other is HeightEntry &&
             id == other.id &&
             cm == other.cm &&
-            date == other.date;
+            date == other.date &&
+            babyId == other.babyId;
   }
 
   @override
-  int get hashCode => Object.hash(id, cm, date);
+  int get hashCode => Object.hash(id, cm, date, babyId);
 }
 
 class HeightEntryAdapter extends TypeAdapter<HeightEntry> {
@@ -46,6 +51,7 @@ class HeightEntryAdapter extends TypeAdapter<HeightEntry> {
       id: reader.readString(),
       cm: reader.readDouble(),
       date: reader.read() as DateTime,
+      babyId: reader.availableBytes > 0 ? reader.readString() : '',
     );
   }
 
@@ -54,7 +60,8 @@ class HeightEntryAdapter extends TypeAdapter<HeightEntry> {
     writer
       ..writeString(obj.id)
       ..writeDouble(obj.cm)
-      ..write(obj.date);
+      ..write(obj.date)
+      ..writeString(obj.babyId);
   }
 
   @override

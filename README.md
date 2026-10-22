@@ -42,6 +42,10 @@ Family sharing (keys from the Supabase dashboard — never hardcode them in widg
 flutter run --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co --dart-define=SUPABASE_ANON_KEY=YOUR_ANON_KEY
 ```
 
+IntelliJ Run/Debug → Flutter config → Additional run args: the same `--dart-define=...` pair. Hot reload does **not** pick up new dart-defines — full Stop + Run.
+
+Keys are read in `lib/config/supabase_env.dart` from `--dart-define` or gitignored `lib/config/supabase_local.dart` (copy `supabase_local.example.dart`). Never commit the service_role key.
+
 On this machine the Flutter SDK may be at `D:\Users\develop\flutter\bin\flutter.bat`.
 
 Project setup (tables, RLS, Realtime): [SETUP.md](SETUP.md).

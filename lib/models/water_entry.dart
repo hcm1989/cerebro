@@ -5,21 +5,25 @@ class WaterEntry {
     required this.id,
     required this.ml,
     required this.at,
+    this.babyId = '',
   });
 
   final String id;
   final int ml;
   final DateTime at;
+  final String babyId;
 
   WaterEntry copyWith({
     String? id,
     int? ml,
     DateTime? at,
+    String? babyId,
   }) {
     return WaterEntry(
       id: id ?? this.id,
       ml: ml ?? this.ml,
       at: at ?? this.at,
+      babyId: babyId ?? this.babyId,
     );
   }
 
@@ -29,11 +33,12 @@ class WaterEntry {
         other is WaterEntry &&
             id == other.id &&
             ml == other.ml &&
-            at == other.at;
+            at == other.at &&
+            babyId == other.babyId;
   }
 
   @override
-  int get hashCode => Object.hash(id, ml, at);
+  int get hashCode => Object.hash(id, ml, at, babyId);
 }
 
 class WaterEntryAdapter extends TypeAdapter<WaterEntry> {
@@ -46,6 +51,7 @@ class WaterEntryAdapter extends TypeAdapter<WaterEntry> {
       id: reader.readString(),
       ml: reader.readInt(),
       at: reader.read() as DateTime,
+      babyId: reader.availableBytes > 0 ? reader.readString() : '',
     );
   }
 
@@ -54,7 +60,8 @@ class WaterEntryAdapter extends TypeAdapter<WaterEntry> {
     writer
       ..writeString(obj.id)
       ..writeInt(obj.ml)
-      ..write(obj.at);
+      ..write(obj.at)
+      ..writeString(obj.babyId);
   }
 
   @override

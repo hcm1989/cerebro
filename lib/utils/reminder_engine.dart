@@ -3,9 +3,36 @@ import '../models/feeding.dart';
 import '../models/medication.dart';
 import '../models/reminder.dart';
 import '../models/reminder_settings.dart';
+import '../models/sleep_session.dart';
 import '../models/vaccine.dart';
 import '../models/weight_entry.dart';
 import 'date_utils.dart';
+import 'night_quiet_window.dart';
+
+enum FeedingHideReason {
+  shown,
+  disabled,
+  noFeedings,
+  lastFeedTooRecent,
+  dismissed,
+  snoozed,
+  nightSleep,
+  nightWindow,
+}
+
+class FeedingBannerStatus {
+  const FeedingBannerStatus({
+    required this.reason,
+    this.hoursLabel,
+    this.reminder,
+  });
+
+  final FeedingHideReason reason;
+  final String? hoursLabel;
+  final AppReminder? reminder;
+
+  bool get showBanner => reason == FeedingHideReason.shown;
+}
 
 class ReminderEngine {
   static List<AppReminder> evaluate({
@@ -16,12 +43,25 @@ class ReminderEngine {
     required DateTime now,
     List<Vaccine> vaccines = const [],
     List<Appointment> appointments = const [],
+    List<SleepSession> sleeps = const [],
+    int? quietStartMinutes,
+    int? quietEndMinutes,
   }) {
     final reminders = <AppReminder>[];
     final snoozed = settings.isSnoozedAt(now);
+    final quietStart =
+        quietStartMinutes ?? settings.quietHoursStartMinutes;
+    final quietEnd = quietEndMinutes ?? settings.quietHoursEndMinutes;
 
     if (!snoozed) {
-      final feeding = _feedingDue(feedings, settings, now);
+      final feeding = _feedingDue(
+        feedings,
+        settings,
+        now,
+        sleeps: sleeps,
+        quietStartMinutes: quietStart,
+        quietEndMinutes: quietEnd,
+      );
       if (feeding != null) reminders.add(feeding);
       final weigh = _weighBaby(babyWeights, settings, now);
       if (weigh != null) reminders.add(weigh);
@@ -45,8 +85,11 @@ class ReminderEngine {
   static AppReminder? _feedingDue(
     List<Feeding> feedings,
     ReminderSettings settings,
-    DateTime now,
-  ) {
+    DateTime now, {
+    List<SleepSession> sleeps = const [],
+    int quietStartMinutes = NightQuietWindow.fallbackStartMinutes,
+    int quietEndMinutes = NightQuietWindow.fallbackEndMinutes,
+  }) {
     if (!settings.feedingReminderEnabled || feedings.isEmpty) return null;
 
     var last = feedings.first;
@@ -68,10 +111,23 @@ class ReminderEngine {
       return null;
     }
 
+    if (settings.suppressNightFeedingReminders) {
+      final window = NightQuietWindow(
+        startMinutes: quietStartMinutes,
+        endMinutes: quietEndMinutes,
+        patternStartMinutes: quietStartMinutes,
+        patternEndMinutes: quietEndMinutes,
+        fromData: false,
+      );
+      if (window.isNightQuiet(now: now, sleeps: sleeps)) {
+        return null;
+      }
+    }
+
     return AppReminder(
       id: 'feedingDue',
       kind: ReminderKind.feedingDue,
-      hoursLabel: _hoursLabel(age),
+      hoursLabel: hoursLabel(age),
       relatedId: last.id,
       at: last.at,
       titleKey: 'hoursSinceLastFeeding',
@@ -169,9 +225,91 @@ class ReminderEngine {
     return !date.isAfter(now.add(const Duration(days: 1)));
   }
 
-  static String _hoursLabel(Duration age) {
-    final hours = age.inMinutes / 60;
-    if (hours == hours.roundToDouble()) return '${hours.round()}h';
-    return '${hours.toStringAsFixed(1)}h';
+  static String hoursLabel(Duration age) {
+    final hours = age.inHours;
+    final minutes = age.inMinutes.remainder(60).toString().padLeft(2, '0');
+    return '${hours}h ${minutes}m';
+  }
+
+  static FeedingBannerStatus feedingStatus({
+    required List<Feeding> feedings,
+    required ReminderSettings settings,
+    required DateTime now,
+    List<SleepSession> sleeps = const [],
+    int? quietStartMinutes,
+    int? quietEndMinutes,
+  }) {
+    if (!settings.feedingReminderEnabled) {
+      return const FeedingBannerStatus(reason: FeedingHideReason.disabled);
+    }
+    if (feedings.isEmpty) {
+      return const FeedingBannerStatus(reason: FeedingHideReason.noFeedings);
+    }
+    var last = feedings.first;
+    for (final feeding in feedings) {
+      if (feeding.at.isAfter(last.at)) last = feeding;
+    }
+    final age = now.difference(last.at);
+    final label = hoursLabel(age);
+    final threshold = Duration(
+      milliseconds: (settings.feedingReminderHours * 3600 * 1000).round(),
+    );
+    if (age < threshold) {
+      return FeedingBannerStatus(
+        reason: FeedingHideReason.lastFeedTooRecent,
+        hoursLabel: label,
+      );
+    }
+    if (settings.dismissedFeedingAtMillis == last.at.millisecondsSinceEpoch ||
+        (settings.dismissedFeedingId != null &&
+            settings.dismissedFeedingId == last.id)) {
+      return FeedingBannerStatus(
+        reason: FeedingHideReason.dismissed,
+        hoursLabel: label,
+      );
+    }
+    if (settings.isSnoozedAt(now)) {
+      return FeedingBannerStatus(
+        reason: FeedingHideReason.snoozed,
+        hoursLabel: label,
+      );
+    }
+    final window = NightQuietWindow(
+      startMinutes: quietStartMinutes ?? settings.quietHoursStartMinutes,
+      endMinutes: quietEndMinutes ?? settings.quietHoursEndMinutes,
+      patternStartMinutes: quietStartMinutes ?? settings.quietHoursStartMinutes,
+      patternEndMinutes: quietEndMinutes ?? settings.quietHoursEndMinutes,
+      fromData: false,
+    );
+    final quiet = window.nightQuietCause(
+      now: now,
+      sleeps: sleeps,
+      quietEnabled: settings.suppressNightFeedingReminders,
+    );
+    if (quiet == NightQuietCause.nightSleep) {
+      return FeedingBannerStatus(
+        reason: FeedingHideReason.nightSleep,
+        hoursLabel: label,
+      );
+    }
+    if (quiet == NightQuietCause.window) {
+      return FeedingBannerStatus(
+        reason: FeedingHideReason.nightWindow,
+        hoursLabel: label,
+      );
+    }
+    final reminder = _feedingDue(
+      feedings,
+      settings,
+      now,
+      sleeps: sleeps,
+      quietStartMinutes: window.startMinutes,
+      quietEndMinutes: window.endMinutes,
+    );
+    return FeedingBannerStatus(
+      reason: FeedingHideReason.shown,
+      hoursLabel: label,
+      reminder: reminder,
+    );
   }
 }

@@ -32,11 +32,13 @@ class DateTimePickerField extends ConsumerWidget {
     final nightMode = ref.watch(themeSettingsProvider).nightMode;
     final minHeight = nightMode ? 64.0 : 56.0;
     final locale = Localizations.localeOf(context).toString();
-    final format = dateOnly
-        ? DateFormat.yMMMd(locale)
-        : compact
-            ? DateFormat.MMMd(locale).add_Hm()
-            : DateFormat.yMMMd(locale).add_jm();
+    final format = compact && dateOnly
+        ? DateFormat('dd/MM/yyyy')
+        : dateOnly
+            ? DateFormat.yMMMd(locale)
+            : compact
+                ? DateFormat.MMMd(locale).add_Hm()
+                : DateFormat.yMMMd(locale).add_jm();
     final text = format.format(value);
 
     if (compact) {
@@ -55,7 +57,7 @@ class DateTimePickerField extends ConsumerWidget {
                 child: Row(
                   children: [
                     Icon(
-                      Icons.schedule,
+                      dateOnly ? Icons.calendar_today : Icons.schedule,
                       size: 18,
                       color: compactAccent(context),
                     ),

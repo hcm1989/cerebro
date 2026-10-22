@@ -53,6 +53,49 @@ void main() {
       );
     });
 
+    test('splits breast minutes and bottle ml without guessing kind', () {
+      final summary = summarizeDay(
+        day: dayA,
+        feedings: [
+          Feeding(
+            id: 'breast',
+            kind: FeedingKind.breast,
+            side: BreastSide.left,
+            durationSeconds: 600,
+            quantityMl: 90,
+            at: DateTime(2026, 3, 1, 8),
+          ),
+          Feeding(
+            id: 'bottle',
+            kind: FeedingKind.bottle,
+            side: BreastSide.none,
+            durationSeconds: 999,
+            quantityMl: 120,
+            at: DateTime(2026, 3, 1, 12),
+          ),
+          Feeding(
+            id: 'tomorrow',
+            kind: FeedingKind.bottle,
+            side: BreastSide.none,
+            durationSeconds: 60,
+            quantityMl: 500,
+            at: DateTime(2026, 3, 2, 8),
+          ),
+        ],
+        sleeps: const [],
+        diapers: const [],
+        weights: const [],
+        waters: const [],
+      );
+
+      expect(summary.feedingCount, 2);
+      expect(summary.breastCount, 1);
+      expect(summary.breastMinutes, 10);
+      expect(summary.bottleCount, 1);
+      expect(summary.bottleMl, 120);
+      expect(summary.hasFeedingSplit, isTrue);
+    });
+
     test('isolates sleep, diaper, and water per day', () {
       final sleeps = [
         SleepSession(
@@ -99,11 +142,11 @@ void main() {
         waters: waters,
       );
 
-      expect(summaryA.sleep, const Duration(hours: 8));
+      expect(summaryA.sleep, const Duration(hours: 4));
       expect(summaryA.diaperCount, 2);
       expect(summaryA.waterMl, 200);
 
-      expect(summaryB.sleep, const Duration(hours: 1, minutes: 30));
+      expect(summaryB.sleep, const Duration(hours: 5, minutes: 30));
       expect(summaryB.diaperCount, 1);
       expect(summaryB.waterMl, 80);
     });

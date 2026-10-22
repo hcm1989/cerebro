@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:hive/hive.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
 import 'package:uuid/uuid.dart';
@@ -24,7 +25,7 @@ class FamilyNotSignedInException implements Exception {
   const FamilyNotSignedInException();
 
   @override
-  String toString() => 'Sign in to manage a family.';
+  String toString() => FamilyService.signInFirstMessage;
 }
 
 class FamilyPermissionException implements Exception {
@@ -39,6 +40,64 @@ class FamilyAlreadyExistsException implements Exception {
 
   @override
   String toString() => 'Already in a family.';
+}
+
+class FamilyMissingTableException implements Exception {
+  const FamilyMissingTableException([this.table = 'families']);
+
+  final String table;
+
+  @override
+  String toString() => FamilyService.missingFamiliesTableMessage;
+}
+
+class FamilyRlsException implements Exception {
+  const FamilyRlsException({this.code, this.message = '', this.details});
+
+  final String? code;
+  final String message;
+  final String? details;
+
+  @override
+  String toString() => FamilyService.userFacingMessage(this);
+}
+
+class FamilyRemoteException implements Exception {
+  const FamilyRemoteException({this.code, this.message = '', this.details});
+
+  final String? code;
+  final String message;
+  final String? details;
+
+  factory FamilyRemoteException.from(Object error) {
+    if (error is PostgrestException) {
+      return FamilyRemoteException(
+        code: error.code,
+        message: error.message,
+        details: _joinDetails(error.details, error.hint),
+      );
+    }
+    if (error is AuthException) {
+      return FamilyRemoteException(
+        code: error.statusCode,
+        message: error.message,
+      );
+    }
+    return FamilyRemoteException(message: error.toString());
+  }
+
+  @override
+  String toString() => FamilyService.userFacingMessage(this);
+}
+
+String? _joinDetails(Object? details, String? hint) {
+  final parts = <String>[];
+  final detailText = details?.toString().trim() ?? '';
+  if (detailText.isNotEmpty) parts.add(detailText);
+  final hintText = hint?.trim() ?? '';
+  if (hintText.isNotEmpty) parts.add(hintText);
+  if (parts.isEmpty) return null;
+  return parts.join(' — ');
 }
 
 class FamilyService {
@@ -144,39 +203,64 @@ class FamilyService {
     return true;
   }
 
+  static const signInFirstMessage = 'Inicie sessão primeiro';
+  static const missingFamiliesTableMessage =
+      'Tabela families em falta no Supabase';
+
   Future<Family> createFamily(
     AuthUser owner,
     String babyProfileId, {
     String? name,
   }) async {
-    final existing = await loadCurrentFamily(user: owner);
-    if (existing != null) return existing;
+    debugPrint('FamilyService.createFamily owner=${owner.id}');
+    if (owner.id.trim().isEmpty) {
+      throw const FamilyNotSignedInException();
+    }
 
-    final familyName = _familyName(owner, name);
+    final client = _client;
+    final sessionUser = client?.auth.currentUser;
+    if (client != null && sessionUser == null) {
+      throw const FamilyNotSignedInException();
+    }
+
+    try {
+      final existing = await loadCurrentFamily(user: owner);
+      if (existing != null) return existing;
+    } catch (error, stack) {
+      debugPrint('FamilyService.createFamily loadCurrentFamily: $error');
+      Error.throwWithStackTrace(_mapRemoteError(error), stack);
+    }
+
+    final actor = _actorForInsert(owner, sessionUser);
+    final familyName = _familyName(actor, name);
     final babyId = babyProfileId.trim().isEmpty
         ? HiveService.currentBabyProfileKey
         : babyProfileId.trim();
-    final client = _client;
 
     Family family;
     if (client != null) {
-      family = await _insertRemoteFamily(
-        client: client,
-        owner: owner,
-        name: familyName,
-        babyProfileId: babyId,
-      );
+      try {
+        family = await _insertRemoteFamily(
+          client: client,
+          owner: actor,
+          name: familyName,
+          babyProfileId: babyId,
+        );
+      } catch (error, stack) {
+        debugPrint('FamilyService.createFamily insert: $error');
+        Error.throwWithStackTrace(_mapRemoteError(error), stack);
+      }
     } else {
       family = Family(
         id: _uuid.v4(),
         name: familyName,
         inviteCode: generateInviteCode(_rng),
-        ownerUserId: owner.id,
+        ownerUserId: actor.id,
         babyProfileId: babyId,
       );
     }
 
-    _members = [_ownerMember(owner)];
+    _members = [_ownerMember(actor)];
     _writeCache(family);
     return family;
   }
@@ -187,7 +271,12 @@ class FamilyService {
     if (!isValidInviteCode(code)) throw const FamilyInviteException();
 
     final normalized = normalizeInviteCode(code);
-    final existing = await loadCurrentFamily(user: actor);
+    Family? existing;
+    try {
+      existing = await loadCurrentFamily(user: actor);
+    } catch (error, stack) {
+      Error.throwWithStackTrace(_mapRemoteError(error), stack);
+    }
     if (existing != null) {
       if (existing.inviteCode == normalized) return existing;
       throw const FamilyAlreadyExistsException();
@@ -195,15 +284,23 @@ class FamilyService {
 
     final client = _client;
     if (client == null) throw const AuthNotConfiguredException();
+    if (client.auth.currentUser == null) {
+      throw const FamilyNotSignedInException();
+    }
 
-    final row = await client
-        .from('families')
-        .select()
-        .eq('invite_code', normalized)
-        .maybeSingle();
-    if (row == null) throw const FamilyInviteException();
+    Object? row;
+    try {
+      row = await client
+          .from('families')
+          .select()
+          .eq('invite_code', normalized)
+          .maybeSingle();
+    } catch (error, stack) {
+      Error.throwWithStackTrace(_mapRemoteError(error), stack);
+    }
+    if (row is! Map) throw const FamilyInviteException();
 
-    final family = _familyFromRow(row);
+    final family = _familyFromRow(Map<dynamic, dynamic>.from(row));
     try {
       await client.from('family_members').insert({
         'family_id': family.id,
@@ -211,8 +308,10 @@ class FamilyService {
         'display_name': _labelFor(actor),
         'role': FamilyRole.member.name,
       });
-    } catch (error) {
-      if (!_isUniqueViolation(error)) rethrow;
+    } catch (error, stack) {
+      if (!_isUniqueViolation(error)) {
+        Error.throwWithStackTrace(_mapRemoteError(error), stack);
+      }
     }
 
     _writeCache(family);
@@ -325,6 +424,8 @@ class FamilyService {
     return family;
   }
 
+  /// Insert a `families` row, then the signed-in user as owner in
+  /// `family_members`. Never UPDATE — the row does not exist yet.
   Future<Family> _insertRemoteFamily({
     required SupabaseClient client,
     required AuthUser owner,
@@ -332,6 +433,7 @@ class FamilyService {
     required String babyProfileId,
   }) async {
     Object? lastError;
+    Family? created;
     for (var attempt = 0; attempt < 8; attempt++) {
       final family = Family(
         id: _uuid.v4(),
@@ -348,19 +450,28 @@ class FamilyService {
           'owner_user_id': family.ownerUserId,
           'baby_profile_id': family.babyProfileId,
         });
-        await client.from('family_members').insert({
-          'family_id': family.id,
-          'user_id': owner.id,
-          'display_name': _labelFor(owner),
-          'role': FamilyRole.owner.name,
-        });
-        return family;
+        created = family;
+        break;
       } catch (error) {
         lastError = error;
         if (!_isUniqueViolation(error)) rethrow;
       }
     }
-    throw lastError ?? const FamilyInviteException();
+    if (created == null) {
+      throw lastError ?? const FamilyInviteException();
+    }
+
+    try {
+      await client.from('family_members').insert({
+        'family_id': created.id,
+        'user_id': owner.id,
+        'display_name': _labelFor(owner),
+        'role': FamilyRole.owner.name,
+      });
+    } catch (error) {
+      if (!_isUniqueViolation(error)) rethrow;
+    }
+    return created;
   }
 
   void _writeCache(Family family) {
@@ -368,6 +479,34 @@ class FamilyService {
     _familyBox?.put(HiveService.currentFamilyKey, family.toCache());
     _settingsBox?.put(HiveService.familyIdKey, family.id);
     _settingsBox?.put(HiveService.inviteCodeKey, family.inviteCode);
+  }
+
+  void _clearCache() {
+    _family = null;
+    _members = const [];
+    _familyBox?.delete(HiveService.currentFamilyKey);
+    _settingsBox?.delete(HiveService.familyIdKey);
+    _settingsBox?.delete(HiveService.inviteCodeKey);
+  }
+
+  /// Detach this device from the family. Non-owners also drop their
+  /// `family_members` row. Owner stays owner remotely.
+  Future<void> leaveFamily({AuthUser? actor}) async {
+    final family = cachedFamily;
+    final signedIn = actor ?? _signedInUser;
+    if (family == null || signedIn == null) {
+      _clearCache();
+      return;
+    }
+    final client = _client;
+    if (client != null && signedIn.id != family.ownerUserId) {
+      await client
+          .from('family_members')
+          .delete()
+          .eq('family_id', family.id)
+          .eq('user_id', signedIn.id);
+    }
+    _clearCache();
   }
 
   String _familyName(AuthUser owner, String? name) {
@@ -412,7 +551,163 @@ class FamilyService {
     );
   }
 
+  AuthUser _actorForInsert(AuthUser owner, User? sessionUser) {
+    final sessionId = sessionUser?.id.trim() ?? '';
+    if (sessionId.isEmpty || sessionId == owner.id) return owner;
+    return AuthUser(
+      id: sessionId,
+      email: owner.email,
+      displayName: owner.displayName,
+    );
+  }
+
   bool _isUniqueViolation(Object error) {
     return error is PostgrestException && error.code == '23505';
+  }
+
+  static Exception _mapRemoteError(Object error) {
+    if (error is FamilyNotSignedInException ||
+        error is FamilyMissingTableException ||
+        error is FamilyRlsException ||
+        error is FamilyRemoteException ||
+        error is FamilyInviteException ||
+        error is FamilyAlreadyExistsException ||
+        error is FamilyPermissionException ||
+        error is AuthNotConfiguredException) {
+      return error as Exception;
+    }
+    if (_isMissingAuth(error)) {
+      return const FamilyNotSignedInException();
+    }
+    if (_isMissingTable(error)) {
+      return const FamilyMissingTableException();
+    }
+    if (_isRls(error)) {
+      final remote = FamilyRemoteException.from(error);
+      return FamilyRlsException(
+        code: remote.code,
+        message: remote.message,
+        details: remote.details,
+      );
+    }
+    return FamilyRemoteException.from(error);
+  }
+
+  static String userFacingMessage(Object error) {
+    if (error is FamilyNotSignedInException) return signInFirstMessage;
+    if (error is FamilyMissingTableException) {
+      return missingFamiliesTableMessage;
+    }
+    if (_isMissingAuth(error)) return signInFirstMessage;
+    if (_isMissingTable(error)) return missingFamiliesTableMessage;
+
+    if (error is FamilyRlsException) {
+      return _formatRemote(
+        code: error.code,
+        message: error.message,
+        details: error.details,
+        rls: true,
+      );
+    }
+    if (error is FamilyRemoteException) {
+      return _formatRemote(
+        code: error.code,
+        message: error.message,
+        details: error.details,
+      );
+    }
+    if (error is PostgrestException) {
+      return _formatRemote(
+        code: error.code,
+        message: error.message,
+        details: _joinDetails(error.details, error.hint),
+        rls: _isRls(error),
+      );
+    }
+    if (error is AuthException) {
+      return _formatRemote(code: error.statusCode, message: error.message);
+    }
+    return error.toString();
+  }
+
+  static String _formatRemote({
+    String? code,
+    required String message,
+    String? details,
+    bool rls = false,
+  }) {
+    final codeText = code?.trim() ?? '';
+    final body = [
+      message.trim(),
+      if (details != null && details.trim().isNotEmpty) details.trim(),
+    ].where((part) => part.isNotEmpty).join(' — ');
+    if (rls) {
+      if (codeText.isNotEmpty && body.isNotEmpty) {
+        return 'RLS ($codeText): $body';
+      }
+      if (body.isNotEmpty) return 'RLS: $body';
+      if (codeText.isNotEmpty) return 'RLS ($codeText)';
+      return 'RLS';
+    }
+    if (codeText.isNotEmpty && body.isNotEmpty) return '$codeText: $body';
+    if (body.isNotEmpty) return body;
+    if (codeText.isNotEmpty) return codeText;
+    return 'Erro Supabase';
+  }
+
+  static bool _isMissingAuth(Object error) {
+    if (error is FamilyNotSignedInException) return true;
+    if (error is AuthException) {
+      final status = error.statusCode ?? '';
+      final text = error.message.toLowerCase();
+      if (status == '401' || status == '403') return true;
+      if (text.contains('jwt') || text.contains('not authenticated')) {
+        return true;
+      }
+    }
+    if (error is PostgrestException) {
+      final code = error.code ?? '';
+      final text =
+          '${error.message} ${error.details ?? ''} ${error.hint ?? ''}'
+              .toLowerCase();
+      if (code == 'PGRST301' || code == '401') return true;
+      if (text.contains('jwt expired') || text.contains('not authenticated')) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  static bool _isMissingTable(Object error) {
+    if (error is FamilyMissingTableException) return true;
+    final code = error is PostgrestException ? (error.code ?? '') : '';
+    final text = error is PostgrestException
+        ? '${error.message} ${error.details ?? ''} ${error.hint ?? ''}'
+              .toLowerCase()
+        : error.toString().toLowerCase();
+    if (code == '42P01' || code == 'PGRST205') return true;
+    if (text.contains('schema cache') && text.contains('table')) return true;
+    if (text.contains('does not exist') &&
+        (text.contains('families') || text.contains('family_members'))) {
+      return true;
+    }
+    if (text.contains('could not find the table')) return true;
+    return false;
+  }
+
+  static bool _isRls(Object error) {
+    if (error is FamilyRlsException) return true;
+    final code = error is PostgrestException ? (error.code ?? '') : '';
+    final text = error is PostgrestException
+        ? '${error.message} ${error.details ?? ''} ${error.hint ?? ''}'
+              .toLowerCase()
+        : error.toString().toLowerCase();
+    if (code == '42501') return true;
+    if (text.contains('row-level security') ||
+        text.contains('row level security')) {
+      return true;
+    }
+    if (text.contains('violates row-level security')) return true;
+    return false;
   }
 }

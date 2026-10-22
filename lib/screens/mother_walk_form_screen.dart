@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/mother_walk.dart';
 import '../providers/mother_walk_provider.dart';
+import '../widgets/compact_ui.dart';
 import '../widgets/date_time_picker_field.dart';
-import '../widgets/large_action_button.dart';
 
 class MotherWalkFormScreen extends ConsumerStatefulWidget {
   const MotherWalkFormScreen({super.key, this.entryId});
@@ -20,13 +19,11 @@ class MotherWalkFormScreen extends ConsumerStatefulWidget {
 }
 
 class _MotherWalkFormScreenState extends ConsumerState<MotherWalkFormScreen> {
-  static const _labelStyle = TextStyle(fontSize: 18);
-
-  final _kmController = TextEditingController();
   final _notesController = TextEditingController();
 
   DateTime _startedAt = DateTime.now().subtract(const Duration(minutes: 30));
   DateTime _endedAt = DateTime.now();
+  double _km = 1.0;
   WalkSource _source = WalkSource.manual;
   List<WalkPoint> _points = const [];
   bool _missingEntry = false;
@@ -59,18 +56,12 @@ class _MotherWalkFormScreenState extends ConsumerState<MotherWalkFormScreen> {
     _endedAt = found.endedAt;
     _source = found.source;
     _points = found.points;
-    _kmController.text = _kmText(found.distanceKm);
+    _km = found.distanceKm;
     _notesController.text = found.notes;
-  }
-
-  String _kmText(double km) {
-    if (km == km.roundToDouble()) return km.toInt().toString();
-    return km.toString();
   }
 
   @override
   void dispose() {
-    _kmController.dispose();
     _notesController.dispose();
     super.dispose();
   }
@@ -88,16 +79,13 @@ class _MotherWalkFormScreenState extends ConsumerState<MotherWalkFormScreen> {
         .showSnackBar(SnackBar(content: Text(message)));
   }
 
+  void _setKm(double value) {
+    setState(() => _km = (value.clamp(0, 50) * 100).round() / 100);
+  }
+
   void _save() {
-    final l10n = AppLocalizations.of(context);
-    final raw = _kmController.text.trim().replaceAll(',', '.');
-    final km = double.tryParse(raw);
-    if (km == null || km < 0) {
-      _showError(l10n.errorDistanceKm);
-      return;
-    }
     if (!_endedAt.isAfter(_startedAt)) {
-      _showError(l10n.errorEndAfterStart);
+      _showError(AppLocalizations.of(context).errorEndAfterStart);
       return;
     }
     final seconds = _endedAt.difference(_startedAt).inSeconds;
@@ -105,7 +93,7 @@ class _MotherWalkFormScreenState extends ConsumerState<MotherWalkFormScreen> {
       id: _isEditing ? widget.entryId! : '',
       startedAt: _startedAt,
       endedAt: _endedAt,
-      distanceKm: km,
+      distanceKm: _km,
       durationSeconds: seconds < 0 ? 0 : seconds,
       source: _source,
       points: _points,
@@ -120,126 +108,46 @@ class _MotherWalkFormScreenState extends ConsumerState<MotherWalkFormScreen> {
     _leave();
   }
 
-  Future<void> _confirmDelete() async {
-    final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: Text(l10n.confirmDelete),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: Text(l10n.cancel),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              child: Text(l10n.delete),
-            ),
-          ],
-        );
-      },
-    );
-    if (confirmed != true || !mounted) return;
-    ref.read(motherWalkListProvider.notifier).remove(widget.entryId!);
-    _leave();
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     if (_missingEntry) {
       return const Scaffold(body: SizedBox.shrink());
     }
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(_isEditing ? l10n.editEntry : l10n.logWalk),
-        actions: [
-          if (_isEditing)
-            IconButton(
-              tooltip: l10n.delete,
-              onPressed: _confirmDelete,
-              icon: const Icon(Icons.delete),
-            ),
-          TextButton(
-            onPressed: _leave,
-            child: Text(l10n.cancel),
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            if (_isEditing) ...[
-              Text(
-                _source == WalkSource.gps
-                    ? l10n.walkSourceGps
-                    : l10n.walkSourceManual,
-                style: _labelStyle,
-              ),
-              const SizedBox(height: 24),
-            ],
-            Text(l10n.distanceKm, style: _labelStyle),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _kmController,
-              style: _labelStyle,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-              ],
-              decoration: InputDecoration(
-                hintText: l10n.hintKm,
-                labelStyle: _labelStyle,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 18,
-                ),
-                border: const OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 24),
-            DateTimePickerField(
-              label: l10n.start,
-              value: _startedAt,
-              onChanged: (value) => setState(() => _startedAt = value),
-            ),
-            const SizedBox(height: 24),
-            DateTimePickerField(
-              label: l10n.end,
-              value: _endedAt,
-              onChanged: (value) => setState(() => _endedAt = value),
-            ),
-            const SizedBox(height: 24),
-            Text(l10n.notes, style: _labelStyle),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _notesController,
-              style: _labelStyle,
-              maxLines: 3,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                hintText: l10n.optional,
-                labelStyle: _labelStyle,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 18,
-                ),
-                border: const OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 32),
-            LargeActionButton(
-              icon: Icons.check,
-              label: l10n.save,
-              onPressed: _save,
-            ),
-          ],
+    return CompactRecordScaffold(
+      title: _isEditing ? l10n.editEntry : l10n.logWalk,
+      cancelLabel: l10n.cancel,
+      onCancel: _leave,
+      saveLabel: l10n.save,
+      onSave: _save,
+      children: [
+        CompactStepperRow(
+          label: l10n.kilometers(_km.toStringAsFixed(2)),
+          onMinus: _km > 0 ? () => _setKm(_km - 0.05) : null,
+          onMinusLongPress: _km > 0.2 ? () => _setKm(_km - 0.25) : null,
+          onPlus: () => _setKm(_km + 0.05),
+          onPlusLongPress: () => _setKm(_km + 0.25),
         ),
-      ),
+        const SizedBox(height: 10),
+        DateTimePickerField(
+          label: l10n.start,
+          value: _startedAt,
+          compact: true,
+          onChanged: (value) => setState(() => _startedAt = value),
+        ),
+        const SizedBox(height: 8),
+        DateTimePickerField(
+          label: l10n.end,
+          value: _endedAt,
+          compact: true,
+          onChanged: (value) => setState(() => _endedAt = value),
+        ),
+        const SizedBox(height: 10),
+        CompactField(
+          controller: _notesController,
+          hint: l10n.notes,
+        ),
+      ],
     );
   }
 }
