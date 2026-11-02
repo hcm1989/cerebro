@@ -9,6 +9,8 @@ class FeedingSplit {
     required this.breastDurationSeconds,
     required this.bottleCount,
     required this.bottleMl,
+    this.soupCount = 0,
+    this.soupMl = 0,
   });
 
   final int count;
@@ -16,11 +18,13 @@ class FeedingSplit {
   final int breastDurationSeconds;
   final int bottleCount;
   final int bottleMl;
+  final int soupCount;
+  final int soupMl;
 
   int get breastMinutes =>
       breastDurationSeconds <= 0 ? 0 : breastDurationSeconds ~/ 60;
 
-  bool get hasData => breastCount > 0 || bottleCount > 0;
+  bool get hasData => breastCount > 0 || bottleCount > 0 || soupCount > 0;
 }
 
 FeedingSplit splitFeedings(Iterable<Feeding> feedings) {
@@ -29,6 +33,8 @@ FeedingSplit splitFeedings(Iterable<Feeding> feedings) {
   var breastDurationSeconds = 0;
   var bottleCount = 0;
   var bottleMl = 0;
+  var soupCount = 0;
+  var soupMl = 0;
   for (final feeding in feedings) {
     count++;
     switch (feeding.kind) {
@@ -39,6 +45,10 @@ FeedingSplit splitFeedings(Iterable<Feeding> feedings) {
       case FeedingKind.bottle:
         bottleCount++;
         bottleMl += feeding.formulaMl;
+      case FeedingKind.soup:
+        soupCount++;
+        final ml = feeding.quantityMl;
+        if (ml != null && ml > 0) soupMl += ml;
     }
   }
   return FeedingSplit(
@@ -47,6 +57,8 @@ FeedingSplit splitFeedings(Iterable<Feeding> feedings) {
     breastDurationSeconds: breastDurationSeconds,
     bottleCount: bottleCount,
     bottleMl: bottleMl,
+    soupCount: soupCount,
+    soupMl: soupMl,
   );
 }
 
@@ -75,6 +87,12 @@ FeedingHistoryLabel feedingHistoryLabel(Feeding feeding) {
       final ml = feeding.quantityMl;
       return FeedingHistoryLabel(
         kind: FeedingKind.bottle,
+        milliliters: ml != null && ml > 0 ? ml : null,
+      );
+    case FeedingKind.soup:
+      final ml = feeding.quantityMl;
+      return FeedingHistoryLabel(
+        kind: FeedingKind.soup,
         milliliters: ml != null && ml > 0 ? ml : null,
       );
   }

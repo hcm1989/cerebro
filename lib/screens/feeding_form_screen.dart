@@ -117,7 +117,7 @@ class _FeedingFormScreenState extends ConsumerState<FeedingFormScreen> {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     int? quantityMl;
-    if (_kind == FeedingKind.bottle) {
+    if (_kind == FeedingKind.bottle || _kind == FeedingKind.soup) {
       final mlText = _mlController.text.trim();
       if (mlText.isNotEmpty) {
         final parsed = int.tryParse(mlText);
@@ -133,7 +133,7 @@ class _FeedingFormScreenState extends ConsumerState<FeedingFormScreen> {
       id: _creche.bindId(_isEditing ? widget.entryId! : ''),
       kind: _kind,
       side: _kind == FeedingKind.breast ? _side : BreastSide.none,
-      durationSeconds: _minutes * 60,
+      durationSeconds: _kind == FeedingKind.soup ? 0 : _minutes * 60,
       quantityMl: quantityMl,
       at: _at,
       notes: _notesController.text.trim(),
@@ -201,6 +201,7 @@ class _FeedingFormScreenState extends ConsumerState<FeedingFormScreen> {
           segments: [
             ButtonSegment(value: FeedingKind.breast, label: Text(l10n.breast)),
             ButtonSegment(value: FeedingKind.bottle, label: Text(l10n.bottle)),
+            ButtonSegment(value: FeedingKind.soup, label: Text(l10n.soup)),
           ],
           selected: _kind,
           onChanged: (next) => setState(() => _kind = next),
@@ -237,17 +238,30 @@ class _FeedingFormScreenState extends ConsumerState<FeedingFormScreen> {
             ],
           ),
         ],
-        const SizedBox(height: 12),
-        CompactStepperRow(
-          label: l10n.minutesValue(_minutes),
-          onMinus: _minutes > 0 ? () => _setMinutes(_minutes - 1) : null,
-          onMinusLongPress: _minutes > 0
-              ? () => _setMinutes(_minutes - 5)
-              : null,
-          onPlus: () => _setMinutes(_minutes + 1),
-          onPlusLongPress: () => _setMinutes(_minutes + 5),
-        ),
-        if (_kind == FeedingKind.bottle) ...[
+        if (_kind == FeedingKind.soup) ...[
+          const SizedBox(height: 8),
+          Text(
+            l10n.soupHint,
+            style: TextStyle(
+              fontSize: 13,
+              height: 1.3,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+        if (_kind != FeedingKind.soup) ...[
+          const SizedBox(height: 12),
+          CompactStepperRow(
+            label: l10n.minutesValue(_minutes),
+            onMinus: _minutes > 0 ? () => _setMinutes(_minutes - 1) : null,
+            onMinusLongPress: _minutes > 0
+                ? () => _setMinutes(_minutes - 5)
+                : null,
+            onPlus: () => _setMinutes(_minutes + 1),
+            onPlusLongPress: () => _setMinutes(_minutes + 5),
+          ),
+        ],
+        if (_kind == FeedingKind.bottle || _kind == FeedingKind.soup) ...[
           const SizedBox(height: 10),
           CompactField(
             controller: _mlController,

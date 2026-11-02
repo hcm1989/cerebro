@@ -97,6 +97,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get bottle => 'Biberão';
 
   @override
+  String get soup => 'Sopa';
+
+  @override
+  String get soupHint => 'Exemplo: puré de legumes, 150–180 ml.';
+
+  @override
   String get side => 'Lado';
 
   @override
@@ -1929,6 +1935,12 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get bottle => 'Biberão';
+
+  @override
+  String get soup => 'Sopa';
+
+  @override
+  String get soupHint => 'Exemplo: puré de legumes, 150–180 ml.';
 
   @override
   String get side => 'Lado';

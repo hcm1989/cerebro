@@ -97,6 +97,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bottle => 'Bottle';
 
   @override
+  String get soup => 'Soup';
+
+  @override
+  String get soupHint => 'Example: vegetable puree, 150–180 ml.';
+
+  @override
   String get side => 'Side';
 
   @override

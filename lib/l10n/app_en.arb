@@ -48,6 +48,8 @@
   "kind": "Kind",
   "breast": "Breast",
   "bottle": "Bottle",
+  "soup": "Soup",
+  "soupHint": "Example: vegetable puree, 150–180 ml.",
   "side": "Side",
   "left": "Left",
   "right": "Right",

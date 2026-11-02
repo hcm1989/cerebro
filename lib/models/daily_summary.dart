@@ -9,6 +9,8 @@ class DailySummary {
     this.breastDurationSeconds = 0,
     this.bottleCount = 0,
     this.bottleMl = 0,
+    this.soupCount = 0,
+    this.soupMl = 0,
     this.solidCount = 0,
   });
 
@@ -30,11 +32,18 @@ class DailySummary {
   /// Sum of recorded bottle millilitres. Unset amounts add nothing.
   final int bottleMl;
 
-  /// Solid-food tastings recorded that day. Separate from breast and bottle.
+  /// Soup meals recorded that day. Does not change formula stock.
+  final int soupCount;
+
+  /// Sum of recorded soup millilitres. Unset amounts add nothing.
+  final int soupMl;
+
+  /// Solid-food tastings recorded that day. Separate from breast, bottle, and soup.
   final int solidCount;
 
   int get breastMinutes =>
       breastDurationSeconds <= 0 ? 0 : breastDurationSeconds ~/ 60;
 
-  bool get hasFeedingSplit => breastCount > 0 || bottleCount > 0;
+  bool get hasFeedingSplit =>
+      breastCount > 0 || bottleCount > 0 || soupCount > 0;
 }

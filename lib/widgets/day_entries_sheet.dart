@@ -114,6 +114,8 @@ class DayEntriesSheet extends ConsumerWidget {
               breastDurationSeconds: split.breastDurationSeconds,
               bottleCount: split.bottleCount,
               bottleMl: split.bottleMl,
+              soupCount: split.soupCount,
+              soupMl: split.soupMl,
             ),
           ),
           const SizedBox(height: 12),

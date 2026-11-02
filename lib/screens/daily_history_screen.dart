@@ -71,7 +71,7 @@ final _selectedHistoryDayProvider =
       _SelectedHistoryDayNotifier.new,
     );
 
-enum _HistoryFeedFilter { all, breast, bottle, solids }
+enum _HistoryFeedFilter { all, breast, bottle, soup, solids }
 
 class _HistoryFeedFilterNotifier extends Notifier<_HistoryFeedFilter> {
   @override
@@ -768,7 +768,11 @@ _TileVisual _feedingVisual(AppLocalizations l10n, Feeding feeding) {
   final label = feedingHistoryLabel(feeding);
   return _TileVisual(
     icon: Icons.restaurant_outlined,
-    label: label.kind == FeedingKind.bottle ? l10n.bottle : l10n.breast,
+    label: switch (label.kind) {
+      FeedingKind.breast => l10n.breast,
+      FeedingKind.bottle => l10n.bottle,
+      FeedingKind.soup => l10n.soup,
+    },
     value: _feedingSubtitle(l10n, label),
   );
 }
@@ -795,6 +799,8 @@ bool _matchesFeedFilter(TimelineEntry entry, _HistoryFeedFilter filter) {
       entry is FeedingTimelineEntry && entry.feeding.kind == FeedingKind.breast,
     _HistoryFeedFilter.bottle =>
       entry is FeedingTimelineEntry && entry.feeding.kind == FeedingKind.bottle,
+    _HistoryFeedFilter.soup =>
+      entry is FeedingTimelineEntry && entry.feeding.kind == FeedingKind.soup,
     _HistoryFeedFilter.solids => entry is SolidFoodTimelineEntry,
   };
 }
@@ -877,6 +883,13 @@ class _FeedFilterBar extends StatelessWidget {
           fillWidth: true,
           minHeight: minHeight,
           onSelected: () => onSelected(_HistoryFeedFilter.bottle),
+        ),
+        CompactChoiceChip(
+          label: l10n.soup,
+          selected: filter == _HistoryFeedFilter.soup,
+          fillWidth: true,
+          minHeight: minHeight,
+          onSelected: () => onSelected(_HistoryFeedFilter.soup),
         ),
         CompactChoiceChip(
           label: l10n.solids,

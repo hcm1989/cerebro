@@ -27,6 +27,8 @@
   "kind": "Tipo",
   "breast": "Peito",
   "bottle": "Biberão",
+  "soup": "Sopa",
+  "soupHint": "Exemplo: puré de legumes, 150–180 ml.",
   "side": "Lado",
   "left": "Esquerdo",
   "right": "Direito",

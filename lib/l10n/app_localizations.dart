@@ -261,6 +261,18 @@ abstract class AppLocalizations {
   /// **'Bottle'**
   String get bottle;
 
+  /// No description provided for @soup.
+  ///
+  /// In en, this message translates to:
+  /// **'Soup'**
+  String get soup;
+
+  /// No description provided for @soupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Example: vegetable puree, 150–180 ml.'**
+  String get soupHint;
+
   /// No description provided for @side.
   ///
   /// In en, this message translates to:

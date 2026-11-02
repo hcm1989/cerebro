@@ -51,6 +51,16 @@ class DailySummaryCard extends StatelessWidget {
           ),
           label: l10n.bottle,
         ),
+      if (summary.soupCount > 0)
+        MetricChip(
+          value: summary.soupMl > 0
+              ? _countDetail(
+                  summary.soupCount,
+                  l10n.milliliters(summary.soupMl),
+                )
+              : '${summary.soupCount}',
+          label: l10n.soup,
+        ),
       if (summary.solidCount > 0)
         MetricChip(value: '${summary.solidCount}', label: l10n.solids),
     ];

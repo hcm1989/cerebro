@@ -54,6 +54,8 @@ DailySummary summarizeDay({
     breastDurationSeconds: split.breastDurationSeconds,
     bottleCount: split.bottleCount,
     bottleMl: split.bottleMl,
+    soupCount: split.soupCount,
+    soupMl: split.soupMl,
     solidCount: solids.where((food) => _isOnLocalDay(food.at, localDay)).length,
   );
 }

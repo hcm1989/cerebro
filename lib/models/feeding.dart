@@ -1,6 +1,6 @@
 import 'package:hive/hive.dart';
 
-enum FeedingKind { breast, bottle }
+enum FeedingKind { breast, bottle, soup }
 
 enum BreastSide { left, right, both, none }
 
