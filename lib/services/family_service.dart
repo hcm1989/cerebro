@@ -290,11 +290,15 @@ class FamilyService {
 
     Object? row;
     try {
-      row = await client
-          .from('families')
-          .select()
-          .eq('invite_code', normalized)
-          .maybeSingle();
+      final result = await client.rpc(
+        'lookup_family_by_invite',
+        params: {'code': normalized},
+      );
+      if (result is List) {
+        row = result.isEmpty ? null : result.first;
+      } else {
+        row = result;
+      }
     } catch (error, stack) {
       Error.throwWithStackTrace(_mapRemoteError(error), stack);
     }

@@ -80,6 +80,25 @@ $$;
 
 grant execute on function public.is_family_member(uuid) to authenticated;
 
+-- Invite lookup returns one row when the caller already knows the code.
+-- It does not list families.
+create or replace function public.lookup_family_by_invite(code text)
+returns setof public.families
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select *
+  from public.families
+  where invite_code = upper(trim(code))
+    and invite_code ~ '^[A-Z0-9]{6,8}$'
+  limit 1;
+$$;
+
+revoke all on function public.lookup_family_by_invite(text) from public;
+grant execute on function public.lookup_family_by_invite(text) to authenticated;
+
 drop policy if exists families_insert on public.families;
 drop policy if exists families_select on public.families;
 drop policy if exists families_update on public.families;
@@ -95,14 +114,12 @@ create policy families_insert on public.families
   for insert to authenticated
   with check (owner_user_id = auth.uid());
 
--- Owner can read their row before membership exists.
--- `or true` lets a signed-in user look up a family by invite_code to join.
+-- Owner, or a member. Joining uses lookup_family_by_invite, not this policy.
 create policy families_select on public.families
   for select to authenticated
   using (
     owner_user_id = auth.uid()
     or public.is_family_member(id)
-    or true
   );
 
 create policy families_update on public.families
@@ -149,7 +166,7 @@ create policy records_member_all on public.records
 notify pgrst, 'reload schema';
 ```
 
-`families_select … or true` lets a signed-in user look up a family by invite code before joining. Treat invite codes as secrets.
+Joining calls `lookup_family_by_invite` with the code. `families_select` stays limited to the owner and members. Treat invite codes as secrets. Re-run this SQL on an existing project so the old `or true` policy is dropped.
 
 Collections stored in `records.collection`:
 
