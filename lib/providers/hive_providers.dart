@@ -3,6 +3,9 @@ import 'package:hive/hive.dart';
 
 import '../models/appointment.dart';
 import '../models/baby_profile.dart';
+import '../models/care_origin.dart';
+import '../models/creche_intake.dart';
+import '../models/creche_stock.dart';
 import '../models/diaper.dart';
 import '../models/family.dart';
 import '../models/feeding.dart';
@@ -91,3 +94,12 @@ final sleepCueBoxProvider =
 
 final solidFoodBoxProvider =
     Provider<Box<SolidFood>>((ref) => HiveBoxes.solidFoods);
+
+final careOriginBoxProvider =
+    Provider<Box<CareOrigin>>((ref) => HiveBoxes.careOrigins);
+
+final crecheIntakeBoxProvider =
+    Provider<Box<CrecheIntake>>((ref) => HiveBoxes.crecheIntakes);
+
+final crecheStockBoxProvider =
+    Provider<Box<CrecheStock>>((ref) => HiveBoxes.crecheStock);

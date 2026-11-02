@@ -71,6 +71,11 @@ class MoreScreen extends ConsumerWidget {
                     onTap: () => context.push('/stock'),
                   ),
                   _Row(
+                    icon: Icons.cottage_outlined,
+                    label: l10n.creche,
+                    onTap: () => context.push('/creche'),
+                  ),
+                  _Row(
                     icon: Icons.summarize_outlined,
                     label: l10n.weeklyReport,
                     onTap: () => context.push('/weekly-report'),

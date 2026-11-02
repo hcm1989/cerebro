@@ -3152,6 +3152,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter an amount greater than 0'**
   String get errorSolidAmount;
+
+  /// No description provided for @creche.
+  ///
+  /// In en, this message translates to:
+  /// **'Daycare'**
+  String get creche;
+
+  /// No description provided for @crecheIntake.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop-off note'**
+  String get crecheIntake;
+
+  /// No description provided for @crecheLastFeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Last feed'**
+  String get crecheLastFeed;
+
+  /// No description provided for @crecheNightSleepHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours or woke at'**
+  String get crecheNightSleepHint;
+
+  /// No description provided for @crecheMedsAllergies.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicines / allergies'**
+  String get crecheMedsAllergies;
+
+  /// No description provided for @crecheDayNotesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'has an appointment at 3pm'**
+  String get crecheDayNotesHint;
+
+  /// No description provided for @crecheLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Daycare log'**
+  String get crecheLog;
+
+  /// No description provided for @crecheLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'What I leave'**
+  String get crecheLeft;
+
+  /// No description provided for @crecheDiapers.
+  ///
+  /// In en, this message translates to:
+  /// **'Diapers at daycare'**
+  String get crecheDiapers;
+
+  /// No description provided for @crecheWipes.
+  ///
+  /// In en, this message translates to:
+  /// **'Wipes at daycare'**
+  String get crecheWipes;
+
+  /// No description provided for @crecheMilk.
+  ///
+  /// In en, this message translates to:
+  /// **'Milk'**
+  String get crecheMilk;
+
+  /// No description provided for @crecheBroughtToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Brought today'**
+  String get crecheBroughtToday;
+
+  /// No description provided for @crecheStockEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Daycare stock at 0 — bring more'**
+  String get crecheStockEmpty;
+
+  /// No description provided for @crecheDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared records, not a substitute for talking to the daycare.'**
+  String get crecheDisclaimer;
+
+  /// No description provided for @crecheMood.
+  ///
+  /// In en, this message translates to:
+  /// **'Mood'**
+  String get crecheMood;
+
+  /// No description provided for @crecheMoodWell.
+  ///
+  /// In en, this message translates to:
+  /// **'Well'**
+  String get crecheMoodWell;
+
+  /// No description provided for @crecheMoodIrritable.
+  ///
+  /// In en, this message translates to:
+  /// **'Fussy'**
+  String get crecheMoodIrritable;
+
+  /// No description provided for @crecheMoodSleepy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleepy'**
+  String get crecheMoodSleepy;
+
+  /// No description provided for @crecheActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get crecheActivity;
+
+  /// No description provided for @crecheHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get crecheHome;
+
+  /// No description provided for @crecheSharedFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared with the family'**
+  String get crecheSharedFamily;
+
+  /// No description provided for @crecheInviteCaregiver.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite a caregiver in the family'**
+  String get crecheInviteCaregiver;
+
+  /// No description provided for @crecheCans.
+  ///
+  /// In en, this message translates to:
+  /// **'Cans'**
+  String get crecheCans;
+
+  /// No description provided for @crecheGrams.
+  ///
+  /// In en, this message translates to:
+  /// **'Grams'**
+  String get crecheGrams;
+
+  /// No description provided for @crecheHomeLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Daycare: {diapers} diapers · {wipes} wipes'**
+  String crecheHomeLine(int diapers, int wipes);
+
+  /// No description provided for @crecheSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Home {home} · Daycare {creche}'**
+  String crecheSummary(int home, int creche);
 }
 
 class _AppLocalizationsDelegate

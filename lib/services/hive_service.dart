@@ -2,6 +2,9 @@ import 'package:hive_flutter/hive_flutter.dart';
 
 import '../models/appointment.dart';
 import '../models/baby_profile.dart';
+import '../models/care_origin.dart';
+import '../models/creche_intake.dart';
+import '../models/creche_stock.dart';
 import '../models/diaper.dart';
 import '../models/family.dart';
 import '../models/feeding.dart';
@@ -50,6 +53,9 @@ class HiveService {
   static const formulaStockBox = 'formula_stock';
   static const sleepCuesBox = 'sleep_cues';
   static const solidFoodsBox = 'solid_foods';
+  static const careOriginsBox = 'care_origins';
+  static const crecheIntakesBox = 'creche_intakes';
+  static const crecheStockBox = 'creche_stock';
   static const currentBabyProfileKey = 'current';
   static const currentFamilyKey = 'current';
   static const walkDraftKey = 'walkDraft';
@@ -116,6 +122,9 @@ class HiveService {
     formulaStockBox,
     sleepCuesBox,
     solidFoodsBox,
+    careOriginsBox,
+    crecheIntakesBox,
+    crecheStockBox,
   ];
 
   static Future<void> init() async {
@@ -204,6 +213,15 @@ class HiveService {
     if (!Hive.isAdapterRegistered(22)) {
       Hive.registerAdapter(SolidFoodAdapter());
     }
+    if (!Hive.isAdapterRegistered(23)) {
+      Hive.registerAdapter(CareOriginAdapter());
+    }
+    if (!Hive.isAdapterRegistered(24)) {
+      Hive.registerAdapter(CrecheIntakeAdapter());
+    }
+    if (!Hive.isAdapterRegistered(25)) {
+      Hive.registerAdapter(CrecheStockAdapter());
+    }
   }
 
   static Future<void> _openBoxes() async {
@@ -232,6 +250,9 @@ class HiveService {
       Hive.openBox<FormulaStock>(formulaStockBox),
       Hive.openBox<SleepCue>(sleepCuesBox),
       Hive.openBox<SolidFood>(solidFoodsBox),
+      Hive.openBox<CareOrigin>(careOriginsBox),
+      Hive.openBox<CrecheIntake>(crecheIntakesBox),
+      Hive.openBox<CrecheStock>(crecheStockBox),
     ]);
     migrateExistingRowsToActiveBaby();
   }

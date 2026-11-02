@@ -9,12 +9,15 @@ import '../providers/note_provider.dart';
 import '../providers/sleep_provider.dart';
 import '../utils/date_utils.dart';
 import '../widgets/compact_ui.dart';
+import '../widgets/creche_origin_fields.dart';
 import '../widgets/date_time_picker_field.dart';
+import '../widgets/sleep_overlap_dialog.dart';
 
 class NoteFormScreen extends ConsumerStatefulWidget {
-  const NoteFormScreen({super.key, this.entryId});
+  const NoteFormScreen({super.key, this.entryId, this.fromCreche = false});
 
   final String? entryId;
+  final bool fromCreche;
 
   @override
   ConsumerState<NoteFormScreen> createState() => _NoteFormScreenState();
@@ -29,6 +32,7 @@ class _NoteFormScreenState extends ConsumerState<NoteFormScreen> {
   bool _missingEntry = false;
   bool _saving = false;
   String _babyId = '';
+  late final CrecheStamp _creche;
 
   bool get _isEditing {
     final id = widget.entryId;
@@ -38,6 +42,8 @@ class _NoteFormScreenState extends ConsumerState<NoteFormScreen> {
   @override
   void initState() {
     super.initState();
+    _creche = CrecheStamp(requested: widget.fromCreche);
+    _creche.load(ref, widget.entryId);
     if (!_isEditing) return;
     final id = widget.entryId!;
     Note? found;
@@ -64,6 +70,7 @@ class _NoteFormScreenState extends ConsumerState<NoteFormScreen> {
   @override
   void dispose() {
     _textController.dispose();
+    _creche.dispose();
     super.dispose();
   }
 
@@ -116,8 +123,18 @@ class _NoteFormScreenState extends ConsumerState<NoteFormScreen> {
       if (linkedEntryId == null) linkedKind = NoteLinkKind.none;
     }
 
+    if (_creche.active) {
+      final allowed = await allowEventOutsideSleep(
+        context: context,
+        ref: ref,
+        at: _at,
+        babyId: _babyId,
+      );
+      if (!allowed || !mounted) return;
+    }
+    final id = _creche.bindId(_isEditing ? widget.entryId! : '');
     final note = Note(
-      id: _isEditing ? widget.entryId! : '',
+      id: id,
       text: text,
       date: startOfLocalDay(_at),
       at: _at,
@@ -131,6 +148,7 @@ class _NoteFormScreenState extends ConsumerState<NoteFormScreen> {
     } else {
       notifier.add(note);
     }
+    _creche.persist(ref, id, babyId: _babyId);
     _leave();
   }
 
@@ -149,6 +167,12 @@ class _NoteFormScreenState extends ConsumerState<NoteFormScreen> {
         _save();
       },
       children: [
+        if (_creche.active)
+          CrecheOriginFields(
+            mood: _creche.mood,
+            activity: _creche.activity,
+            onMood: (mood) => setState(() => _creche.mood = mood),
+          ),
         CompactField(
           controller: _textController,
           hint: l10n.noteHint,

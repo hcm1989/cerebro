@@ -10,7 +10,10 @@ import '../models/medication.dart';
 import '../models/note.dart';
 import '../models/symptom.dart';
 import '../models/timeline_entry.dart';
+import '../models/care_origin.dart';
+import '../models/creche_intake.dart';
 import '../providers/auth_provider.dart';
+import '../providers/creche_provider.dart';
 import '../providers/daily_summary_provider.dart';
 import '../providers/diaper_provider.dart';
 import '../providers/feeding_provider.dart';
@@ -26,13 +29,16 @@ import '../providers/theme_settings_provider.dart';
 import '../providers/water_provider.dart';
 import '../providers/weight_provider.dart';
 import '../services/attribution.dart';
+import '../utils/creche_place.dart';
 import '../utils/date_utils.dart';
 import '../utils/duration_format.dart';
 import '../utils/feeding_split.dart';
 import '../utils/history_actions.dart';
 import '../utils/sleep_overlap.dart';
 import '../utils/solid_food_labels.dart';
+import '../theme/app_colors.dart';
 import '../widgets/compact_ui.dart';
+import '../widgets/creche_origin_fields.dart';
 import '../widgets/daily_summary_card.dart';
 import '../widgets/empty_state.dart';
 
@@ -79,6 +85,18 @@ final _historyFeedFilterProvider =
       _HistoryFeedFilterNotifier.new,
     );
 
+class _HistoryPlaceFilterNotifier extends Notifier<HistoryPlace> {
+  @override
+  HistoryPlace build() => HistoryPlace.all;
+
+  void select(HistoryPlace place) => state = place;
+}
+
+final _historyPlaceFilterProvider =
+    NotifierProvider<_HistoryPlaceFilterNotifier, HistoryPlace>(
+      _HistoryPlaceFilterNotifier.new,
+    );
+
 class DailyHistoryScreen extends ConsumerWidget {
   const DailyHistoryScreen({super.key});
 
@@ -99,7 +117,9 @@ class DailyHistoryScreen extends ConsumerWidget {
       walks: ref.watch(motherWalkListProvider),
       motherSleeps: ref.watch(motherSleepListProvider),
       solids: ref.watch(solidFoodListProvider),
+      intakes: ref.watch(crecheIntakeListProvider),
     );
+    final origins = ref.watch(careOriginListProvider);
     final notes = [
       for (final note in ref.watch(noteListProvider))
         if (isInLocalDayRange(note.date, day)) note,
@@ -115,13 +135,31 @@ class DailyHistoryScreen extends ConsumerWidget {
         : DateFormat.yMMMd(locale).format(day.toLocal());
     final summary = ref.watch(dailySummaryForDayProvider(day));
     final filter = ref.watch(_historyFeedFilterProvider);
+    final place = ref.watch(_historyPlaceFilterProvider);
     final chipHeight = night ? 56.0 : 44.0;
+    final placeCounts = countCarePlaces([
+      for (final entry in entries)
+        if (countsInPlaceSplit(entry)) _entryIsCreche(entry, origins),
+      for (final note in notes) careOriginFor(origins, note.id) != null,
+    ]);
     final visibleEntries = [
       for (final entry in entries)
-        if (_matchesFeedFilter(entry, filter)) entry,
+        if (_matchesFeedFilter(entry, filter) &&
+            matchesHistoryPlace(
+              isCreche: _entryIsCreche(entry, origins),
+              place: place,
+            ))
+          entry,
     ];
     final visibleNotes = filter == _HistoryFeedFilter.all
-        ? notes
+        ? [
+            for (final note in notes)
+              if (matchesHistoryPlace(
+                isCreche: careOriginFor(origins, note.id) != null,
+                place: place,
+              ))
+                note,
+          ]
         : const <Note>[];
 
     return Scaffold(
@@ -199,6 +237,27 @@ class DailyHistoryScreen extends ConsumerWidget {
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                   child: DailySummaryCard(summary: summary),
                 ),
+                if (placeCounts.hasCreche)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    child: Text(
+                      l10n.crecheSummary(placeCounts.home, placeCounts.creche),
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: night ? AppColors.muted : AppColors.lightMuted,
+                      ),
+                    ),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: _PlaceFilterBar(
+                    place: place,
+                    minHeight: chipHeight,
+                    onSelected: (next) => ref
+                        .read(_historyPlaceFilterProvider.notifier)
+                        .select(next),
+                  ),
+                ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                   child: _FeedFilterBar(
@@ -216,7 +275,9 @@ class DailyHistoryScreen extends ConsumerWidget {
             child: visibleEntries.isEmpty && visibleNotes.isEmpty
                 ? EmptyState(
                     icon: Icons.inbox_outlined,
-                    message: filter == _HistoryFeedFilter.all
+                    message:
+                        filter == _HistoryFeedFilter.all &&
+                            place == HistoryPlace.all
                         ? l10n.emptyRecordsThisDay
                         : l10n.historyFilterEmpty,
                   )
@@ -227,6 +288,7 @@ class DailyHistoryScreen extends ConsumerWidget {
                       for (final entry in visibleEntries) ...[
                         _TimelineTile(
                           entry: entry,
+                          creche: _entryIsCreche(entry, origins),
                           minTileHeight: minTileHeight,
                           tapSize: tapSize,
                           onOpen: () => context.push(_editPathFor(entry)),
@@ -244,6 +306,7 @@ class DailyHistoryScreen extends ConsumerWidget {
                         for (final note in visibleNotes)
                           _HistoryNoteTile(
                             note: note,
+                            creche: careOriginFor(origins, note.id) != null,
                             minTileHeight: minTileHeight,
                             tapSize: tapSize,
                           ),
@@ -324,12 +387,14 @@ Widget? _historySubtitle(
 class _TimelineTile extends ConsumerWidget {
   const _TimelineTile({
     required this.entry,
+    required this.creche,
     required this.minTileHeight,
     required this.tapSize,
     required this.onOpen,
   });
 
   final TimelineEntry entry;
+  final bool creche;
   final double minTileHeight;
   final double tapSize;
   final VoidCallback onOpen;
@@ -348,10 +413,10 @@ class _TimelineTile extends ConsumerWidget {
       direction: DismissDirection.endToStart,
       confirmDismiss: (_) => confirmApagarRecord(context, tapSize: tapSize),
       onDismissed: (_) {
-        deleteTimelineEntry(ref, entry);
+        final origin = deleteTimelineEntry(ref, entry);
         showRecordDeletedSnackBar(
           context,
-          onUndo: () => restoreTimelineEntry(ref, entry),
+          onUndo: () => restoreTimelineEntry(ref, entry, origin: origin),
         );
       },
       background: ColoredBox(
@@ -374,9 +439,21 @@ class _TimelineTile extends ConsumerWidget {
       child: ListTile(
         minTileHeight: minTileHeight,
         leading: Icon(visual.icon, color: visual.color, size: 22),
-        title: Text(
-          visual.label,
-          style: const TextStyle(fontSize: 15, letterSpacing: 0.15),
+        title: Row(
+          children: [
+            Flexible(
+              child: Text(
+                visual.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 15, letterSpacing: 0.15),
+              ),
+            ),
+            if (creche) ...[
+              const SizedBox(width: 6),
+              const CrecheTag(),
+            ],
+          ],
         ),
         subtitle: _historySubtitle(
           context,
@@ -419,10 +496,10 @@ class _TimelineTile extends ConsumerWidget {
   Future<void> _deleteEntry(BuildContext context, WidgetRef ref) async {
     final ok = await confirmApagarRecord(context, tapSize: tapSize);
     if (!ok || !context.mounted) return;
-    deleteTimelineEntry(ref, entry);
+    final origin = deleteTimelineEntry(ref, entry);
     showRecordDeletedSnackBar(
       context,
-      onUndo: () => restoreTimelineEntry(ref, entry),
+      onUndo: () => restoreTimelineEntry(ref, entry, origin: origin),
     );
   }
 }
@@ -430,11 +507,13 @@ class _TimelineTile extends ConsumerWidget {
 class _HistoryNoteTile extends ConsumerWidget {
   const _HistoryNoteTile({
     required this.note,
+    required this.creche,
     required this.minTileHeight,
     required this.tapSize,
   });
 
   final Note note;
+  final bool creche;
   final double minTileHeight;
   final double tapSize;
 
@@ -466,10 +545,10 @@ class _HistoryNoteTile extends ConsumerWidget {
       direction: DismissDirection.endToStart,
       confirmDismiss: (_) => confirmApagarRecord(context, tapSize: tapSize),
       onDismissed: (_) {
-        deleteNoteRecord(ref, note);
+        final origin = deleteNoteRecord(ref, note);
         showRecordDeletedSnackBar(
           context,
-          onUndo: () => restoreNoteRecord(ref, note),
+          onUndo: () => restoreNoteRecord(ref, note, origin: origin),
         );
       },
       background: ColoredBox(
@@ -492,7 +571,21 @@ class _HistoryNoteTile extends ConsumerWidget {
       child: ListTile(
         minTileHeight: minTileHeight,
         leading: const Icon(Icons.note),
-        title: Text(note.text, maxLines: 3, overflow: TextOverflow.ellipsis),
+        title: Row(
+          children: [
+            Expanded(
+              child: Text(
+                note.text,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            if (creche) ...[
+              const SizedBox(width: 6),
+              const CrecheTag(),
+            ],
+          ],
+        ),
         subtitle: _historySubtitle(
           context,
           text: subtitle,
@@ -522,10 +615,10 @@ class _HistoryNoteTile extends ConsumerWidget {
   Future<void> _deleteNote(BuildContext context, WidgetRef ref) async {
     final ok = await confirmApagarRecord(context, tapSize: tapSize);
     if (!ok || !context.mounted) return;
-    deleteNoteRecord(ref, note);
+    final origin = deleteNoteRecord(ref, note);
     showRecordDeletedSnackBar(
       context,
-      onUndo: () => restoreNoteRecord(ref, note),
+      onUndo: () => restoreNoteRecord(ref, note, origin: origin),
     );
   }
 }
@@ -556,7 +649,13 @@ String _recordIdFor(TimelineEntry entry) {
     MotherWalkTimelineEntry(:final walk) => walk.id,
     MotherSleepTimelineEntry(:final session) => session.id,
     SolidFoodTimelineEntry(:final food) => food.id,
+    CrecheIntakeTimelineEntry(:final intake) => intake.id,
   };
+}
+
+bool _entryIsCreche(TimelineEntry entry, List<CareOrigin> origins) {
+  if (entry is CrecheIntakeTimelineEntry) return true;
+  return careOriginFor(origins, _recordIdFor(entry)) != null;
 }
 
 String? _authorFor(WidgetRef ref, AppLocalizations l10n, String recordId) {
@@ -592,6 +691,7 @@ String _editPathFor(TimelineEntry entry) {
     MotherSleepTimelineEntry(:final session) =>
       '/mother-sleep?id=${session.id}',
     SolidFoodTimelineEntry(:final food) => '/solid?id=${food.id}',
+    CrecheIntakeTimelineEntry() => '/creche',
   };
 }
 
@@ -646,6 +746,21 @@ _TileVisual _visualFor(AppLocalizations l10n, TimelineEntry entry) {
       label: food.food,
       value: solidHistorySubtitle(l10n, food),
     ),
+    CrecheIntakeTimelineEntry(:final intake) => _TileVisual(
+      icon: Icons.cottage_outlined,
+      label: l10n.crecheIntake,
+      value: _intakeValue(l10n, intake),
+    ),
+  };
+}
+
+String _intakeValue(AppLocalizations l10n, CrecheIntake intake) {
+  if (intake.dayNotes.isNotEmpty) return intake.dayNotes;
+  if (intake.nightSleep.isNotEmpty) return intake.nightSleep;
+  return switch (intake.lastFeedKind) {
+    CrecheFeedKind.breast => l10n.breast,
+    CrecheFeedKind.bottle => l10n.bottle,
+    CrecheFeedKind.solid => l10n.solids,
   };
 }
 
@@ -682,6 +797,48 @@ bool _matchesFeedFilter(TimelineEntry entry, _HistoryFeedFilter filter) {
       entry is FeedingTimelineEntry && entry.feeding.kind == FeedingKind.bottle,
     _HistoryFeedFilter.solids => entry is SolidFoodTimelineEntry,
   };
+}
+
+class _PlaceFilterBar extends StatelessWidget {
+  const _PlaceFilterBar({
+    required this.place,
+    required this.minHeight,
+    required this.onSelected,
+  });
+
+  final HistoryPlace place;
+  final double minHeight;
+  final ValueChanged<HistoryPlace> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return CompactEqualChips(
+      children: [
+        CompactChoiceChip(
+          label: l10n.crecheHome,
+          selected: place == HistoryPlace.home,
+          fillWidth: true,
+          minHeight: minHeight,
+          onSelected: () => onSelected(HistoryPlace.home),
+        ),
+        CompactChoiceChip(
+          label: l10n.creche,
+          selected: place == HistoryPlace.creche,
+          fillWidth: true,
+          minHeight: minHeight,
+          onSelected: () => onSelected(HistoryPlace.creche),
+        ),
+        CompactChoiceChip(
+          label: l10n.historyFilterAll,
+          selected: place == HistoryPlace.all,
+          fillWidth: true,
+          minHeight: minHeight,
+          onSelected: () => onSelected(HistoryPlace.all),
+        ),
+      ],
+    );
+  }
 }
 
 class _FeedFilterBar extends StatelessWidget {

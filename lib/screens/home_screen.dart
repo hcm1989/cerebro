@@ -23,6 +23,7 @@ import '../utils/baby_scope.dart';
 import '../utils/date_utils.dart';
 import '../widgets/baby_avatar.dart';
 import '../widgets/baby_switcher_sheet.dart';
+import '../widgets/creche_stock_line.dart';
 import '../widgets/daily_report_sheet.dart';
 import '../widgets/anniversary_card.dart';
 import '../widgets/home_action_tile.dart';
@@ -137,6 +138,7 @@ class HomeScreen extends ConsumerWidget {
               const HomeSleepStatusCard(),
               const AnniversaryCard(),
               const InventoryStockRow(),
+              const CrecheStockLine(),
               if (now.hour >= 20)
                 TodaySummaryCard(
                   onTap: () => showDailyReportSheet(

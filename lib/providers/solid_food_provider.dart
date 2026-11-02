@@ -3,8 +3,11 @@ import 'package:hive/hive.dart';
 import 'package:uuid/uuid.dart';
 
 import '../models/solid_food.dart';
+import '../services/attribution.dart';
 import '../services/hive_service.dart';
+import '../services/remote_mappers.dart';
 import '../utils/baby_scope.dart';
+import 'auth_provider.dart';
 import 'baby_profile_provider.dart';
 import 'hive_providers.dart';
 
@@ -34,17 +37,24 @@ class SolidFoodListNotifier extends Notifier<List<SolidFood>> {
     );
     _box.put(id, value);
     state = _sorted(_box.values, ref.read(activeBabyIdProvider));
+    Attribution.touch(
+      id,
+      SyncCollections.solidFood,
+      user: ref.read(authSessionProvider),
+    );
   }
 
   void update(SolidFood food) {
     if (food.id.isEmpty || !_box.containsKey(food.id)) return;
     _box.put(food.id, food.copyWith(food: food.food.trim()));
     state = _sorted(_box.values, ref.read(activeBabyIdProvider));
+    Attribution.touch(food.id, SyncCollections.solidFood);
   }
 
   void remove(String id) {
     _box.delete(id);
     state = _sorted(_box.values, ref.read(activeBabyIdProvider));
+    Attribution.markDeleted(id, SyncCollections.solidFood);
   }
 
   List<SolidFood> _sorted(Iterable<SolidFood> values, String activeId) {

@@ -10,6 +10,7 @@ import '../providers/mother_sleep_provider.dart';
 import '../providers/sleep_provider.dart';
 import '../utils/sleep_overlap.dart';
 import '../widgets/compact_ui.dart';
+import '../widgets/creche_origin_fields.dart';
 import '../widgets/date_time_picker_field.dart';
 import '../widgets/sleep_overlap_dialog.dart';
 
@@ -18,10 +19,12 @@ class SleepFormScreen extends ConsumerStatefulWidget {
     super.key,
     this.entryId,
     this.forMother = false,
+    this.fromCreche = false,
   });
 
   final String? entryId;
   final bool forMother;
+  final bool fromCreche;
 
   @override
   ConsumerState<SleepFormScreen> createState() => _SleepFormScreenState();
@@ -41,6 +44,7 @@ class _SleepFormScreenState extends ConsumerState<SleepFormScreen> {
   bool _saving = false;
   String? _boundId;
   String _babyId = '';
+  late final CrecheStamp _creche;
 
   bool get _isEditing {
     final id = _boundId ?? widget.entryId;
@@ -50,7 +54,9 @@ class _SleepFormScreenState extends ConsumerState<SleepFormScreen> {
   @override
   void initState() {
     super.initState();
-    _mother = widget.forMother;
+    _creche = CrecheStamp(requested: widget.fromCreche);
+    _creche.load(ref, widget.entryId);
+    _mother = widget.fromCreche ? false : widget.forMother;
     if (widget.entryId != null && widget.entryId!.isNotEmpty) {
       _loadExisting();
     } else {
@@ -144,6 +150,7 @@ class _SleepFormScreenState extends ConsumerState<SleepFormScreen> {
   @override
   void dispose() {
     _notesController.dispose();
+    _creche.dispose();
     super.dispose();
   }
 
@@ -236,7 +243,8 @@ class _SleepFormScreenState extends ConsumerState<SleepFormScreen> {
       return;
     }
     final notes = _notesController.text.trim();
-    final id = _boundId ?? widget.entryId ?? '';
+    var id = _boundId ?? widget.entryId ?? '';
+    if (!_mother) id = _creche.bindId(id);
     if (!_mother) {
       final now = DateTime.now();
       final scopedBaby = _babyId.isNotEmpty
@@ -289,6 +297,7 @@ class _SleepFormScreenState extends ConsumerState<SleepFormScreen> {
       } else {
         notifier.add(session);
       }
+      _creche.persist(ref, id, babyId: _babyId);
     }
     _leave();
   }
@@ -310,7 +319,13 @@ class _SleepFormScreenState extends ConsumerState<SleepFormScreen> {
         _save();
       },
       children: [
-        if (!lockedSubject) ...[
+        if (_creche.active && !_mother)
+          CrecheOriginFields(
+            mood: _creche.mood,
+            activity: _creche.activity,
+            onMood: (mood) => setState(() => _creche.mood = mood),
+          ),
+        if (!lockedSubject && !widget.fromCreche) ...[
           CompactSegmented<bool>(
             segments: [
               ButtonSegment(value: false, label: Text(l10n.baby)),

@@ -10,13 +10,19 @@ import '../providers/notification_provider.dart';
 import '../utils/medication_reminder.dart';
 import '../widgets/compact_health_type_bar.dart';
 import '../widgets/compact_ui.dart';
+import '../widgets/creche_origin_fields.dart';
 import '../widgets/date_time_picker_field.dart';
 import '../widgets/sleep_overlap_dialog.dart';
 
 class MedicationFormScreen extends ConsumerStatefulWidget {
-  const MedicationFormScreen({super.key, this.entryId});
+  const MedicationFormScreen({
+    super.key,
+    this.entryId,
+    this.fromCreche = false,
+  });
 
   final String? entryId;
+  final bool fromCreche;
 
   @override
   ConsumerState<MedicationFormScreen> createState() =>
@@ -37,6 +43,7 @@ class _MedicationFormScreenState extends ConsumerState<MedicationFormScreen> {
   bool _missingEntry = false;
   bool _saving = false;
   String _babyId = '';
+  late final CrecheStamp _creche;
 
   bool get _isEditing {
     final id = widget.entryId;
@@ -46,6 +53,8 @@ class _MedicationFormScreenState extends ConsumerState<MedicationFormScreen> {
   @override
   void initState() {
     super.initState();
+    _creche = CrecheStamp(requested: widget.fromCreche);
+    _creche.load(ref, widget.entryId);
     _reminderMinutes = reminderMinutesFromClock(_at.hour, _at.minute);
     if (!_isEditing) return;
     final id = widget.entryId!;
@@ -86,6 +95,7 @@ class _MedicationFormScreenState extends ConsumerState<MedicationFormScreen> {
     _nameController.dispose();
     _doseController.dispose();
     _notesController.dispose();
+    _creche.dispose();
     super.dispose();
   }
 
@@ -156,8 +166,9 @@ class _MedicationFormScreenState extends ConsumerState<MedicationFormScreen> {
       _showError(AppLocalizations.of(context).errorDose);
       return;
     }
+    final id = _creche.bindId(_isEditing ? widget.entryId! : '');
     final medication = Medication(
-      id: _isEditing ? widget.entryId! : '',
+      id: id,
       name: name,
       dose: dose,
       unit: _unit,
@@ -183,6 +194,7 @@ class _MedicationFormScreenState extends ConsumerState<MedicationFormScreen> {
     } else {
       notifier.add(medication);
     }
+    _creche.persist(ref, id, babyId: _babyId);
     _leave();
   }
 
@@ -234,6 +246,12 @@ class _MedicationFormScreenState extends ConsumerState<MedicationFormScreen> {
           ),
       ],
       children: [
+        if (_creche.active)
+          CrecheOriginFields(
+            mood: _creche.mood,
+            activity: _creche.activity,
+            onMood: (mood) => setState(() => _creche.mood = mood),
+          ),
         if (!_isEditing) ...[
           const CompactHealthTypeBar(selected: CompactHealthKind.medication),
           const SizedBox(height: 10),

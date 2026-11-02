@@ -1754,6 +1754,89 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get errorSolidAmount => 'Indique uma quantidade maior que 0';
+
+  @override
+  String get creche => 'Creche';
+
+  @override
+  String get crecheIntake => 'Nota de entrada';
+
+  @override
+  String get crecheLastFeed => 'Última alimentação';
+
+  @override
+  String get crecheNightSleepHint => 'Horas ou acordou às';
+
+  @override
+  String get crecheMedsAllergies => 'Medicamentos / alergias';
+
+  @override
+  String get crecheDayNotesHint => 'tem consulta às 15h';
+
+  @override
+  String get crecheLog => 'Registo da creche';
+
+  @override
+  String get crecheLeft => 'O que deixo';
+
+  @override
+  String get crecheDiapers => 'Fraldas na creche';
+
+  @override
+  String get crecheWipes => 'Toalhitas na creche';
+
+  @override
+  String get crecheMilk => 'Leite';
+
+  @override
+  String get crecheBroughtToday => 'Levei hoje';
+
+  @override
+  String get crecheStockEmpty => 'Stock na creche a 0 — levar mais';
+
+  @override
+  String get crecheDisclaimer =>
+      'Registos partilhados, não substituem comunicação com a creche.';
+
+  @override
+  String get crecheMood => 'Humor';
+
+  @override
+  String get crecheMoodWell => 'Bem';
+
+  @override
+  String get crecheMoodIrritable => 'Irritado';
+
+  @override
+  String get crecheMoodSleepy => 'Sonolento';
+
+  @override
+  String get crecheActivity => 'Atividade';
+
+  @override
+  String get crecheHome => 'Casa';
+
+  @override
+  String get crecheSharedFamily => 'Partilhado com a família';
+
+  @override
+  String get crecheInviteCaregiver => 'Convide quem cuida na família';
+
+  @override
+  String get crecheCans => 'Latas';
+
+  @override
+  String get crecheGrams => 'Gramas';
+
+  @override
+  String crecheHomeLine(int diapers, int wipes) {
+    return 'Creche: $diapers fraldas · $wipes toalhitas';
+  }
+
+  @override
+  String crecheSummary(int home, int creche) {
+    return 'Casa $home · Creche $creche';
+  }
 }
 
 /// The translations for Portuguese, as used in Portugal (`pt_PT`).
@@ -3505,4 +3588,87 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get errorSolidAmount => 'Indique uma quantidade maior que 0';
+
+  @override
+  String get creche => 'Creche';
+
+  @override
+  String get crecheIntake => 'Nota de entrada';
+
+  @override
+  String get crecheLastFeed => 'Última alimentação';
+
+  @override
+  String get crecheNightSleepHint => 'Horas ou acordou às';
+
+  @override
+  String get crecheMedsAllergies => 'Medicamentos / alergias';
+
+  @override
+  String get crecheDayNotesHint => 'tem consulta às 15h';
+
+  @override
+  String get crecheLog => 'Registo da creche';
+
+  @override
+  String get crecheLeft => 'O que deixo';
+
+  @override
+  String get crecheDiapers => 'Fraldas na creche';
+
+  @override
+  String get crecheWipes => 'Toalhitas na creche';
+
+  @override
+  String get crecheMilk => 'Leite';
+
+  @override
+  String get crecheBroughtToday => 'Levei hoje';
+
+  @override
+  String get crecheStockEmpty => 'Stock na creche a 0 — levar mais';
+
+  @override
+  String get crecheDisclaimer =>
+      'Registos partilhados, não substituem comunicação com a creche.';
+
+  @override
+  String get crecheMood => 'Humor';
+
+  @override
+  String get crecheMoodWell => 'Bem';
+
+  @override
+  String get crecheMoodIrritable => 'Irritado';
+
+  @override
+  String get crecheMoodSleepy => 'Sonolento';
+
+  @override
+  String get crecheActivity => 'Atividade';
+
+  @override
+  String get crecheHome => 'Casa';
+
+  @override
+  String get crecheSharedFamily => 'Partilhado com a família';
+
+  @override
+  String get crecheInviteCaregiver => 'Convide quem cuida na família';
+
+  @override
+  String get crecheCans => 'Latas';
+
+  @override
+  String get crecheGrams => 'Gramas';
+
+  @override
+  String crecheHomeLine(int diapers, int wipes) {
+    return 'Creche: $diapers fraldas · $wipes toalhitas';
+  }
+
+  @override
+  String crecheSummary(int home, int creche) {
+    return 'Casa $home · Creche $creche';
+  }
 }

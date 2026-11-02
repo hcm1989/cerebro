@@ -5,18 +5,22 @@ import 'package:go_router/go_router.dart';
 import '../l10n/app_localizations.dart';
 import '../models/diaper.dart';
 import '../models/inventory_item.dart';
+import '../providers/creche_provider.dart';
 import '../providers/diaper_provider.dart';
 import '../providers/inventory_provider.dart';
 import '../providers/wipes_defaults_provider.dart';
 import '../theme/app_colors.dart';
+import '../utils/creche_place.dart';
 import '../widgets/compact_ui.dart';
+import '../widgets/creche_origin_fields.dart';
 import '../widgets/date_time_picker_field.dart';
 import '../widgets/sleep_overlap_dialog.dart';
 
 class DiaperFormScreen extends ConsumerStatefulWidget {
-  const DiaperFormScreen({super.key, this.entryId});
+  const DiaperFormScreen({super.key, this.entryId, this.fromCreche = false});
 
   final String? entryId;
+  final bool fromCreche;
 
   @override
   ConsumerState<DiaperFormScreen> createState() => _DiaperFormScreenState();
@@ -30,6 +34,7 @@ class _DiaperFormScreenState extends ConsumerState<DiaperFormScreen> {
   bool _missingEntry = false;
   bool _saving = false;
   String _babyId = '';
+  late final CrecheStamp _creche;
 
   bool get _isEditing {
     final id = widget.entryId;
@@ -39,6 +44,8 @@ class _DiaperFormScreenState extends ConsumerState<DiaperFormScreen> {
   @override
   void initState() {
     super.initState();
+    _creche = CrecheStamp(requested: widget.fromCreche);
+    _creche.load(ref, widget.entryId);
     if (!_isEditing) {
       _wipesUsed = ref.read(wipesDefaultsProvider).forKind(_kind);
       return;
@@ -63,6 +70,12 @@ class _DiaperFormScreenState extends ConsumerState<DiaperFormScreen> {
     _babyId = found.babyId;
     _wipesUsed = found.wipesUsed;
     _originalWipesUsed = found.wipesUsed;
+  }
+
+  @override
+  void dispose() {
+    _creche.dispose();
+    super.dispose();
   }
 
   void _leave() {
@@ -113,45 +126,50 @@ class _DiaperFormScreenState extends ConsumerState<DiaperFormScreen> {
       babyId: _babyId,
     );
     if (!allowed || !mounted) return;
-    final inventory = ref.read(inventoryListProvider.notifier);
-    var wipesInsufficient = false;
-
+    final id = _creche.bindId(_isEditing ? widget.entryId! : '');
+    final diaper = Diaper(
+      id: id,
+      kind: _kind,
+      at: _at,
+      wipesUsed: _wipesUsed,
+      babyId: _babyId,
+    );
+    final notifier = ref.read(diaperListProvider.notifier);
     if (_isEditing) {
-      ref.read(diaperListProvider.notifier).update(
-        Diaper(
-          id: widget.entryId!,
-          kind: _kind,
-          at: _at,
-          wipesUsed: _wipesUsed,
-          babyId: _babyId,
-        ),
-      );
-      final delta = _wipesUsed - _originalWipesUsed;
-      if (delta > 0) {
-        wipesInsufficient = inventory.consume(
-          InventoryKind.wipes,
-          count: delta,
-        );
-      } else if (delta < 0) {
-        inventory.restore(InventoryKind.wipes, count: -delta);
+      notifier.update(diaper);
+    } else {
+      notifier.add(diaper);
+    }
+    final creche = diaperStockBin(creche: _creche.active) == DiaperStockBin.creche;
+    var stockEmpty = false;
+    if (creche) {
+      final daycare = ref.read(crecheStockProvider.notifier);
+      if (_isEditing) {
+        stockEmpty = daycare.adjustWipes(_wipesUsed - _originalWipesUsed);
+      } else {
+        stockEmpty = daycare.consumeChange(wipes: _wipesUsed);
       }
     } else {
-      ref.read(diaperListProvider.notifier).add(
-        Diaper(
-          id: '',
-          kind: _kind,
-          at: _at,
-          wipesUsed: _wipesUsed,
-          babyId: _babyId,
+      final inventory = ref.read(inventoryListProvider.notifier);
+      if (_isEditing) {
+        final delta = _wipesUsed - _originalWipesUsed;
+        if (delta > 0) {
+          stockEmpty = inventory.consume(InventoryKind.wipes, count: delta);
+        } else if (delta < 0) {
+          inventory.restore(InventoryKind.wipes, count: -delta);
+        }
+      } else {
+        stockEmpty = inventory.consumeDiaperChange(wipesUsed: _wipesUsed);
+      }
+    }
+    _creche.persist(ref, id, babyId: _babyId);
+
+    if (stockEmpty) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(creche ? l10n.crecheStockEmpty : l10n.wipesStockAtZero),
         ),
       );
-      wipesInsufficient = inventory.consumeDiaperChange(
-        wipesUsed: _wipesUsed,
-      );
-    }
-
-    if (wipesInsufficient) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.wipesStockAtZero)));
     }
     _leave();
   }
@@ -171,6 +189,12 @@ class _DiaperFormScreenState extends ConsumerState<DiaperFormScreen> {
         _save();
       },
       children: [
+        if (_creche.active)
+          CrecheOriginFields(
+            mood: _creche.mood,
+            activity: _creche.activity,
+            onMood: (mood) => setState(() => _creche.mood = mood),
+          ),
         CompactEqualChips(
           children: [
             CompactChoiceChip(

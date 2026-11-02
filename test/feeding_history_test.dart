@@ -34,7 +34,7 @@ void main() {
   testWidgets('history splits feeds and the filter leaves day totals', (
     tester,
   ) async {
-    await tester.binding.setSurfaceSize(const Size(360, 640));
+    await tester.binding.setSurfaceSize(const Size(360, 760));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     tester.platformDispatcher.localeTestValue = const Locale('pt', 'PT');
     addTearDown(tester.platformDispatcher.clearLocaleTestValue);
@@ -112,7 +112,7 @@ void main() {
     expect(find.text('13h 5m'), findsOneWidget);
     expect(find.text('13h 5...'), findsNothing);
     expect(find.text('Água'), findsNWidgets(2));
-    expect(find.text('Tudo'), findsOneWidget);
+    expect(find.text('Tudo'), findsNWidgets(2));
     expect(find.text('Dentro do sono'), findsNWidgets(3));
     _expectHistoryHeaderDoesNotOverlap(tester);
 
@@ -140,7 +140,7 @@ void main() {
     expect(find.text('1 · 15 min'), findsOneWidget);
     expect(find.text('Dentro do sono'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(CompactChoiceChip, 'Tudo'));
+    await tester.tap(find.widgetWithText(CompactChoiceChip, 'Tudo').last);
     await tester.pump();
 
     expect(find.text('Esquerdo'), findsOneWidget);
@@ -176,7 +176,9 @@ void _expectHistoryHeaderDoesNotOverlap(WidgetTester tester) {
   final paragraph = tester.renderObject<RenderParagraph>(find.text('13h 05m'));
   expect(paragraph.didExceedMaxLines, isFalse);
 
-  final chips = tester.getRect(find.widgetWithText(CompactChoiceChip, 'Tudo'));
+  final chips = tester.getRect(
+    find.widgetWithText(CompactChoiceChip, 'Tudo').last,
+  );
   final breastChip = tester.getRect(find.widgetWithText(CompactChoiceChip, 'Peito'));
   final bottleChip = tester.getRect(
     find.widgetWithText(CompactChoiceChip, 'Biberão'),

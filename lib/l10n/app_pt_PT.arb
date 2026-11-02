@@ -649,5 +649,43 @@
   "solidTipAllergens": "Não atrasar alergénicos (ovo, peixe, glúten) para depois dos 7 meses",
   "solidDisclaimer": "Valores aproximados, não são aconselhamento médico.",
   "errorSolidFood": "Indique o alimento",
-  "errorSolidAmount": "Indique uma quantidade maior que 0"
+  "errorSolidAmount": "Indique uma quantidade maior que 0",
+  "creche": "Creche",
+  "crecheIntake": "Nota de entrada",
+  "crecheLastFeed": "Última alimentação",
+  "crecheNightSleepHint": "Horas ou acordou às",
+  "crecheMedsAllergies": "Medicamentos / alergias",
+  "crecheDayNotesHint": "tem consulta às 15h",
+  "crecheLog": "Registo da creche",
+  "crecheLeft": "O que deixo",
+  "crecheDiapers": "Fraldas na creche",
+  "crecheWipes": "Toalhitas na creche",
+  "crecheMilk": "Leite",
+  "crecheBroughtToday": "Levei hoje",
+  "crecheStockEmpty": "Stock na creche a 0 — levar mais",
+  "crecheDisclaimer": "Registos partilhados, não substituem comunicação com a creche.",
+  "crecheMood": "Humor",
+  "crecheMoodWell": "Bem",
+  "crecheMoodIrritable": "Irritado",
+  "crecheMoodSleepy": "Sonolento",
+  "crecheActivity": "Atividade",
+  "crecheHome": "Casa",
+  "crecheSharedFamily": "Partilhado com a família",
+  "crecheInviteCaregiver": "Convide quem cuida na família",
+  "crecheCans": "Latas",
+  "crecheGrams": "Gramas",
+  "crecheHomeLine": "Creche: {diapers} fraldas · {wipes} toalhitas",
+  "@crecheHomeLine": {
+    "placeholders": {
+      "diapers": {"type": "int"},
+      "wipes": {"type": "int"}
+    }
+  },
+  "crecheSummary": "Casa {home} · Creche {creche}",
+  "@crecheSummary": {
+    "placeholders": {
+      "home": {"type": "int"},
+      "creche": {"type": "int"}
+    }
+  }
 }

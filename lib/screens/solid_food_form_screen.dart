@@ -9,12 +9,15 @@ import '../providers/solid_food_provider.dart';
 import '../theme/app_colors.dart';
 import '../utils/solid_food_labels.dart';
 import '../widgets/compact_ui.dart';
+import '../widgets/creche_origin_fields.dart';
 import '../widgets/date_time_picker_field.dart';
+import '../widgets/sleep_overlap_dialog.dart';
 
 class SolidFoodFormScreen extends ConsumerStatefulWidget {
-  const SolidFoodFormScreen({super.key, this.entryId});
+  const SolidFoodFormScreen({super.key, this.entryId, this.fromCreche = false});
 
   final String? entryId;
+  final bool fromCreche;
 
   @override
   ConsumerState<SolidFoodFormScreen> createState() =>
@@ -34,6 +37,7 @@ class _SolidFoodFormScreenState extends ConsumerState<SolidFoodFormScreen> {
   DateTime _at = DateTime.now();
   String _babyId = '';
   bool _missingEntry = false;
+  late final CrecheStamp _creche;
 
   bool get _isEditing {
     final id = widget.entryId;
@@ -43,6 +47,8 @@ class _SolidFoodFormScreenState extends ConsumerState<SolidFoodFormScreen> {
   @override
   void initState() {
     super.initState();
+    _creche = CrecheStamp(requested: widget.fromCreche);
+    _creche.load(ref, widget.entryId);
     if (!_isEditing) return;
     final id = widget.entryId!;
     SolidFood? found;
@@ -78,6 +84,7 @@ class _SolidFoodFormScreenState extends ConsumerState<SolidFoodFormScreen> {
     _amountController.dispose();
     _notesController.dispose();
     _notesFocus.dispose();
+    _creche.dispose();
     super.dispose();
   }
 
@@ -101,7 +108,7 @@ class _SolidFoodFormScreenState extends ConsumerState<SolidFoodFormScreen> {
     }
   }
 
-  void _save() {
+  Future<void> _save() async {
     final l10n = AppLocalizations.of(context);
     final food = _foodController.text.trim();
     if (food.isEmpty) {
@@ -118,8 +125,18 @@ class _SolidFoodFormScreenState extends ConsumerState<SolidFoodFormScreen> {
       }
       amount = parsed;
     }
+    if (_creche.active) {
+      final allowed = await allowEventOutsideSleep(
+        context: context,
+        ref: ref,
+        at: _at,
+        babyId: _babyId,
+      );
+      if (!allowed || !mounted) return;
+    }
+    final id = _creche.bindId(_isEditing ? widget.entryId! : '');
     final entry = SolidFood(
-      id: _isEditing ? widget.entryId! : '',
+      id: id,
       food: food,
       group: _group,
       texture: _texture,
@@ -136,6 +153,7 @@ class _SolidFoodFormScreenState extends ConsumerState<SolidFoodFormScreen> {
     } else {
       notifier.add(entry);
     }
+    _creche.persist(ref, id, babyId: _babyId);
     _leave();
   }
 
@@ -153,8 +171,16 @@ class _SolidFoodFormScreenState extends ConsumerState<SolidFoodFormScreen> {
       cancelLabel: l10n.cancel,
       onCancel: _leave,
       saveLabel: l10n.save,
-      onSave: _save,
+      onSave: () {
+        _save();
+      },
       children: [
+        if (_creche.active)
+          CrecheOriginFields(
+            mood: _creche.mood,
+            activity: _creche.activity,
+            onMood: (mood) => setState(() => _creche.mood = mood),
+          ),
         CompactField(
           controller: _foodController,
           hint: l10n.solidFood,

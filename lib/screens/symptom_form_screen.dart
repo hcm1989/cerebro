@@ -8,12 +8,15 @@ import '../models/symptom.dart';
 import '../providers/symptom_provider.dart';
 import '../widgets/compact_health_type_bar.dart';
 import '../widgets/compact_ui.dart';
+import '../widgets/creche_origin_fields.dart';
 import '../widgets/date_time_picker_field.dart';
+import '../widgets/sleep_overlap_dialog.dart';
 
 class SymptomFormScreen extends ConsumerStatefulWidget {
-  const SymptomFormScreen({super.key, this.entryId});
+  const SymptomFormScreen({super.key, this.entryId, this.fromCreche = false});
 
   final String? entryId;
+  final bool fromCreche;
 
   @override
   ConsumerState<SymptomFormScreen> createState() => _SymptomFormScreenState();
@@ -26,6 +29,7 @@ class _SymptomFormScreenState extends ConsumerState<SymptomFormScreen> {
   SymptomKind _kind = SymptomKind.fever;
   DateTime _at = DateTime.now();
   bool _missingEntry = false;
+  late final CrecheStamp _creche;
 
   bool get _isEditing {
     final id = widget.entryId;
@@ -35,6 +39,8 @@ class _SymptomFormScreenState extends ConsumerState<SymptomFormScreen> {
   @override
   void initState() {
     super.initState();
+    _creche = CrecheStamp(requested: widget.fromCreche);
+    _creche.load(ref, widget.entryId);
     if (!_isEditing) return;
     final id = widget.entryId!;
     Symptom? found;
@@ -68,6 +74,7 @@ class _SymptomFormScreenState extends ConsumerState<SymptomFormScreen> {
   void dispose() {
     _temperatureController.dispose();
     _notesController.dispose();
+    _creche.dispose();
     super.dispose();
   }
 
@@ -84,7 +91,7 @@ class _SymptomFormScreenState extends ConsumerState<SymptomFormScreen> {
         .showSnackBar(SnackBar(content: Text(message)));
   }
 
-  void _save() {
+  Future<void> _save() async {
     double? temperatureC;
     final temperatureText = _temperatureController.text.trim();
     if (temperatureText.isNotEmpty) {
@@ -94,8 +101,18 @@ class _SymptomFormScreenState extends ConsumerState<SymptomFormScreen> {
         return;
       }
     }
+    if (_creche.active) {
+      final allowed = await allowEventOutsideSleep(
+        context: context,
+        ref: ref,
+        at: _at,
+        babyId: '',
+      );
+      if (!allowed || !mounted) return;
+    }
+    final id = _creche.bindId(_isEditing ? widget.entryId! : '');
     final symptom = Symptom(
-      id: _isEditing ? widget.entryId! : '',
+      id: id,
       kind: _kind,
       temperatureC: temperatureC,
       notes: _notesController.text.trim(),
@@ -107,6 +124,7 @@ class _SymptomFormScreenState extends ConsumerState<SymptomFormScreen> {
     } else {
       notifier.add(symptom);
     }
+    _creche.persist(ref, id);
     _leave();
   }
 
@@ -146,7 +164,9 @@ class _SymptomFormScreenState extends ConsumerState<SymptomFormScreen> {
       cancelLabel: l10n.cancel,
       onCancel: _leave,
       saveLabel: l10n.save,
-      onSave: _save,
+      onSave: () {
+        _save();
+      },
       extraActions: [
         if (_isEditing)
           IconButton(
@@ -156,6 +176,12 @@ class _SymptomFormScreenState extends ConsumerState<SymptomFormScreen> {
           ),
       ],
       children: [
+        if (_creche.active)
+          CrecheOriginFields(
+            mood: _creche.mood,
+            activity: _creche.activity,
+            onMood: (mood) => setState(() => _creche.mood = mood),
+          ),
         if (!_isEditing) ...[
           const CompactHealthTypeBar(selected: CompactHealthKind.symptom),
           const SizedBox(height: 10),

@@ -51,6 +51,8 @@ class CompactHealthTypeBar extends StatelessWidget {
       CompactHealthKind.vaccine => '/vaccine',
       CompactHealthKind.appointment => '/appointment',
     };
-    context.pushReplacement(path);
+    final creche =
+        GoRouterState.of(context).uri.queryParameters['origin'] == 'creche';
+    context.pushReplacement(creche ? '$path?origin=creche' : path);
   }
 }

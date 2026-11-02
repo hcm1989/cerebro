@@ -977,5 +977,43 @@
   "solidTipAllergens": "Do not delay allergens (egg, fish, gluten) past 7 months",
   "solidDisclaimer": "Approximate values, not medical advice.",
   "errorSolidFood": "Enter the food",
-  "errorSolidAmount": "Enter an amount greater than 0"
+  "errorSolidAmount": "Enter an amount greater than 0",
+  "creche": "Daycare",
+  "crecheIntake": "Drop-off note",
+  "crecheLastFeed": "Last feed",
+  "crecheNightSleepHint": "Hours or woke at",
+  "crecheMedsAllergies": "Medicines / allergies",
+  "crecheDayNotesHint": "has an appointment at 3pm",
+  "crecheLog": "Daycare log",
+  "crecheLeft": "What I leave",
+  "crecheDiapers": "Diapers at daycare",
+  "crecheWipes": "Wipes at daycare",
+  "crecheMilk": "Milk",
+  "crecheBroughtToday": "Brought today",
+  "crecheStockEmpty": "Daycare stock at 0 — bring more",
+  "crecheDisclaimer": "Shared records, not a substitute for talking to the daycare.",
+  "crecheMood": "Mood",
+  "crecheMoodWell": "Well",
+  "crecheMoodIrritable": "Fussy",
+  "crecheMoodSleepy": "Sleepy",
+  "crecheActivity": "Activity",
+  "crecheHome": "Home",
+  "crecheSharedFamily": "Shared with the family",
+  "crecheInviteCaregiver": "Invite a caregiver in the family",
+  "crecheCans": "Cans",
+  "crecheGrams": "Grams",
+  "crecheHomeLine": "Daycare: {diapers} diapers · {wipes} wipes",
+  "@crecheHomeLine": {
+    "placeholders": {
+      "diapers": {"type": "int"},
+      "wipes": {"type": "int"}
+    }
+  },
+  "crecheSummary": "Home {home} · Daycare {creche}",
+  "@crecheSummary": {
+    "placeholders": {
+      "home": {"type": "int"},
+      "creche": {"type": "int"}
+    }
+  }
 }

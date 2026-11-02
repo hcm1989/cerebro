@@ -8,13 +8,15 @@ import '../models/feeding.dart';
 import '../providers/feeding_provider.dart';
 import '../providers/formula_stock_provider.dart';
 import '../widgets/compact_ui.dart';
+import '../widgets/creche_origin_fields.dart';
 import '../widgets/date_time_picker_field.dart';
 import '../widgets/sleep_overlap_dialog.dart';
 
 class FeedingFormScreen extends ConsumerStatefulWidget {
-  const FeedingFormScreen({super.key, this.entryId});
+  const FeedingFormScreen({super.key, this.entryId, this.fromCreche = false});
 
   final String? entryId;
+  final bool fromCreche;
 
   @override
   ConsumerState<FeedingFormScreen> createState() => _FeedingFormScreenState();
@@ -31,6 +33,7 @@ class _FeedingFormScreenState extends ConsumerState<FeedingFormScreen> {
   bool _missingEntry = false;
   bool _saving = false;
   String _babyId = '';
+  late final CrecheStamp _creche;
   FeedingKind _originalKind = FeedingKind.breast;
   int? _originalQuantityMl;
 
@@ -42,6 +45,8 @@ class _FeedingFormScreenState extends ConsumerState<FeedingFormScreen> {
   @override
   void initState() {
     super.initState();
+    _creche = CrecheStamp(requested: widget.fromCreche);
+    _creche.load(ref, widget.entryId);
     if (!_isEditing) return;
     final id = widget.entryId!;
     Feeding? found;
@@ -75,6 +80,7 @@ class _FeedingFormScreenState extends ConsumerState<FeedingFormScreen> {
   void dispose() {
     _mlController.dispose();
     _notesController.dispose();
+    _creche.dispose();
     super.dispose();
   }
 
@@ -124,7 +130,7 @@ class _FeedingFormScreenState extends ConsumerState<FeedingFormScreen> {
     }
 
     final feeding = Feeding(
-      id: _isEditing ? widget.entryId! : '',
+      id: _creche.bindId(_isEditing ? widget.entryId! : ''),
       kind: _kind,
       side: _kind == FeedingKind.breast ? _side : BreastSide.none,
       durationSeconds: _minutes * 60,
@@ -162,6 +168,7 @@ class _FeedingFormScreenState extends ConsumerState<FeedingFormScreen> {
     if (formulaInsufficient) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.formulaStockAtZero)));
     }
+    _creche.persist(ref, feeding.id, babyId: _babyId);
     _leave();
   }
 
@@ -184,6 +191,12 @@ class _FeedingFormScreenState extends ConsumerState<FeedingFormScreen> {
         _save();
       },
       children: [
+        if (_creche.active)
+          CrecheOriginFields(
+            mood: _creche.mood,
+            activity: _creche.activity,
+            onMood: (mood) => setState(() => _creche.mood = mood),
+          ),
         CompactSegmented<FeedingKind>(
           segments: [
             ButtonSegment(value: FeedingKind.breast, label: Text(l10n.breast)),

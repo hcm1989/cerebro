@@ -8,6 +8,9 @@ import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
 import '../config/supabase_config.dart';
 import '../models/appointment.dart';
 import '../models/baby_profile.dart';
+import '../models/care_origin.dart';
+import '../models/creche_intake.dart';
+import '../models/creche_stock.dart';
 import '../models/diaper.dart';
 import '../models/feeding.dart';
 import '../models/height_entry.dart';
@@ -19,6 +22,7 @@ import '../models/mother_walk.dart';
 import '../models/mother_water.dart';
 import '../models/note.dart';
 import '../models/sleep_session.dart';
+import '../models/solid_food.dart';
 import '../models/symptom.dart';
 import '../models/sync_meta.dart';
 import '../models/vaccine.dart';
@@ -627,6 +631,25 @@ class SyncService {
               : record.id.trim();
           HiveBoxes.babyProfiles.put(id, record.copyWith(id: id));
         }
+      case SyncCollections.solidFood:
+        if (record is SolidFood && Hive.isBoxOpen(HiveService.solidFoodsBox)) {
+          HiveBoxes.solidFoods.put(record.id, record);
+        }
+      case SyncCollections.careOrigin:
+        if (record is CareOrigin &&
+            Hive.isBoxOpen(HiveService.careOriginsBox)) {
+          HiveBoxes.careOrigins.put(record.id, record);
+        }
+      case SyncCollections.crecheIntake:
+        if (record is CrecheIntake &&
+            Hive.isBoxOpen(HiveService.crecheIntakesBox)) {
+          HiveBoxes.crecheIntakes.put(record.id, record);
+        }
+      case SyncCollections.crecheStock:
+        if (record is CrecheStock &&
+            Hive.isBoxOpen(HiveService.crecheStockBox)) {
+          HiveBoxes.crecheStock.put(record.id, record);
+        }
     }
   }
 
@@ -699,6 +722,22 @@ class SyncService {
       case SyncCollections.babyProfile:
         if (!Hive.isBoxOpen(HiveService.babyProfilesBox)) return null;
         return HiveBoxes.babyProfiles.get(id);
+      case SyncCollections.solidFood:
+        return Hive.isBoxOpen(HiveService.solidFoodsBox)
+            ? HiveBoxes.solidFoods.get(id)
+            : null;
+      case SyncCollections.careOrigin:
+        return Hive.isBoxOpen(HiveService.careOriginsBox)
+            ? HiveBoxes.careOrigins.get(id)
+            : null;
+      case SyncCollections.crecheIntake:
+        return Hive.isBoxOpen(HiveService.crecheIntakesBox)
+            ? HiveBoxes.crecheIntakes.get(id)
+            : null;
+      case SyncCollections.crecheStock:
+        return Hive.isBoxOpen(HiveService.crecheStockBox)
+            ? HiveBoxes.crecheStock.get(id)
+            : null;
       default:
         return null;
     }
@@ -773,6 +812,22 @@ class SyncService {
       case SyncCollections.babyProfile:
         if (Hive.isBoxOpen(HiveService.babyProfilesBox)) {
           HiveBoxes.babyProfiles.delete(id);
+        }
+      case SyncCollections.solidFood:
+        if (Hive.isBoxOpen(HiveService.solidFoodsBox)) {
+          HiveBoxes.solidFoods.delete(id);
+        }
+      case SyncCollections.careOrigin:
+        if (Hive.isBoxOpen(HiveService.careOriginsBox)) {
+          HiveBoxes.careOrigins.delete(id);
+        }
+      case SyncCollections.crecheIntake:
+        if (Hive.isBoxOpen(HiveService.crecheIntakesBox)) {
+          HiveBoxes.crecheIntakes.delete(id);
+        }
+      case SyncCollections.crecheStock:
+        if (Hive.isBoxOpen(HiveService.crecheStockBox)) {
+          HiveBoxes.crecheStock.delete(id);
         }
     }
   }
@@ -863,6 +918,26 @@ class SyncService {
     if (Hive.isBoxOpen(HiveService.babyProfilesBox)) {
       for (final record in HiveBoxes.babyProfiles.values) {
         visit(SyncCollections.babyProfile, record.id, record);
+      }
+    }
+    if (Hive.isBoxOpen(HiveService.solidFoodsBox)) {
+      for (final record in HiveBoxes.solidFoods.values) {
+        visit(SyncCollections.solidFood, record.id, record);
+      }
+    }
+    if (Hive.isBoxOpen(HiveService.careOriginsBox)) {
+      for (final record in HiveBoxes.careOrigins.values) {
+        visit(SyncCollections.careOrigin, record.id, record);
+      }
+    }
+    if (Hive.isBoxOpen(HiveService.crecheIntakesBox)) {
+      for (final record in HiveBoxes.crecheIntakes.values) {
+        visit(SyncCollections.crecheIntake, record.id, record);
+      }
+    }
+    if (Hive.isBoxOpen(HiveService.crecheStockBox)) {
+      for (final record in HiveBoxes.crecheStock.values) {
+        visit(SyncCollections.crecheStock, record.id, record);
       }
     }
   }

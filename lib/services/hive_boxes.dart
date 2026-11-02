@@ -2,6 +2,9 @@ import 'package:hive/hive.dart';
 
 import '../models/appointment.dart';
 import '../models/baby_profile.dart';
+import '../models/care_origin.dart';
+import '../models/creche_intake.dart';
+import '../models/creche_stock.dart';
 import '../models/diaper.dart';
 import '../models/family.dart';
 import '../models/feeding.dart';
@@ -94,4 +97,13 @@ class HiveBoxes {
 
   static Box<SolidFood> get solidFoods =>
       Hive.box<SolidFood>(HiveService.solidFoodsBox);
+
+  static Box<CareOrigin> get careOrigins =>
+      Hive.box<CareOrigin>(HiveService.careOriginsBox);
+
+  static Box<CrecheIntake> get crecheIntakes =>
+      Hive.box<CrecheIntake>(HiveService.crecheIntakesBox);
+
+  static Box<CrecheStock> get crecheStock =>
+      Hive.box<CrecheStock>(HiveService.crecheStockBox);
 }

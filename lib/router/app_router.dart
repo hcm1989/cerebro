@@ -9,6 +9,7 @@ import '../screens/appointment_form_screen.dart';
 import '../screens/baby_list_screen.dart';
 import '../screens/baby_profile_screen.dart';
 import '../screens/care_list_screen.dart';
+import '../screens/creche_screen.dart';
 import '../screens/daily_history_screen.dart';
 import '../screens/diaper_form_screen.dart';
 import '../screens/family_screen.dart';
@@ -95,6 +96,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/feeding',
         builder: (context, state) => FeedingFormScreen(
           entryId: state.uri.queryParameters['id'],
+          fromCreche: state.uri.queryParameters['origin'] == 'creche',
         ),
       ),
       GoRoute(
@@ -102,6 +104,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/solid',
         builder: (context, state) => SolidFoodFormScreen(
           entryId: state.uri.queryParameters['id'],
+          fromCreche: state.uri.queryParameters['origin'] == 'creche',
         ),
       ),
       GoRoute(
@@ -109,6 +112,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/sleep',
         builder: (context, state) => SleepFormScreen(
           entryId: state.uri.queryParameters['id'],
+          fromCreche: state.uri.queryParameters['origin'] == 'creche',
         ),
       ),
       GoRoute(
@@ -121,6 +125,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/diaper',
         builder: (context, state) => DiaperFormScreen(
           entryId: state.uri.queryParameters['id'],
+          fromCreche: state.uri.queryParameters['origin'] == 'creche',
         ),
       ),
       GoRoute(
@@ -150,12 +155,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/notes/new',
         builder: (context, state) => NoteFormScreen(
           entryId: state.uri.queryParameters['id'],
+          fromCreche: state.uri.queryParameters['origin'] == 'creche',
         ),
       ),
       GoRoute(
         parentNavigatorKey: rootKey,
         path: '/health',
         builder: (context, state) => const HealthListScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootKey,
+        path: '/creche',
+        builder: (context, state) => const CrecheScreen(),
       ),
       GoRoute(
         parentNavigatorKey: rootKey,
@@ -167,6 +178,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/symptom',
         builder: (context, state) => SymptomFormScreen(
           entryId: state.uri.queryParameters['id'],
+          fromCreche: state.uri.queryParameters['origin'] == 'creche',
         ),
       ),
       GoRoute(
@@ -174,6 +186,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/medication',
         builder: (context, state) => MedicationFormScreen(
           entryId: state.uri.queryParameters['id'],
+          fromCreche: state.uri.queryParameters['origin'] == 'creche',
         ),
       ),
       GoRoute(

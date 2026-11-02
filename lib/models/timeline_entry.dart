@@ -1,4 +1,5 @@
 import '../utils/date_utils.dart';
+import 'creche_intake.dart';
 import 'diaper.dart';
 import 'feeding.dart';
 import 'medication.dart';
@@ -106,6 +107,19 @@ final class SolidFoodTimelineEntry extends TimelineEntry {
   DateTime get at => food.at;
 }
 
+final class CrecheIntakeTimelineEntry extends TimelineEntry {
+  const CrecheIntakeTimelineEntry(this.intake);
+
+  final CrecheIntake intake;
+
+  @override
+  DateTime get at {
+    if (isSameLocalDay(intake.lastFeedAt, intake.day)) return intake.lastFeedAt;
+    final day = intake.day.toLocal();
+    return DateTime(day.year, day.month, day.day, 8);
+  }
+}
+
 /// Merges logged events for [day] (local calendar), newest first.
 List<TimelineEntry> timelineForLocalDay(
   DateTime day, {
@@ -119,6 +133,7 @@ List<TimelineEntry> timelineForLocalDay(
   Iterable<MotherWalk> walks = const [],
   Iterable<MotherSleep> motherSleeps = const [],
   Iterable<SolidFood> solids = const [],
+  Iterable<CrecheIntake> intakes = const [],
 }) {
   final entries = <TimelineEntry>[
     for (final feeding in feedings)
@@ -143,6 +158,8 @@ List<TimelineEntry> timelineForLocalDay(
         MotherSleepTimelineEntry(session),
     for (final food in solids)
       if (isInLocalDayRange(food.at, day)) SolidFoodTimelineEntry(food),
+    for (final intake in intakes)
+      if (isInLocalDayRange(intake.day, day)) CrecheIntakeTimelineEntry(intake),
   ];
   entries.sort((a, b) => b.at.compareTo(a.at));
   return entries;

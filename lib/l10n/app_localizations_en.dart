@@ -1746,4 +1746,87 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorSolidAmount => 'Enter an amount greater than 0';
+
+  @override
+  String get creche => 'Daycare';
+
+  @override
+  String get crecheIntake => 'Drop-off note';
+
+  @override
+  String get crecheLastFeed => 'Last feed';
+
+  @override
+  String get crecheNightSleepHint => 'Hours or woke at';
+
+  @override
+  String get crecheMedsAllergies => 'Medicines / allergies';
+
+  @override
+  String get crecheDayNotesHint => 'has an appointment at 3pm';
+
+  @override
+  String get crecheLog => 'Daycare log';
+
+  @override
+  String get crecheLeft => 'What I leave';
+
+  @override
+  String get crecheDiapers => 'Diapers at daycare';
+
+  @override
+  String get crecheWipes => 'Wipes at daycare';
+
+  @override
+  String get crecheMilk => 'Milk';
+
+  @override
+  String get crecheBroughtToday => 'Brought today';
+
+  @override
+  String get crecheStockEmpty => 'Daycare stock at 0 — bring more';
+
+  @override
+  String get crecheDisclaimer =>
+      'Shared records, not a substitute for talking to the daycare.';
+
+  @override
+  String get crecheMood => 'Mood';
+
+  @override
+  String get crecheMoodWell => 'Well';
+
+  @override
+  String get crecheMoodIrritable => 'Fussy';
+
+  @override
+  String get crecheMoodSleepy => 'Sleepy';
+
+  @override
+  String get crecheActivity => 'Activity';
+
+  @override
+  String get crecheHome => 'Home';
+
+  @override
+  String get crecheSharedFamily => 'Shared with the family';
+
+  @override
+  String get crecheInviteCaregiver => 'Invite a caregiver in the family';
+
+  @override
+  String get crecheCans => 'Cans';
+
+  @override
+  String get crecheGrams => 'Grams';
+
+  @override
+  String crecheHomeLine(int diapers, int wipes) {
+    return 'Daycare: $diapers diapers · $wipes wipes';
+  }
+
+  @override
+  String crecheSummary(int home, int creche) {
+    return 'Home $home · Daycare $creche';
+  }
 }

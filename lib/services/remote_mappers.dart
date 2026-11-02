@@ -1,5 +1,8 @@
 import '../models/appointment.dart';
 import '../models/baby_profile.dart';
+import '../models/care_origin.dart';
+import '../models/creche_intake.dart';
+import '../models/creche_stock.dart';
 import '../models/diaper.dart';
 import '../models/feeding.dart';
 import '../models/height_entry.dart';
@@ -11,6 +14,7 @@ import '../models/mother_walk.dart';
 import '../models/mother_water.dart';
 import '../models/note.dart';
 import '../models/sleep_session.dart';
+import '../models/solid_food.dart';
 import '../models/symptom.dart';
 import '../models/sync_meta.dart';
 import '../models/vaccine.dart';
@@ -36,6 +40,10 @@ class SyncCollections {
   static const motherWalk = 'mother_walk';
   static const motherSleep = 'mother_sleep';
   static const babyProfile = 'baby_profile';
+  static const solidFood = 'solid_food';
+  static const careOrigin = 'care_origin';
+  static const crecheIntake = 'creche_intake';
+  static const crecheStock = 'creche_stock';
 
   static const all = <String>[
     feeding,
@@ -55,6 +63,10 @@ class SyncCollections {
     motherWalk,
     motherSleep,
     babyProfile,
+    solidFood,
+    careOrigin,
+    crecheIntake,
+    crecheStock,
   ];
 }
 
@@ -187,6 +199,10 @@ class RemoteMappers {
     if (record is MotherWalk) return motherWalkToJson(record);
     if (record is MotherSleep) return motherSleepToJson(record);
     if (record is BabyProfile) return babyProfileToJson(record);
+    if (record is SolidFood) return solidFoodToJson(record);
+    if (record is CareOrigin) return careOriginToJson(record);
+    if (record is CrecheIntake) return crecheIntakeToJson(record);
+    if (record is CrecheStock) return crecheStockToJson(record);
     throw ArgumentError('Unsupported record ${record.runtimeType}');
   }
 
@@ -226,6 +242,14 @@ class RemoteMappers {
         return motherSleepFromJson(raw);
       case SyncCollections.babyProfile:
         return babyProfileFromJson(raw);
+      case SyncCollections.solidFood:
+        return solidFoodFromJson(raw);
+      case SyncCollections.careOrigin:
+        return careOriginFromJson(raw);
+      case SyncCollections.crecheIntake:
+        return crecheIntakeFromJson(raw);
+      case SyncCollections.crecheStock:
+        return crecheStockFromJson(raw);
       default:
         throw ArgumentError('Unknown collection $collection');
     }
@@ -666,6 +690,109 @@ class RemoteMappers {
       gestationalWeeks: _intOrNull(json['gestationalWeeks']),
       photoPath: _stringOrNull(json['photoPath']),
       familyId: _stringOrNull(json['familyId']),
+    );
+  }
+
+  static Map<String, dynamic> solidFoodToJson(SolidFood value) {
+    return {
+      'id': value.id,
+      'food': value.food,
+      'group': value.group.name,
+      'texture': value.texture.name,
+      'amount': value.amount,
+      'amountUnit': value.amountUnit.name,
+      'reaction': value.reaction.name,
+      'notes': value.notes,
+      'at': _dateToJson(value.at),
+      'babyId': value.babyId,
+    };
+  }
+
+  static SolidFood solidFoodFromJson(dynamic raw) {
+    final json = _asJsonMap(raw);
+    return SolidFood(
+      id: _string(json['id']),
+      food: _string(json['food']),
+      group: _enumFromName(SolidFoodGroup.values, json['group']),
+      texture: _enumFromName(SolidTexture.values, json['texture']),
+      amount: _intOrNull(json['amount']),
+      amountUnit: _enumFromName(SolidAmountUnit.values, json['amountUnit']),
+      reaction: _enumFromName(SolidReaction.values, json['reaction']),
+      notes: _stringOrEmpty(json['notes']),
+      at: _dateTime(json['at']),
+      babyId: _stringOrEmpty(json['babyId']),
+    );
+  }
+
+  static Map<String, dynamic> careOriginToJson(CareOrigin value) {
+    return {
+      'id': value.id,
+      'recordId': value.recordId,
+      'mood': value.mood?.name,
+      'activity': value.activity,
+      'babyId': value.babyId,
+    };
+  }
+
+  static CareOrigin careOriginFromJson(dynamic raw) {
+    final json = _asJsonMap(raw);
+    final moodRaw = json['mood'];
+    return CareOrigin(
+      id: _string(json['id']),
+      recordId: _string(json['recordId']),
+      mood: moodRaw == null ? null : _enumFromName(CrecheMood.values, moodRaw),
+      activity: _stringOrEmpty(json['activity']),
+      babyId: _stringOrEmpty(json['babyId']),
+    );
+  }
+
+  static Map<String, dynamic> crecheIntakeToJson(CrecheIntake value) {
+    return {
+      'id': value.id,
+      'day': _dateToJson(value.day),
+      'lastFeedAt': _dateToJson(value.lastFeedAt),
+      'lastFeedKind': value.lastFeedKind.name,
+      'nightSleep': value.nightSleep,
+      'medsAllergies': value.medsAllergies,
+      'dayNotes': value.dayNotes,
+      'babyId': value.babyId,
+    };
+  }
+
+  static CrecheIntake crecheIntakeFromJson(dynamic raw) {
+    final json = _asJsonMap(raw);
+    return CrecheIntake(
+      id: _string(json['id']),
+      day: _dateTime(json['day']),
+      lastFeedAt: _dateTime(json['lastFeedAt']),
+      lastFeedKind: _enumFromName(CrecheFeedKind.values, json['lastFeedKind']),
+      nightSleep: _stringOrEmpty(json['nightSleep']),
+      medsAllergies: _stringOrEmpty(json['medsAllergies']),
+      dayNotes: _stringOrEmpty(json['dayNotes']),
+      babyId: _stringOrEmpty(json['babyId']),
+    );
+  }
+
+  static Map<String, dynamic> crecheStockToJson(CrecheStock value) {
+    return {
+      'id': value.id,
+      'diapers': value.diapers,
+      'wipes': value.wipes,
+      'milk': value.milk,
+      'milkUnit': value.milkUnit.name,
+      'babyId': value.babyId,
+    };
+  }
+
+  static CrecheStock crecheStockFromJson(dynamic raw) {
+    final json = _asJsonMap(raw);
+    return CrecheStock(
+      id: _string(json['id']),
+      diapers: _int(json['diapers']),
+      wipes: _int(json['wipes']),
+      milk: _int(json['milk']),
+      milkUnit: _enumFromName(CrecheMilkUnit.values, json['milkUnit']),
+      babyId: _stringOrEmpty(json['babyId']),
     );
   }
 }
