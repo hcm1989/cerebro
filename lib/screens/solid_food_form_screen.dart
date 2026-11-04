@@ -175,12 +175,13 @@ class _SolidFoodFormScreenState extends ConsumerState<SolidFoodFormScreen> {
         _save();
       },
       children: [
-        if (_creche.active)
-          CrecheOriginFields(
-            mood: _creche.mood,
-            activity: _creche.activity,
-            onMood: (mood) => setState(() => _creche.mood = mood),
-          ),
+        CrecheOriginFields(
+          creche: _creche.active,
+          onPlace: (creche) => setState(() => _creche.active = creche),
+          mood: _creche.mood,
+          activity: _creche.activity,
+          onMood: (mood) => setState(() => _creche.mood = mood),
+        ),
         CompactField(
           controller: _foodController,
           hint: l10n.solidFood,

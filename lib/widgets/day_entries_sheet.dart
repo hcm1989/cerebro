@@ -116,6 +116,8 @@ class DayEntriesSheet extends ConsumerWidget {
               bottleMl: split.bottleMl,
               soupCount: split.soupCount,
               soupMl: split.soupMl,
+              fruitCount: split.fruitCount,
+              fruitPieces: split.fruitPieces,
             ),
           ),
           const SizedBox(height: 12),

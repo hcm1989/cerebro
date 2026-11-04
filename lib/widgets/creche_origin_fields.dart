@@ -38,8 +38,15 @@ class CrecheStamp {
   }
 
   void persist(WidgetRef ref, String recordId, {String babyId = ''}) {
-    if (!active || recordId.isEmpty) return;
-    ref.read(careOriginListProvider.notifier).upsert(
+    if (recordId.isEmpty) return;
+    final notifier = ref.read(careOriginListProvider.notifier);
+    if (!active) {
+      final existing = notifier.byRecord(recordId);
+      if (existing != null) notifier.remove(existing);
+      originId = null;
+      return;
+    }
+    notifier.upsert(
       id: originId,
       recordId: recordId,
       mood: mood,
@@ -59,24 +66,50 @@ class CrecheOriginFields extends StatelessWidget {
     required this.mood,
     required this.activity,
     required this.onMood,
+    this.creche = true,
+    this.onPlace,
   });
 
   final CrecheMood? mood;
   final TextEditingController activity;
   final ValueChanged<CrecheMood?> onMood;
+  final bool creche;
+
+  /// When set, Casa and Creche can be chosen. Otherwise the Creche chip stays selected.
+  final ValueChanged<bool>? onPlace;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final muted = isDarkSurface(context) ? AppColors.muted : AppColors.lightMuted;
+    final choosePlace = onPlace;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        CompactChoiceChip(
-          label: l10n.creche,
-          selected: true,
-          onSelected: () {},
-        ),
+        if (choosePlace == null)
+          CompactChoiceChip(
+            label: l10n.creche,
+            selected: true,
+            onSelected: () {},
+          )
+        else
+          CompactEqualChips(
+            children: [
+              CompactChoiceChip(
+                label: l10n.crecheHome,
+                selected: !creche,
+                fillWidth: true,
+                onSelected: () => choosePlace(false),
+              ),
+              CompactChoiceChip(
+                label: l10n.creche,
+                selected: creche,
+                fillWidth: true,
+                onSelected: () => choosePlace(true),
+              ),
+            ],
+          ),
+        if (creche) ...[
         const SizedBox(height: 12),
         Text(
           l10n.crecheMood,
@@ -116,6 +149,8 @@ class CrecheOriginFields extends StatelessWidget {
           hint: l10n.crecheActivity,
           textCapitalization: TextCapitalization.sentences,
         ),
+        const SizedBox(height: 10),
+        ],
         const SizedBox(height: 10),
       ],
     );

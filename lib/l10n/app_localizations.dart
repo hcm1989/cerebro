@@ -273,6 +273,42 @@ abstract class AppLocalizations {
   /// **'Example: vegetable puree, 150–180 ml.'**
   String get soupHint;
 
+  /// No description provided for @fruit.
+  ///
+  /// In en, this message translates to:
+  /// **'Fruit'**
+  String get fruit;
+
+  /// No description provided for @fruitApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple'**
+  String get fruitApple;
+
+  /// No description provided for @fruitPear.
+  ///
+  /// In en, this message translates to:
+  /// **'Pear'**
+  String get fruitPear;
+
+  /// No description provided for @fruitBanana.
+  ///
+  /// In en, this message translates to:
+  /// **'Banana'**
+  String get fruitBanana;
+
+  /// No description provided for @fruitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Example: grated raw fruit, 1–2 pieces, after soup.'**
+  String get fruitHint;
+
+  /// No description provided for @fruitPieces.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 piece} other{{count} pieces}}'**
+  String fruitPieces(int count);
+
   /// No description provided for @side.
   ///
   /// In en, this message translates to:

@@ -103,6 +103,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get soupHint => 'Example: vegetable puree, 150–180 ml.';
 
   @override
+  String get fruit => 'Fruit';
+
+  @override
+  String get fruitApple => 'Apple';
+
+  @override
+  String get fruitPear => 'Pear';
+
+  @override
+  String get fruitBanana => 'Banana';
+
+  @override
+  String get fruitHint => 'Example: grated raw fruit, 1–2 pieces, after soup.';
+
+  @override
+  String fruitPieces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pieces',
+      one: '1 piece',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get side => 'Side';
 
   @override

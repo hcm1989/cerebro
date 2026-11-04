@@ -11,6 +11,8 @@ class FeedingSplit {
     required this.bottleMl,
     this.soupCount = 0,
     this.soupMl = 0,
+    this.fruitCount = 0,
+    this.fruitPieces = 0,
   });
 
   final int count;
@@ -20,11 +22,14 @@ class FeedingSplit {
   final int bottleMl;
   final int soupCount;
   final int soupMl;
+  final int fruitCount;
+  final int fruitPieces;
 
   int get breastMinutes =>
       breastDurationSeconds <= 0 ? 0 : breastDurationSeconds ~/ 60;
 
-  bool get hasData => breastCount > 0 || bottleCount > 0 || soupCount > 0;
+  bool get hasData =>
+      breastCount > 0 || bottleCount > 0 || soupCount > 0 || fruitCount > 0;
 }
 
 FeedingSplit splitFeedings(Iterable<Feeding> feedings) {
@@ -35,6 +40,8 @@ FeedingSplit splitFeedings(Iterable<Feeding> feedings) {
   var bottleMl = 0;
   var soupCount = 0;
   var soupMl = 0;
+  var fruitCount = 0;
+  var fruitPieces = 0;
   for (final feeding in feedings) {
     count++;
     switch (feeding.kind) {
@@ -49,6 +56,10 @@ FeedingSplit splitFeedings(Iterable<Feeding> feedings) {
         soupCount++;
         final ml = feeding.quantityMl;
         if (ml != null && ml > 0) soupMl += ml;
+      case FeedingKind.fruit:
+        fruitCount++;
+        final pieces = feeding.quantityMl;
+        if (pieces != null && pieces > 0) fruitPieces += pieces;
     }
   }
   return FeedingSplit(
@@ -59,6 +70,8 @@ FeedingSplit splitFeedings(Iterable<Feeding> feedings) {
     bottleMl: bottleMl,
     soupCount: soupCount,
     soupMl: soupMl,
+    fruitCount: fruitCount,
+    fruitPieces: fruitPieces,
   );
 }
 
@@ -68,11 +81,15 @@ class FeedingHistoryLabel {
     required this.kind,
     this.side,
     this.milliliters,
+    this.pieces,
+    this.note,
   });
 
   final FeedingKind kind;
   final BreastSide? side;
   final int? milliliters;
+  final int? pieces;
+  final String? note;
 }
 
 FeedingHistoryLabel feedingHistoryLabel(Feeding feeding) {
@@ -94,6 +111,14 @@ FeedingHistoryLabel feedingHistoryLabel(Feeding feeding) {
       return FeedingHistoryLabel(
         kind: FeedingKind.soup,
         milliliters: ml != null && ml > 0 ? ml : null,
+      );
+    case FeedingKind.fruit:
+      final pieces = feeding.quantityMl;
+      final note = feeding.notes.trim();
+      return FeedingHistoryLabel(
+        kind: FeedingKind.fruit,
+        pieces: pieces != null && pieces > 0 ? pieces : null,
+        note: note.isEmpty ? null : note,
       );
   }
 }

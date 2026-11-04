@@ -130,5 +130,21 @@ void main() {
     expect(soupSplit.soupMl, 150);
     expect(soupSplit.bottleMl, 90);
     expect(soupSplit.breastCount, 0);
+
+    final fruit = feedingHistoryLabel(
+      feed(id: 'fruit', kind: FeedingKind.fruit, quantityMl: 2),
+    );
+    expect(fruit.kind, FeedingKind.fruit);
+    expect(fruit.pieces, 2);
+    expect(fruit.milliliters, isNull);
+
+    final fruitSplit = splitFeedings([
+      feed(id: 'f', kind: FeedingKind.fruit, quantityMl: 2),
+      feed(id: 'bottle-ml', kind: FeedingKind.bottle, quantityMl: 40),
+    ]);
+    expect(fruitSplit.fruitCount, 1);
+    expect(fruitSplit.fruitPieces, 2);
+    expect(fruitSplit.bottleMl, 40);
+    expect(fruitSplit.soupCount, 0);
   });
 }

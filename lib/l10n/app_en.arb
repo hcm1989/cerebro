@@ -50,6 +50,19 @@
   "bottle": "Bottle",
   "soup": "Soup",
   "soupHint": "Example: vegetable puree, 150–180 ml.",
+  "fruit": "Fruit",
+  "fruitApple": "Apple",
+  "fruitPear": "Pear",
+  "fruitBanana": "Banana",
+  "fruitHint": "Example: grated raw fruit, 1–2 pieces, after soup.",
+  "fruitPieces": "{count, plural, =1{1 piece} other{{count} pieces}}",
+  "@fruitPieces": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "side": "Side",
   "left": "Left",
   "right": "Right",

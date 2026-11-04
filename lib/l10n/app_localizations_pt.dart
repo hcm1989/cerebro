@@ -103,6 +103,33 @@ class AppLocalizationsPt extends AppLocalizations {
   String get soupHint => 'Exemplo: puré de legumes, 150–180 ml.';
 
   @override
+  String get fruit => 'Fruta';
+
+  @override
+  String get fruitApple => 'Maçã';
+
+  @override
+  String get fruitPear => 'Pêra';
+
+  @override
+  String get fruitBanana => 'Banana';
+
+  @override
+  String get fruitHint =>
+      'Exemplo: fruta crua ralada, 1–2 peças, depois da sopa.';
+
+  @override
+  String fruitPieces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count peças',
+      one: '1 peça',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get side => 'Lado';
 
   @override
@@ -1941,6 +1968,33 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get soupHint => 'Exemplo: puré de legumes, 150–180 ml.';
+
+  @override
+  String get fruit => 'Fruta';
+
+  @override
+  String get fruitApple => 'Maçã';
+
+  @override
+  String get fruitPear => 'Pêra';
+
+  @override
+  String get fruitBanana => 'Banana';
+
+  @override
+  String get fruitHint =>
+      'Exemplo: fruta crua ralada, 1–2 peças, depois da sopa.';
+
+  @override
+  String fruitPieces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count peças',
+      one: '1 peça',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get side => 'Lado';

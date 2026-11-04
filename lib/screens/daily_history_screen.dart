@@ -71,7 +71,7 @@ final _selectedHistoryDayProvider =
       _SelectedHistoryDayNotifier.new,
     );
 
-enum _HistoryFeedFilter { all, breast, bottle, soup, solids }
+enum _HistoryFeedFilter { all, breast, bottle, soup, fruit, solids }
 
 class _HistoryFeedFilterNotifier extends Notifier<_HistoryFeedFilter> {
   @override
@@ -772,6 +772,7 @@ _TileVisual _feedingVisual(AppLocalizations l10n, Feeding feeding) {
       FeedingKind.breast => l10n.breast,
       FeedingKind.bottle => l10n.bottle,
       FeedingKind.soup => l10n.soup,
+      FeedingKind.fruit => l10n.fruit,
     },
     value: _feedingSubtitle(l10n, label),
   );
@@ -787,6 +788,15 @@ String _feedingSubtitle(AppLocalizations l10n, FeedingHistoryLabel label) {
       BreastSide.none => '',
     };
   }
+  if (label.kind == FeedingKind.fruit) {
+    final name = label.note ?? '';
+    final pieces = label.pieces;
+    if (name.isNotEmpty && pieces != null) {
+      return '$name · ${l10n.fruitPieces(pieces)}';
+    }
+    if (pieces != null) return l10n.fruitPieces(pieces);
+    return name;
+  }
   final ml = label.milliliters;
   if (ml == null) return '';
   return l10n.milliliters(ml);
@@ -801,6 +811,8 @@ bool _matchesFeedFilter(TimelineEntry entry, _HistoryFeedFilter filter) {
       entry is FeedingTimelineEntry && entry.feeding.kind == FeedingKind.bottle,
     _HistoryFeedFilter.soup =>
       entry is FeedingTimelineEntry && entry.feeding.kind == FeedingKind.soup,
+    _HistoryFeedFilter.fruit =>
+      entry is FeedingTimelineEntry && entry.feeding.kind == FeedingKind.fruit,
     _HistoryFeedFilter.solids => entry is SolidFoodTimelineEntry,
   };
 }
@@ -890,6 +902,13 @@ class _FeedFilterBar extends StatelessWidget {
           fillWidth: true,
           minHeight: minHeight,
           onSelected: () => onSelected(_HistoryFeedFilter.soup),
+        ),
+        CompactChoiceChip(
+          label: l10n.fruit,
+          selected: filter == _HistoryFeedFilter.fruit,
+          fillWidth: true,
+          minHeight: minHeight,
+          onSelected: () => onSelected(_HistoryFeedFilter.fruit),
         ),
         CompactChoiceChip(
           label: l10n.solids,

@@ -29,6 +29,19 @@
   "bottle": "Biberão",
   "soup": "Sopa",
   "soupHint": "Exemplo: puré de legumes, 150–180 ml.",
+  "fruit": "Fruta",
+  "fruitApple": "Maçã",
+  "fruitPear": "Pêra",
+  "fruitBanana": "Banana",
+  "fruitHint": "Exemplo: fruta crua ralada, 1–2 peças, depois da sopa.",
+  "fruitPieces": "{count, plural, =1{1 peça} other{{count} peças}}",
+  "@fruitPieces": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "side": "Lado",
   "left": "Esquerdo",
   "right": "Direito",

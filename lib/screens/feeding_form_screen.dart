@@ -29,6 +29,7 @@ class _FeedingFormScreenState extends ConsumerState<FeedingFormScreen> {
   FeedingKind _kind = FeedingKind.breast;
   BreastSide _side = BreastSide.left;
   int _minutes = 10;
+  int _pieces = 1;
   DateTime _at = DateTime.now();
   bool _missingEntry = false;
   bool _saving = false;
@@ -68,6 +69,11 @@ class _FeedingFormScreenState extends ConsumerState<FeedingFormScreen> {
     _originalKind = found.kind;
     _side = found.side == BreastSide.none ? BreastSide.left : found.side;
     _minutes = found.durationSeconds ~/ 60;
+    if (found.kind == FeedingKind.fruit &&
+        found.quantityMl != null &&
+        found.quantityMl! > 0) {
+      _pieces = found.quantityMl!;
+    }
     _at = found.at;
     if (found.quantityMl != null) {
       _mlController.text = '${found.quantityMl}';
@@ -117,7 +123,9 @@ class _FeedingFormScreenState extends ConsumerState<FeedingFormScreen> {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     int? quantityMl;
-    if (_kind == FeedingKind.bottle || _kind == FeedingKind.soup) {
+    if (_kind == FeedingKind.fruit) {
+      quantityMl = _pieces > 0 ? _pieces : null;
+    } else if (_kind == FeedingKind.bottle || _kind == FeedingKind.soup) {
       final mlText = _mlController.text.trim();
       if (mlText.isNotEmpty) {
         final parsed = int.tryParse(mlText);
@@ -133,7 +141,9 @@ class _FeedingFormScreenState extends ConsumerState<FeedingFormScreen> {
       id: _creche.bindId(_isEditing ? widget.entryId! : ''),
       kind: _kind,
       side: _kind == FeedingKind.breast ? _side : BreastSide.none,
-      durationSeconds: _kind == FeedingKind.soup ? 0 : _minutes * 60,
+      durationSeconds: _kind == FeedingKind.soup || _kind == FeedingKind.fruit
+          ? 0
+          : _minutes * 60,
       quantityMl: quantityMl,
       at: _at,
       notes: _notesController.text.trim(),
@@ -191,17 +201,19 @@ class _FeedingFormScreenState extends ConsumerState<FeedingFormScreen> {
         _save();
       },
       children: [
-        if (_creche.active)
-          CrecheOriginFields(
-            mood: _creche.mood,
-            activity: _creche.activity,
-            onMood: (mood) => setState(() => _creche.mood = mood),
-          ),
+        CrecheOriginFields(
+          creche: _creche.active,
+          onPlace: (creche) => setState(() => _creche.active = creche),
+          mood: _creche.mood,
+          activity: _creche.activity,
+          onMood: (mood) => setState(() => _creche.mood = mood),
+        ),
         CompactSegmented<FeedingKind>(
           segments: [
             ButtonSegment(value: FeedingKind.breast, label: Text(l10n.breast)),
             ButtonSegment(value: FeedingKind.bottle, label: Text(l10n.bottle)),
             ButtonSegment(value: FeedingKind.soup, label: Text(l10n.soup)),
+            ButtonSegment(value: FeedingKind.fruit, label: Text(l10n.fruit)),
           ],
           selected: _kind,
           onChanged: (next) => setState(() => _kind = next),
@@ -209,7 +221,9 @@ class _FeedingFormScreenState extends ConsumerState<FeedingFormScreen> {
         Align(
           alignment: Alignment.centerLeft,
           child: TextButton(
-            onPressed: () => context.push('/solid'),
+            onPressed: () => context.push(
+              _creche.active ? '/solid?origin=creche' : '/solid',
+            ),
             child: Text(l10n.solids),
           ),
         ),
@@ -249,7 +263,41 @@ class _FeedingFormScreenState extends ConsumerState<FeedingFormScreen> {
             ),
           ),
         ],
-        if (_kind != FeedingKind.soup) ...[
+        if (_kind == FeedingKind.fruit) ...[
+          const SizedBox(height: 8),
+          Text(
+            l10n.fruitHint,
+            style: TextStyle(
+              fontSize: 13,
+              height: 1.3,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 8),
+          CompactWrapChips(
+            children: [
+              for (final name in [
+                l10n.fruitApple,
+                l10n.fruitPear,
+                l10n.fruitBanana,
+              ])
+                CompactChoiceChip(
+                  label: name,
+                  selected: _notesController.text.trim() == name,
+                  onSelected: () => setState(() {
+                    _notesController.text = name;
+                  }),
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          CompactStepperRow(
+            label: l10n.fruitPieces(_pieces),
+            onMinus: _pieces > 0 ? () => setState(() => _pieces -= 1) : null,
+            onPlus: () => setState(() => _pieces += 1),
+          ),
+        ],
+        if (_kind != FeedingKind.soup && _kind != FeedingKind.fruit) ...[
           const SizedBox(height: 12),
           CompactStepperRow(
             label: l10n.minutesValue(_minutes),
